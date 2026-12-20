@@ -1,0 +1,28 @@
+# Pokerturnering – Container Manager på Synology (Prosjekt) eller vanlig Docker Compose.
+# Appen leses fra ../../poker (samme filer som GitHub Pages viser). Turneringer og bilder lagres i ./data.
+services:
+  poker:
+    image: node:22-alpine
+    container_name: pokerturnering
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      - PORT=8080
+      - DATA_DIR=/app/data
+      - ROOM_TTL_DAYS=60
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ../../poker:/app/public:ro
+      - ./data:/app/data
+    ports:
+      - "8090:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3

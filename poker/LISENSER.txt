@@ -1,0 +1,4 @@
+Pokerturnering
+- Skrifter: Sofia Sans og Sofia Sans Extra Condensed, SIL Open Font License 1.1 (fonts/OFL-LICENSE.txt).
+- QR-koder: qrcode-generator av Kazuhiko Arase, MIT-lisens.
+- Turneringsregler det vises til: Poker Tournament Directors Association (pokertda.com).

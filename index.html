@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verktøy</title>
+<meta name="description" content="Små, gratis nettverktøy. Ingen konto, ingen sporing.">
+<meta name="theme-color" content="#16120f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316120f'/%3E%3Cpath d='M9 22V10h3.2v9.4H18V22zM20 22V10h3v12z' fill='%23f2bf45'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Sofia Sans";font-weight:400;font-display:swap;src:url(poker/fonts/sofia-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Sofia Sans";font-weight:600;font-display:swap;src:url(poker/fonts/sofia-sans-600.woff2) format("woff2")}
+@font-face{font-family:"Sofia Sans XC";font-weight:800;font-display:swap;src:url(poker/fonts/sofia-sans-xc-800.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#16120f;--card:#211b17;--line:#3a302a;--ink:#f4ece0;--muted:#b9aa9c;--soft:#8d7e71;--brass:#f2bf45}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 "Sofia Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{width:100%;max-width:880px;margin:0 auto;padding:clamp(40px,9vw,96px) 22px 40px;flex:1}
+h1{font:800 clamp(56px,13vw,112px)/.85 "Sofia Sans XC","Arial Narrow",sans-serif;letter-spacing:-.01em;margin:0 0 18px;text-transform:uppercase}
+h1 span{color:var(--brass)}
+.lead{color:var(--muted);max-width:34em;margin:0 0 clamp(36px,6vw,56px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tool{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.tool:hover,.tool:focus-visible{border-color:var(--accent,var(--brass));transform:translateY(-2px);outline:none}
+.tool .mark{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--accentBg);color:var(--accent);font:800 22px/1 "Sofia Sans XC",sans-serif}
+.tool h2{font:600 21px/1.2 "Sofia Sans",sans-serif;margin:6px 0 0}
+.tool p{margin:0;color:var(--muted);font-size:15.5px}
+.tool .go{margin-top:auto;padding-top:8px;color:var(--accent);font-weight:600;font-size:15px}
+.tool.soon{border-style:dashed;background:transparent;pointer-events:none}
+.tool.soon h2{color:var(--soft)}
+.poker{--accent:#f2bf45;--accentBg:#341824}
+footer{max-width:880px;width:100%;margin:0 auto;padding:24px 22px calc(28px + env(safe-area-inset-bottom,0px));color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tool{transition:none}.tool:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Verk<span>tøy</span></h1>
+  <p class="lead">Små verktøy som virker rett i nettleseren. Ingen konto og ingen sporing. Det du legger inn, lagres bare på enheten din.</p>
+
+  <div class="grid">
+    <a class="tool poker" href="poker/">
+      <div class="mark" aria-hidden="true">♠</div>
+      <h2>Pokerturnering</h2>
+      <p>Turneringsklokke med blindstruktur, pauser, spillerliste, bordfordeling og premiepott. Kan installeres på hjemskjermen og virker uten nett.</p>
+      <span class="go">Åpne klokka →</span>
+    </a>
+    <div class="tool soon" aria-hidden="true">
+      <div class="mark" style="background:#2a231e;color:var(--soft)">+</div>
+      <h2>Mer kommer</h2>
+    </div>
+  </div>
+</main>
+<footer>
+  <span>lundworks</span>
+  <a href="https://github.com/lundworks/tools">Kildekode på GitHub</a>
+</footer>
+</body>
+</html>
