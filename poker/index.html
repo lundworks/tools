@@ -278,7 +278,10 @@ body.adm #mini{display:flex}
 /* ---------- Admin ---------- */
 #admin{position:fixed;left:0;right:0;bottom:0;top:calc(var(--sat) + 66px);z-index:15;display:none;flex-direction:column;background:var(--bg)}
 body.adm #admin{display:flex}
-.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px calc(var(--sar) + 12px) 0 calc(var(--sal) + 12px);border-bottom:1.5px solid var(--line);scrollbar-width:none;flex:none}
+.tabbar{display:flex;align-items:stretch;border-bottom:1.5px solid var(--line);flex:none;padding-right:calc(var(--sar) + 12px)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 0 0 calc(var(--sal) + 12px);scrollbar-width:none;flex:1;min-width:0}
+.tabbar .home{flex:none;display:flex;align-items:center;padding:8px 4px 0 14px;color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.tabbar .home:hover{color:var(--ink);text-decoration:underline}
 .tabs button{flex:none;min-height:48px;padding:0 16px;border:0;background:transparent;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--claret)}
 #tab{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px calc(var(--sar) + 16px) calc(var(--sab) + 40px) calc(var(--sal) + 16px)}
@@ -379,7 +382,7 @@ td input{min-height:40px;padding:4px 8px;width:6.5em}
   <button class="btn" data-act="closeAdmin">Visning</button>
 </div>
 <section id="admin" aria-label="Adminpanel">
-  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="tabbar"><nav class="tabs" role="tablist" id="tabs"></nav><a class="home" href="../">← Verktøy</a></div>
   <div id="tab"></div>
 </section>
 <div id="sheet" class="sheet" hidden><div class="pane" id="sheetPane"></div></div>
