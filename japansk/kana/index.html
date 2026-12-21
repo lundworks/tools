@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kana-porten · Lykkes japanskreise</title>
+<meta name="description" content="Kana-kurs i 18 korte leksjoner: lær hiragana og katakana med huskeregler, lyd, øvinger, ord og små lesetekster, rett i nettleseren.">
+<meta name="theme-color" content="#1d2b52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2b52'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5432d'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(../fonts/figtree-latin.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:swap;src:url(../fonts/zen-maru-gothic-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:swap;src:url(../fonts/zen-maru-gothic-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1528);--ink:light-dark(#141a2e,#edf0f7);--mut:light-dark(#575f78,#a9b2c7);--line:light-dark(#e2e5ee,#2c3754);--soft:light-dark(#f2f4f9,#161f38);--ai:#1d2b52;--ai2:light-dark(#1d2b52,#a9b9ef);--onai2:light-dark(#fff,#0f1528);--shu:light-dark(#c9351f,#ff7560);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e3f3ea,#10301f)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jp{font-family:"Zen Maru Gothic",Figtree,"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(24px,3.4vw,32px)}
+h3{font-size:21px}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--shu);text-underline-offset:3px;text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.w{max-width:920px;margin-inline:auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--ai);color:#fff;padding:14px 0 26px}
+.hero p{color:#dfe4f3}
+.hero .small{color:#c3cbe6}
+.crumb{display:inline-block;color:#c3cbe6;text-decoration:none;font-size:15px;padding:10px 0;margin-bottom:4px}
+.crumb:hover{color:#fff;text-decoration:underline}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero.sm h1{font-size:clamp(28px,5vw,40px);margin-bottom:.2em}
+.pbar{height:10px;border-radius:6px;background:#3a4a7a;overflow:hidden;margin:14px 0 6px;max-width:520px}
+.pbar i{display:block;height:100%;background:#ff7560;transition:width .3s}
+.small{font-size:14px;color:var(--mut)}
+main{padding:24px 0 64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ai2);background:var(--ai2);color:var(--onai2);font-weight:700;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
+.hero .btn{background:#ff7560;border-color:#ff7560;color:#141a2e}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px)}
+.soft{background:var(--soft);border-color:transparent}
+.note{border-left:4px solid var(--shu);padding:12px 16px;background:var(--soft);border-radius:0 12px 12px 0;margin:0 0 20px}
+.note p:last-child{margin:0}
+.grp{margin:32px 0 10px;font:700 14px/1.2 Figtree,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.ll{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ll a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;min-height:64px}
+.ll a:hover{border-color:var(--ink)}
+.ll .num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700}
+.ll .done .num{background:#c9351f;color:#fff}
+.ll .nx{border:2px solid var(--shu)}
+.ll b{display:block;font-weight:700}
+.ll .kp{font-size:17px;color:var(--mut);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ll .sc{font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
+.rep{display:grid;gap:14px;align-items:center}
+@media(min-width:640px){.rep{grid-template-columns:minmax(0,1fr) auto}}
+.rep h2{margin-bottom:.25em}
+.rep p{margin:0}
+.kt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:520px}
+.kt button,.kt span{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;align-content:center;padding:4px 0;line-height:1.15}
+.kt b{font-size:25px;font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
+.kt small{font-size:12px;color:var(--mut)}
+.kt .on{background:var(--soft);border-color:var(--ai2)}
+.kt .off{opacity:.45}
+.kt span{border:0;background:none}
+.tog{display:inline-flex;border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.tog button{border:0;background:none;border-radius:9px;padding:6px 14px;font-weight:700;min-height:40px}
+.tog [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.how{padding-left:1.2em;margin:0}
+.how li{margin-bottom:6px}
+.steps{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap;list-style:none;padding:0}
+.steps li{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:#2a3b6b;color:#c3cbe6}
+.steps .on{background:#fff;color:#1d2b52}
+.steps .ok{background:#2f6e52;color:#fff}
+.intro{margin-bottom:22px}
+.intro p{font-size:17px}
+.kc{display:grid;gap:18px;align-items:center}
+@media(min-width:720px){.kc{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.glyph{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:clamp(110px,26vw,180px);line-height:1;font-weight:500;text-align:center;border:0;background:var(--soft);border-radius:22px;padding:24px 0;width:100%}
+.rom{font-size:36px;font-weight:700;margin:0 0 6px;line-height:1}
+.mn{font-size:19px;line-height:1.45}
+.tip{color:var(--mut)}
+.ex{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--soft);margin-top:14px}
+.ex .jp{font-size:28px}
+.say{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.say:hover{border-color:var(--ink)}
+.say svg{width:20px;height:20px;flex:none}
+.say.big{font-size:19px;padding:14px 24px}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots .on{background:var(--shu)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.rg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.rg button{min-width:66px;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;align-content:center;padding:4px 8px;line-height:1.15}
+.rg button:hover{border-color:var(--ink)}
+.rg b{font-size:25px;font-family:"Zen Maru Gothic",sans-serif;font-weight:500}
+.rg small{font-size:12px;color:var(--mut)}
+.wl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--soft)}
+.wl .jp{font-size:27px;line-height:1.2}
+.wl small{display:block;color:var(--mut);font-size:15px}
+.qbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.qbar i{display:block;height:100%;background:var(--shu);transition:width .25s}
+.qh{text-align:center;color:var(--mut);margin:0 auto 6px}
+.qp{text-align:center;margin:0 0 18px}
+.qp .jp{font-size:clamp(84px,22vw,140px);line-height:1.1;display:block}
+.qp .wd{font-size:clamp(42px,11vw,66px)}
+.qp .rm{font-size:clamp(50px,13vw,84px);font-weight:700;line-height:1.1}
+.qp .mean{font-size:28px;font-weight:700;display:block;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto}
+.opts button{min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-size:21px;font-weight:700;padding:6px;line-height:1.2}
+.opts .jp{font-size:32px;font-weight:500}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts .ok,.slots.ok i{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.opts .no,.slots.no i{background:#c9351f;border-color:#c9351f;color:#fff}
+.fb{text-align:center;font-weight:700;min-height:1.6em;margin:16px auto 0}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:64px;margin:0 0 14px}
+.slots i{min-width:54px;height:62px;border-bottom:3px solid var(--line);border-radius:10px 10px 0 0;display:grid;place-items:center;font-style:normal;font-size:30px;padding:0 4px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto}
+.tiles button{min-width:60px;min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--soft);font-size:28px;padding:0 6px}
+.tiles button:disabled{opacity:.25}
+.qn{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.res{text-align:center}
+.res p{margin-inline:auto}
+.res .pc{font-family:"Zen Maru Gothic",sans-serif;font-size:72px;font-weight:700;color:var(--shu);line-height:1;margin:10px 0}
+.res .row{justify-content:center;margin-top:20px}
+.res .note{text-align:left;max-width:560px;margin:16px auto}
+.tx{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.tx li{padding:10px 14px;border-radius:14px;background:var(--soft)}
+.tx button{font-size:25px;line-height:1.5;border:0;background:none;padding:0;text-align:left;width:100%}
+.tx small{display:block;color:var(--mut);font-size:15px}
+.story{margin:0 0 36px}
+.story h3{font-size:26px}
+.cq{margin:16px 0 0}
+.cq p{margin:0 0 6px;font-weight:700}
+.cq .opts{margin:0 0 12px;max-width:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.cq .opts button{font-size:17px;min-height:48px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+'use strict';
+const KEY='lykke-japansk-kana-v1',MAIN='lykke-japansk-v1';
+const app=document.getElementById('app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------- romaji ---------- */
+const RT={};
+'あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu ぁa ぃi ぅu ぇe ぉo ゃya ゅyu ょyo'.split(' ').forEach(x=>RT[x[0]]=x.slice(1));
+const COMBO={てぃ:'ti',でぃ:'di',ふぁ:'fa',ふぃ:'fi',ふぇ:'fe',ふぉ:'fo',うぃ:'wi',うぇ:'we',うぉ:'wo',しぇ:'she',じぇ:'je',ちぇ:'che'};
+const YB=[...'きしちにひみりぎじびぴ'];
+YB.forEach(b=>{const r=RT[b],s={shi:'sh',chi:'ch',ji:'j'}[r]||r.slice(0,-1)+'y';COMBO[b+'ゃ']=s+'a';COMBO[b+'ゅ']=s+'u';COMBO[b+'ょ']=s+'o'});
+const SMALL=/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/;
+const toH=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const toK=s=>s.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const isK=s=>/[\u30a1-\u30fa]/.test(s);
+function seg(s){const u=[];for(const c of s){const l=u[u.length-1];if(SMALL.test(c)&&l&&!/[っッー\s]/.test(l))u[u.length-1]=l+c;else u.push(c)}return u}
+function rom(s){let o='',d=false;for(const u of seg(s)){const h=toH(u);if(h==='っ'){d=true;continue}if(u==='ー'){const v=o.slice(-1);if(v&&'aiueo'.includes(v))o+=v;continue}let r=COMBO[h]??RT[h]??u;if(d&&/^[a-z]/.test(r))r=(r.startsWith('ch')?'t':r[0])+r;d=false;o+=r}return o}
+/* Tegn som har samme lyd som et annet tegn. De brukes ikke i lytte- og «finn tegnet»-oppgaver. */
+const AMB=new Set(['を','ヲ','ぢ','づ','ヂ','ヅ']);
+
+/* ---------- huskeregler [tegn, huskeregel, uttaletips] ---------- */
+const KD={};
+[
+['あ','Et kors med en stor løkke rundt, som en akrobat som slår kollbøtte: «Aaa!»','Som a i «takk».'],
+['い','To korte streker, som to istapper. «I» som i «is».','Som i i «is», men kort.'],
+['う','En liten strek over en stor krok, som et hode som bøyer seg og sier «uff».','Som o i «bok», men uten å spisse leppene.'],
+['え','En prikk på toppen og en fot som sparker: en energisk dans. «E-he!»','Som e i «penn».'],
+['お','Ligner あ, men har en ekstra liten strek oppe til høyre. «Oi, en ekstra strek!»','Som å i «gå», men kort.'],
+['か','Noen som deler kake, med en smule ved siden av. «Ka» som i «kake».'],
+['き','Ser ut som en nøkkel, på engelsk «key»: «ki».'],
+['く','Et spisst nebb på en gjøk som roper «ku-ku».'],
+['け','Et kebabspyd til venstre og kniven som skjærer til høyre. «Ke» som i «kebab».'],
+['こ','To ormer som ligger og koser seg. «Ko» som i «kose».'],
+['さ','Ligner き, men med bare én tverrstrek. «Sa» som i «sag».'],
+['し','En fiskekrok som henger i sjøen. «Sji» som i «sjø».','Uttales som sj i «sjø». I romaji betyr sh det samme som norsk sj.'],
+['す','Et sugerør med en knute på. «Su» som i «suge».'],
+['せ','Et gjerde der én stolpe er bøyd. Kikk over gjerdet: «Se!»'],
+['そ','En sikksakk-sti ned fra fjellet. Etterpå skal du sove: «so».'],
+['た','Ser ut som bokstavene t og a ved siden av hverandre: «ta».'],
+['ち','Som さ speilvendt: buen nederst åpner seg mot venstre. Et smil som sier «tsjiis!»','Uttales «tsji», som i engelsk «cheese».'],
+['つ','En stor bølge: en tsunami!','Uttales ts som i «Mats», og så u.'],
+['て','En arm som rekker deg en kopp te.'],
+['と','En liten torn som stikker inn i en tå. «To» som i «tå».'],
+['な','Ligner た med en knute nederst til høyre: naboen til た. «Na» som i «nabo».'],
+['に','En stolpe og to korte streker. «Ni»: én stolpe og to streker.'],
+['ぬ','Nudler med to pinner og en løkke på slutten. «Nu» som i «nudler».'],
+['ね','Som ぬ, men halen krøller seg som en katt som sover. Katt heter ねこ (neko)!'],
+['の','Et forbudsskilt: «No!»'],
+['は','Ser ut som bokstavene H og a: «ha».'],
+['ひ','Et bredt smil når noen fniser «hi hi».'],
+['ふ','En liten figur som blåser ut et lys: «fu!»','Blås lett ut mellom leppene. Lyden ligger mellom h og f.'],
+['へ','En fjelltopp, akkurat som Fuji: «He, se på fjellet!»'],
+['ほ','Som は med en ekstra strek på toppen, som en høy hatt: «ho».'],
+['ま','En marshmallow på et spyd med to tverrstreker: «ma».'],
+['み','En musikknote som svinger: «mi» som i do-re-mi.'],
+['む','En ku med horn og hale som sier «muu».'],
+['め','Et øye med en strek gjennom. Øye heter め (me) på japansk!'],
+['も','En fiskekrok med to streker, altså mer fisk: «mo» som i engelsk «more».'],
+['や','En jak med horn og hale. «Ja» som i «jak».','I romaji betyr y det samme som norsk j.'],
+['ゆ','En fisk som svømmer rundt en stolpe: «Ju-hu!»'],
+['よ','En jojo som henger i en snor: «jo» som i «jojo».'],
+['ら','En rakett med en liten spiss på toppen som letter: «ra».','Japansk r: tunga slår lett én gang mot ganen bak tennene, nesten som en d. Ikke bruk skarre-r.'],
+['り','To risstrå som står i jorda. «Ri» som i «ris».'],
+['る','Som ろ, men med en liten løkke nederst: den ruller videre. «Ru» som i «rulle».'],
+['れ','Som ね, men halen sparker rett ut. Tenk «re» som i «rett».'],
+['ろ','Som る uten løkke. Helt rolig: «ro».'],
+['わ','Ligner ね og れ, men halen bøyer seg inn i en stor bue: «wa!»'],
+['を','Ser ut som en person som kaster en ball framover. Den brukes nesten bare som en liten partikkel.','Uttales o.'],
+['ん','Ser ut som en liten n skrevet for hånd.','Uttales n. Foran b, p og m høres den ofte ut som m.'],
+['ア','Som en stor A som har mistet ett bein.'],
+['イ','En person som lener seg mot en vegg: «i».'],
+['ウ','Som う med et lite tak på toppen.'],
+['エ','Ser ut som en stålbjelke. Tenk «e» som i «elevator».'],
+['オ','Et kors med en skrå strek, som en person som løfter armen og roper «Oi!»'],
+['カ','Nesten lik か, bare uten den lille streken til høyre.'],
+['キ','Nesten lik き, men uten kroken nederst.'],
+['ク','Som く med et tak over. Pass på at du ikke blander den med ケ og タ.'],
+['ケ','Ligner en slurvete K: «ke».'],
+['コ','De to strekene i こ, satt sammen til et hjørne.'],
+['サ','To stolper og en tverrstrek, der den høyre stolpen bøyer seg: «sa».'],
+['シ','To prikker til venstre og en strek som går OPP fra venstre. Et ansikt som ser til siden.'],
+['ス','En stikkfigur som går med lange steg.'],
+['セ','Som せ, med én strek mindre.'],
+['ソ','En prikk og en lang strek ovenfra og NED, som en ripe.'],
+['タ','Som ク med en ekstra liten strek inni.'],
+['チ','Et lite tak over et kors med hale. Uttales «tsji».'],
+['ツ','To prikker øverst og en lang strek som faller NED fra høyre. Et ansikt som ser rett på deg.'],
+['テ','Som て med en ekstra strek over, som et tebord.'],
+['ト','En stolpe med en liten grein. «To» som i «totem».'],
+['ナ','Et kors der den loddrette streken bøyer seg, som begynnelsen på な.'],
+['ニ','To streker, som に uten stolpen.'],
+['ヌ','Som ス med en liten ekstra strek. Pass på!'],
+['ネ','Et lite tak og et kors med to bein: «ne».'],
+['ノ','Én enkel skrå strek. «No», bare én!'],
+['ハ','To streker som spriker, som en munn som ler: «HA!»'],
+['ヒ','En kantete ひ: en strek og en krok. «Hi».'],
+['フ','En enkel krok, som munnen når du blåser: «fu».'],
+['ヘ','Helt lik へ i hiragana!'],
+['ホ','Et kors med to små bein, som høyre del av ほ.'],
+['マ','En trekant med en hale som peker ned: «ma».'],
+['ミ','Tre skrå streker. «Mi» som i みっつ (mittsu), som betyr tre.'],
+['ム','En liten trekant med en spiss, som en kunese: «mu».'],
+['メ','Et kryss på et skattekart: «me».'],
+['モ','Ligner も, men kantete.'],
+['ヤ','Nesten lik や.'],
+['ユ','En U som har veltet over på siden.'],
+['ヨ','Ser ut som en E som er snudd baklengs.'],
+['ラ','En kantete ら: en kort strek over en krok.'],
+['リ','Nesten lik り.'],
+['ル','To bein: ett rett og ett som sparker ut til siden.'],
+['レ','Ser ut som en L som lener seg.'],
+['ロ','En firkantet munn: «ro».'],
+['ワ','Som ウ uten den lille streken på toppen.'],
+['ヲ','Brukes nesten aldri.','Uttales o.'],
+['ン','Som ソ, men den lange streken går nedenfra og OPP.']
+].forEach(([k,m,t])=>KD[k]={m,t});
+
+/* ---------- leksjoner ---------- */
+const rowsOf=a=>a.map(r=>[...r]);
+const yoon=bases=>[...bases].map(b=>(isK(b)?['ャ','ュ','ョ']:['ゃ','ゅ','ょ']).map(s=>b+s));
+const L=[
+{id:'hi1',g:'h',n:'Vokalene',kana:'あいうえお',intro:[
+ 'Japansk skrives med tre slags tegn. <b>Hiragana</b> brukes til japanske ord og grammatikk. <b>Katakana</b> brukes til lånord og utenlandske navn. <b>Kanji</b> er tegn fra kinesisk som står for en betydning, som 日本 (にほん, Japan).',
+ 'Hvert kana-tegn er én stavelse. Du starter med de fem vokalene. De er korte og rene, og de uttales alltid likt.',
+ '<b>Romaji</b> er japansk skrevet med våre bokstaver, for eksempel «a». Det hjelper i starten, men målet er å lese tegnene uten romaji. Trykk på tegnet for å høre det.'],
+ words:[['あい','kjærlighet'],['いえ','hus'],['うえ','oppe, over'],['あお','blå'],['いいえ','nei'],['おおい','mange']]},
+{id:'hi2',g:'h',n:'K-raden',kana:'かきくけこ',intro:['Nå setter du k foran vokalene: ka, ki, ku, ke, ko. Hvert tegn er en hel stavelse, så かお (kao, ansikt) er bare to tegn: ka + o.'],
+ words:[['かお','ansikt'],['あか','rød'],['えき','togstasjon'],['ここ','her'],['いく','å dra'],['こえ','stemme']]},
+{id:'hi3',g:'h',n:'S-raden',kana:'さしすせそ',intro:['Legg merke til し: den skrives shi, ikke si. Romaji bruker engelsk stavemåte, så <b>sh</b> betyr norsk <b>sj</b>.'],
+ words:[['すし','sushi'],['あさ','morgen'],['いす','stol'],['かさ','paraply'],['しお','salt'],['うそ','løgn']]},
+{id:'hi4',g:'h',n:'T-raden',kana:'たちつてと',intro:['To tegn bryter mønsteret: ち er chi og つ er tsu. <b>ch</b> i romaji betyr norsk <b>tsj</b>.'],
+ words:[['たこ','blekksprut'],['くつ','sko'],['て','hånd'],['うた','sang'],['そと','ute'],['ちいさい','liten']]},
+{id:'hi5',g:'h',n:'N-raden',kana:'なにぬねの',intro:['N-raden følger mønsteret helt: na, ni, nu, ne, no. Pass på at ぬ og ね ligner hverandre. Se på halen.'],
+ words:[['ねこ','katt'],['いぬ','hund'],['なつ','sommer'],['さかな','fisk'],['なに','hva'],['あなた','du']]},
+{id:'hi6',g:'h',n:'H-raden',kana:'はひふへほ',intro:['ふ skrives fu, men lyden ligger mellom h og f. Blås lett ut mellom leppene.'],
+ words:[['はな','blomst'],['ひと','menneske'],['ふね','skip'],['ほし','stjerne'],['ふく','klær'],['ひこうき','fly']]},
+{id:'hi7',g:'h',n:'M-raden',kana:'まみむめも',intro:['M-raden følger mønsteret: ma, mi, mu, me, mo. Nå kan du over halvparten av hiragana!'],
+ words:[['うみ','hav'],['みみ','øre'],['め','øye'],['あめ','regn'],['なまえ','navn'],['さむい','kald']]},
+{id:'hi8',g:'h',n:'Y- og R-raden',kana:'やゆよらりるれろ',intro:[
+ 'Y-raden har bare tre tegn: や, ゆ og よ. I romaji betyr <b>y</b> det samme som norsk <b>j</b>, så や uttales «ja».',
+ 'Den japanske r-lyden lager du ved at tunga slår lett én gang mot ganen bak tennene. Den ligger et sted mellom r, l og d.'],
+ words:[['やま','fjell'],['ゆき','snø'],['ゆめ','drøm'],['よる','natt'],['さくら','kirsebærblomst'],['そら','himmel'],['くるま','bil'],['へや','rom (værelse)']]},
+{id:'hi9',g:'h',n:'W og N',kana:'わをん',intro:[
+ 'わ er wa. を uttales o og brukes nesten bare som en liten <b>partikkel</b> etter det noe skjer med: ほんを よむ betyr «leser en bok».',
+ 'ん er den eneste lyden som står alene uten vokal. Med denne leksjonen kan du alle de 46 grunntegnene i hiragana!'],
+ words:[['わたし','jeg'],['かわ','elv'],['ほん','bok'],['みかん','mandarin'],['にほん','Japan'],['せんせい','lærer'],['かわいい','søt'],['ほんを よむ','leser en bok','hon o yomu']]},
+{id:'hi10',g:'h',n:'Ten-ten og maru',rule:1,rows:rowsOf(['がぎぐげご','ざじずぜぞ','だぢづでど','ばびぶべぼ','ぱぴぷぺぽ']),intro:[
+ 'To små merker forandrer lyden. <b>Ten-ten</b> (゛) gjør lyden «stemt»: k blir g, s blir z, t blir d og h blir b. <b>Maru</b> (゜, en liten ring) gjør h til p.',
+ 'Unntak: じ er ji (som engelsk «jeans»). ぢ og づ uttales som じ og ず og er sjeldne.',
+ 'Tre tegn uttales annerledes når de er <b>partikler</b>, små grammatikkord: は uttales wa, へ uttales e og を uttales o.'],
+ sent:[['わたしは がくせいです','watashi wa gakusei desu','Jeg er elev.'],['これは ほんです','kore wa hon desu','Dette er en bok.'],['にほんへ いきます','nihon e ikimasu','Jeg drar til Japan.']],
+ words:[['ごはん','ris, måltid'],['みず','vann'],['ともだち','venn'],['でんわ','telefon'],['かばん','veske'],['たべる','å spise'],['ぶどう','druer'],['さんぽ','spasertur'],['えんぴつ','blyant'],['ありがとう','takk']]},
+{id:'hi11',g:'h',n:'Små tegn og lange lyder',rule:1,rows:yoon('きしちにひみりぎじびぴ'),intro:[
+ 'Små ゃ, ゅ og ょ smelter sammen med tegnet foran til én stavelse: き + ゃ = きゃ (kya). Si det raskt, som én lyd.',
+ 'Liten っ betyr en kort pause før neste lyd. I romaji dobles konsonanten: きって (kitte).',
+ 'Lange vokaler varer dobbelt så lenge, og det kan endre betydningen. えい uttales ofte som lang e og おう som lang o: せんせい (sensei, «sensee»), とうきょう (toukyou, «tookyoo»). Hør forskjellen på parene under.'],
+ pairs:[[['おばさん','tante'],['おばあさん','bestemor']],[['びよういん','frisørsalong'],['びょういん','sykehus']],[['きて','kom!'],['きって','frimerke']]],
+ words:[['おちゃ','te'],['しゃしん','bilde'],['きょう','i dag'],['とうきょう','Tokyo'],['りょこう','reise'],['がっこう','skole'],['きって','frimerke'],['ちょっと','litt'],['おかあさん','mor'],['おとうさん','far']]},
+{id:'ka1',g:'k',n:'Katakana: A og K',kana:'アイウエオカキクケコ',intro:[
+ '<b>Katakana</b> har de samme lydene som hiragana, men brukes til lånord, utenlandske navn og ord man vil framheve. Tegnene er mer kantete.',
+ 'Streken <b>ー</b> gjør vokalen foran lang: ケーキ (keeki) betyr kake.'],
+ words:[['ケーキ','kake'],['ココア','kakao'],['キウイ','kiwi']]},
+{id:'ka2',g:'k',n:'Katakana: S, T og N',kana:'サシスセソタチツテトナニヌネノ',intro:['Her kommer en klassisk felle: シ (shi) og ツ (tsu). I シ går den lange streken nedenfra og opp, i ツ ovenfra og ned. Se også på ソ (so): den får en tvilling i en senere leksjon.'],
+ words:[['アイス','is (iskrem)'],['テニス','tennis'],['スキー','ski'],['タクシー','taxi'],['ネクタイ','slips'],['ノート','notatbok'],['スイス','Sveits'],['セーター','genser']]},
+{id:'ka3',g:'k',n:'Katakana: H og M',kana:'ハヒフヘホマミムメモ',intro:['Flere tegn her ligner hiragana-tegnet med samme lyd, og ヘ er nesten helt lik へ.'],
+ words:[['ハム','skinke'],['メモ','notat'],['トマト','tomat'],['アニメ','anime'],['マスク','maske'],['ミニ','mini']]},
+{id:'ka4',g:'k',n:'Katakana: Y, R, W og N',kana:'ヤユヨラリルレロワヲン',intro:['ン (n) og ソ (so) ligner hverandre. I ン går den lange streken nedenfra og opp, i ソ ovenfra og ned. Med denne leksjonen kan du alle de 46 grunntegnene i katakana!'],
+ words:[['ラーメン','ramen'],['メロン','melon'],['レモン','sitron'],['ミルク','melk'],['ホテル','hotell'],['カメラ','kamera'],['オスロ','Oslo'],['ワイン','vin']]},
+{id:'ka5',g:'k',n:'Katakana: merker og nye lyder',rule:1,rows:[...rowsOf(['ガギグゲゴ','ザジズゼゾ','ダヂヅデド','バビブベボ','パピプペポ']),...yoon('キシチニヒミリギジビピ'),['ティ','ディ','ファ','フィ','フェ','フォ','ウィ','ウェ','ウォ','シェ','ジェ','チェ','ヴ']],intro:[
+ 'Ten-ten (゛) og maru (゜) virker akkurat som i hiragana: カ blir ガ, ハ blir バ og パ. Liten ッ og små ャ, ュ og ョ virker også som i hiragana.',
+ 'Katakana har i tillegg egne kombinasjoner for lyder som ikke finnes i japansk, med små ァ, ィ, ゥ, ェ og ォ: ティ (ti), ファ (fa), ウェ (we). Den siste raden under viser dem. ノルウェー betyr Norge!'],
+ words:[['ゲーム','spill'],['マンガ','manga'],['テレビ','TV'],['パン','brød'],['ピザ','pizza'],['ジュース','juice'],['サッカー','fotball'],['コーヒー','kaffe'],['ノルウェー','Norge'],['パーティー','fest']]},
+{id:'les',g:'x',n:'Les ekte japansk',type:'read'},
+{id:'test',g:'x',n:'Kana-mester-testen',type:'test'}
+];
+const units=l=>l.rows?l.rows.flat():l.kana?[...l.kana]:[];
+const idxOf=l=>L.indexOf(l);
+const pool=l=>L.filter((x,i)=>i<=idxOf(l)&&x.g===l.g).flatMap(units);
+const wordsUpTo=l=>L.filter((x,i)=>i<=idxOf(l)&&x.words).flatMap(x=>x.words);
+const BASIC=L.filter(l=>l.kana).flatMap(units);
+const ALLU=L.flatMap(units);
+const wr=w=>w[2]||rom(w[0]);
+function exampleWord(k,l){for(const x of L.slice(0,idxOf(l)+1))for(const w of x.words||[])if(w[0].includes(k))return w;return null}
+
+/* ---------- lyd ---------- */
+const hasSS='speechSynthesis' in window;
+let jaV=null,vKnown=false;
+function pickV(){if(!hasSS)return;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}if(!vs.length)return;vKnown=true;const ja=vs.filter(v=>/^ja/i.test(v.lang));jaV=null;for(const p of [/Google/i,/Nanami|Keita/i,/Kyoko|Otoya|O-ren|Hattori/i,/Haruka|Ayumi|Ichiro|Sayaka/i]){jaV=ja.find(v=>p.test(v.name));if(jaV)break}jaV=jaV||ja[0]||null;document.querySelectorAll('[data-audio-note]').forEach(n=>n.hidden=audioOK())}
+const audioOK=()=>hasSS&&(!!jaV||!vKnown);
+const listenOK=()=>!!jaV;
+function speak(t,rate=.8){if(!hasSS||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\s+/g,''));u.lang='ja-JP';if(jaV)u.voice=jaV;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+if(hasSS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){speechSynthesis.onvoiceschanged=pickV}setTimeout(pickV,1200)}
+const AUDIO_NOTE=()=>`<div class="note" data-audio-note${audioOK()?' hidden':''}><p><b>Fant ingen japansk stemme på denne enheten.</b> Lydknappene er derfor stille, og lytteoppgavene hoppes over.</p><p class="small">Chrome og Edge på PC har som regel japansk stemme når du er på nett. På Windows kan du også legge til en under Innstillinger → Tid og språk → Tale. På Android kan du laste ned japansk i innstillingene for tekst-til-tale. iPhone og iPad har japansk stemme innebygd.</p></div>`;
+const sayBtn=(t,label='Hør')=>`<button type="button" class="say" data-say="${t}" aria-label="${label}: ${t}">${SP}${label?'<span>'+label+'</span>':''}</button>`;
+const sayIcon=(t,label='Hør')=>`<button type="button" class="say" data-say="${t}" aria-label="${label}: ${t}">${SP}</button>`;
+
+/* ---------- lagring ---------- */
+const S={les:{},srs:{},days:[]};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object'){S.les=s.les&&typeof s.les==='object'?s.les:{};S.srs=s.srs&&typeof s.srs==='object'?s.srs:{};S.days=Array.isArray(s.days)?s.days:[]}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const INT=[0,1,2,4,7,14,30,60];
+const isDone=id=>!!S.les[id]?.done;
+/* Krysser av steg på hovedsiden (lykke-japansk-v1) når en del av kurset er ferdig. Fjerner aldri avkrysninger. */
+const TICKS=[['k1',['hi1','hi2','hi3','hi4','hi5','hi6','hi7','hi8','hi9'],'Lær hiragana'],['k3',['hi10','hi11'],'Lær tegnene med prikker og de små tegnene'],['k4',['ka1','ka2','ka3','ka4','ka5'],'Lær katakana']];
+function syncMain(){const got=[];try{let m=JSON.parse(localStorage.getItem(MAIN)||'{}');if(!m||typeof m!=='object')m={};if(!m.done||typeof m.done!=='object')m.done={};const set=(id,name)=>{if(!m.done[id]){m.done[id]=1;got.push(name)}};for(const [id,ls,name] of TICKS)if(ls.every(isDone))set(id,name);if(S.days.length>=7)set('k2','Test deg selv hver dag');if(got.length)localStorage.setItem(MAIN,JSON.stringify(m))}catch(e){}return got}
+function dueList(){const t=today();return Object.entries(S.srs).filter(([,v])=>v.d<=t).sort((a,b)=>a[1].d<b[1].d?-1:a[1].d>b[1].d?1:0).map(x=>x[0])}
+function nextDue(){const ds_=Object.values(S.srs).map(v=>v.d).sort();return ds_[0]||null}
+function rel(d){const a=new Date(today()+'T12:00'),b=new Date(d+'T12:00');const n=Math.round((b-a)/864e5);return n<=0?'i dag':n===1?'i morgen':'om '+n+' dager'}
+
+/* ---------- felles ---------- */
+let VH=null,Q=null;
+app.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)speak(s.dataset.say,+(s.dataset.rate||.8));const a=e.target.closest('[data-act]');if(a&&!a.disabled&&VH)VH(a.dataset.act,a,e)});
+function hero(title,sub,extra=''){return `<header class="hero sm"><div class="w"><a class="crumb" href="#">← Kana-porten</a><h1>${title}</h1>${sub?`<p class="small">${sub}</p>`:''}${extra}</div></header>`}
+function page(h,body){app.innerHTML=h+`<main><div class="w">${body}</div></main>`}
+
+/* ---------- oversikt ---------- */
+let ktS='h';
+function home(){
+ VH=(act,el)=>{if(act==='kt'){ktS=el.dataset.s;home()}};
+ const done=L.filter(l=>isDone(l.id)).length,nx=L.find(l=>!isDone(l.id));
+ const due=dueList().length,nd=nextDue(),hasSrs=Object.keys(S.srs).length>0;
+ const learned=new Set(L.filter(l=>isDone(l.id)).flatMap(units));
+ const li=(l,i)=>{const r=S.les[l.id];const kp=l.type==='read'?'Tre små tekster og navnet ditt':l.type==='test'?'30 tegn · 90 % for å bestå':units(l).slice(0,l.rule?12:15).join(' ');return `<li><a href="#l/${l.id}" class="${r?.done?'done':''} ${l===nx?'nx':''}"><span class="num">${r?.done?'✓':i+1}</span><span><b>${l.n}</b><span class="kp jp" ${l.type?'style="letter-spacing:0;font-family:Figtree,sans-serif;font-size:15px"':''}>${kp}</span></span><span class="sc">${r?.best!=null?'Best '+r.best+' %':l===nx?'Neste':''}</span></a></li>`};
+ const grid=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や・ゆ・よ','らりるれろ','わ・・・を','ん・・・・'].map(r=>[...r].map(c=>{if(c==='・')return '<span></span>';const k=ktS==='k'?toK(c):c;return `<button type="button" data-say="${k}" class="${learned.has(k)?'on':'off'}" aria-label="${k}, ${rom(k)}"><b>${k}</b><small>${rom(k)}</small></button>`}).join('')).join('');
+ app.innerHTML=`<header class="hero"><div class="w">
+ <a class="crumb" href="../">← Lykkes japanskreise</a>
+ <h1>Kana-porten</h1>
+ <p>Lær alle hiragana- og katakana-tegnene her på siden, med huskeregler, lyd, øvinger og ord. Ta én leksjon om dagen, og ta repetisjonen hver dag.</p>
+ <div class="pbar"><i style="width:${Math.round(100*done/L.length)}%"></i></div>
+ <p class="small">${done} av ${L.length} leksjoner ferdig</p>
+ ${nx?`<a class="btn" href="#l/${nx.id}">${done?'Fortsett':'Start'}: ${nx.n} →</a>`:`<p><b>Hele Kana-porten er ferdig. おめでとう!</b> Du er klar for <a href="../#nivaa-1" style="color:#fff">Nivå 1: Grunnmuren</a>.</p>`}
+ </div></header>
+ <main><div class="w">
+ ${AUDIO_NOTE()}
+ <section class="card soft rep">
+  <div><h2>Dagens repetisjon</h2>
+  <p>${!hasSrs?'Repetisjonen starter når du har bestått første leksjon. Tegnene du har lært, kommer da tilbake med lengre og lengre mellomrom.':due?`<b>${due} tegn</b> venter på deg. Det tar bare et par minutter.`:`Ingenting å repetere i dag. Neste repetisjon er ${rel(nd)}.`}</p>
+  ${S.days.length?`<p class="small" style="margin-top:6px">Repetisjon gjort ${S.days.length} ${S.days.length===1?'dag':'dager'}.${S.days.length<7?' Etter 7 dager krysses «Test deg selv hver dag» av på hovedsiden.':''}</p>`:''}</div>
+  ${due?`<a class="btn" href="#rep">Start repetisjonen</a>`:''}
+ </section>
+ <h2 class="grp">Hiragana</h2><ol class="ll">${L.map((l,i)=>l.g==='h'?li(l,i):'').join('')}</ol>
+ <h2 class="grp">Katakana</h2><ol class="ll">${L.map((l,i)=>l.g==='k'?li(l,i):'').join('')}</ol>
+ <h2 class="grp">Avslutning</h2><ol class="ll">${L.map((l,i)=>l.g==='x'?li(l,i):'').join('')}</ol>
+ <section style="margin-top:40px">
+  <h2>Kana-tabellen</h2>
+  <p>Tegnene du har lært, er uthevet. Trykk på et tegn for å høre det.</p>
+  <div class="tog" role="group" aria-label="Skrift"><button type="button" data-act="kt" data-s="h" aria-pressed="${ktS==='h'}">ひらがな</button><button type="button" data-act="kt" data-s="k" aria-pressed="${ktS==='k'}">カタカナ</button></div>
+  <div class="kt jp">${grid}</div>
+ </section>
+ <section class="card" style="margin-top:40px">
+  <h2>Slik bruker du kurset</h2>
+  <ol class="how">
+   <li>Ta leksjonene i rekkefølge, gjerne én om dagen. Hver leksjon tar 5–10 minutter.</li>
+   <li>Si tegnene og ordene høyt. Trykk på lydknappen og si etter.</li>
+   <li>Ta repetisjonen hver dag. Det er selve testingen som får tegnene til å feste seg.</li>
+   <li>Fremgangen lagres i denne nettleseren. Når en del er ferdig, krysses steget av på hovedsiden.</li>
+  </ol>
+ </section>
+ </div></main>`;
+}
+
+/* ---------- quiz-motor ---------- */
+function opts4(k,cands){const tr=rom(k),seen=new Set([tr]),out=[];for(const x of cands){if(x===k)continue;const r=rom(x);if(seen.has(r))continue;seen.add(r);out.push(x);if(out.length>=3)break}return shuffle([k,...out])}
+function quiz(qs,ctx,done){Q={qs:qs.map((q,i)=>({...q,id:i})),i:0,first:new Map(),n:qs.length,ctx,done};showQ()}
+function spread(qs){for(let i=1;i<qs.length;i++)if(qs[i].k===qs[i-1].k){const j=qs.findIndex((q,x)=>x>i&&q.k!==qs[i].k);if(j>0)[qs[i],qs[j]]=[qs[j],qs[i]]}return qs}
+function showQ(){
+ const box=document.getElementById('qz');if(!Q||!box)return;
+ const q=Q.qs[Q.i];
+ if(!q){const f=[...Q.first.values()],d=Q.done;Q=null;d(f);return}
+ Q.cur=q;Q.ans=false;Q.sel=[];
+ const pct=Math.round(100*Q.first.size/Q.n);let p='',body='';
+ if(q.t==='kr'||q.t==='rk'||q.t==='ak'){
+  const ks=opts4(q.k,Q.ctx.cands(q.k));Q.right=ks.indexOf(q.k);
+  if(q.t==='kr'){p=`<p class="qh">Hvilken lyd er dette?</p><div class="qp"><span class="jp">${q.k}</span></div>`;body=`<div class="opts">${ks.map((x,i)=>`<button type="button" data-act="opt" data-i="${i}">${rom(x)}</button>`).join('')}</div>`}
+  else{p=q.t==='rk'?`<p class="qh">Finn tegnet</p><div class="qp"><span class="rm">${rom(q.k)}</span></div>`:`<p class="qh">Hør og finn tegnet</p><div class="qp"><button type="button" class="say big" data-say="${q.k}">${SP}<span>Spill av igjen</span></button></div>`;
+   body=`<div class="opts">${ks.map((x,i)=>`<button type="button" class="jp" data-act="opt" data-i="${i}" aria-label="Alternativ ${i+1}: ${x}">${x}</button>`).join('')}</div>`}
+ }else if(q.t==='wm'){
+  const ms=shuffle([q.w[1],...pickN([...new Set(Q.ctx.words.filter(x=>x[1]!==q.w[1]).map(x=>x[1]))],3)]);Q.right=ms.indexOf(q.w[1]);
+  p=`<p class="qh">Hva betyr ordet?</p><div class="qp"><span class="jp wd">${q.w[0]}</span><div style="margin-top:8px">${sayBtn(q.w[0])}</div></div>`;
+  body=`<div class="opts">${ms.map((x,i)=>`<button type="button" data-act="opt" data-i="${i}">${x}</button>`).join('')}</div>`;
+ }else if(q.t==='bw'){
+  const us=seg(q.w[0]);Q.target=us;const extra=pickN(Q.ctx.tiles(q.w[0]).filter(x=>!us.includes(x)),2);Q.tiles=shuffle([...us,...extra]);
+  p=`<p class="qh">Bygg ordet</p><div class="qp"><span class="mean">${q.w[1]}</span>${sayBtn(q.w[0])}</div>`;
+  body=`<div class="slots jp" id="slots">${us.map(()=>'<i></i>').join('')}</div><div class="tiles jp">${Q.tiles.map((x,i)=>`<button type="button" data-act="tile" data-i="${i}">${x}</button>`).join('')}</div><div class="qn"><button type="button" class="btn ghost" data-act="undo">Angre</button></div>`;
+ }
+ box.innerHTML=`<div class="qbar"><i style="width:${pct}%"></i></div>${p}${body}<p class="fb" id="fb" aria-live="polite"></p><div class="qn"><button type="button" class="btn" id="qnext" data-act="qnext" hidden>Neste</button></div>`;
+ if(q.t==='ak'||(q.t==='bw'&&listenOK()))setTimeout(()=>{if(Q&&Q.cur===q)speak(q.t==='bw'?q.w[0]:q.k)},250);
+}
+function record(ok){
+ const q=Q.cur;Q.ans=true;
+ if(!q.retry&&!Q.first.has(q.id))Q.first.set(q.id,{q,ok});
+ if(!ok&&!q.retry)Q.qs.splice(Math.min(Q.i+3,Q.qs.length),0,{...q,retry:true});
+ const fb=document.getElementById('fb'),nb=document.getElementById('qnext');
+ const right=q.k?`${q.k} = ${rom(q.k)}`:`${q.w[0]} = ${q.w[1]}`;
+ fb.textContent=ok?(q.retry?'Riktig! Nå sitter den bedre.':'Riktig! '+right):'Ikke helt. '+right;
+ fb.style.color=ok?'var(--ok)':'var(--shu)';
+ speak(q.k||q.w[0]);
+ if(ok){setTimeout(()=>{if(Q&&Q.cur===q&&Q.ans)nextQ()},1000)}else{nb.hidden=false;nb.focus()}
+}
+function nextQ(){if(!Q||!Q.ans)return;Q.i++;showQ()}
+function qAct(act,el){
+ if(!Q)return false;
+ if(act==='opt'){if(Q.ans)return true;const i=+el.dataset.i,bs=[...el.parentElement.children];bs.forEach(b=>b.disabled=true);const ok=i===Q.right;el.classList.add(ok?'ok':'no');if(!ok)bs[Q.right].classList.add('ok');record(ok);return true}
+ if(act==='tile'){if(Q.ans)return true;Q.sel.push(+el.dataset.i);el.disabled=true;drawSlots();if(Q.sel.length===Q.target.length){const ok=Q.sel.map(i=>Q.tiles[i]).join('')===Q.target.join('');document.getElementById('slots').classList.add(ok?'ok':'no');document.querySelectorAll('.tiles button,[data-act=undo]').forEach(b=>b.disabled=true);record(ok)}return true}
+ if(act==='undo'){if(Q.ans||!Q.sel.length)return true;const i=Q.sel.pop();document.querySelector(`.tiles [data-i="${i}"]`).disabled=false;drawSlots();return true}
+ if(act==='qnext'){nextQ();return true}
+ return false;
+}
+function drawSlots(){const s=[...document.querySelectorAll('#slots i')];s.forEach((x,i)=>x.textContent=Q.sel[i]!=null?Q.tiles[Q.sel[i]]:'')}
+addEventListener('keydown',e=>{
+ if(!Q||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(/^[1-4]$/.test(e.key)&&!Q.ans&&Q.cur&&Q.cur.t!=='bw'){const b=document.querySelector(`.opts [data-i="${+e.key-1}"]`);if(b){qAct('opt',b);e.preventDefault()}}
+ else if(e.key==='Enter'&&Q.ans&&!e.target.matches('button')){nextQ();e.preventDefault()}
+});
+
+/* ---------- leksjon ---------- */
+function lessonView(l){
+ const U=units(l),n=idxOf(l)+1,P=pool(l);
+ const sub=`Leksjon ${n} av ${L.length} · ${l.g==='h'?'Hiragana':'Katakana'}`;
+ const stepNames=[['learn','Lær'],['kana','Øv tegn'],['words','Ord'],['wquiz','Øv ord'],['end','Ferdig']];
+ const st={step:'learn',card:0,res:[]};
+ const head=()=>{const si=stepNames.findIndex(s=>s[0]===st.step);return hero(l.n,sub,`<ol class="steps">${stepNames.map((s,i)=>`<li class="${i===si?'on':i<si?'ok':''}">${s[1]}</li>`).join('')}</ol>`)};
+ const ctx={cands:k=>[...shuffle(U),...shuffle(P)],words:wordsUpTo(l),tiles:()=>shuffle(P)};
+ const intro=()=>`<div class="intro">${l.intro.map(x=>`<p>${x}</p>`).join('')}</div>`;
+ function render(){
+  Q=null;
+  if(st.step==='learn')return l.rule?learnRule():learnCard();
+  if(st.step==='kana'){page(head(),`<div id="qz"></div>`);
+   const qs=[];
+   if(!l.rule)U.forEach((k,i)=>{qs.push({t:'kr',k});if(!AMB.has(k))qs.push({t:listenOK()&&i%2===0?'ak':'rk',k})});
+   else{pickN(U,10).forEach(k=>qs.push({t:'kr',k}));pickN(U.filter(k=>!AMB.has(k)),5).forEach((k,i)=>qs.push({t:listenOK()&&i%2===0?'ak':'rk',k}))}
+   pickN(P.filter(k=>!U.includes(k)),4).forEach(k=>qs.push({t:'kr',k}));
+   quiz(spread(shuffle(qs)),ctx,r=>{st.res.push(...r);st.step='words';render();scrollTo(0,0)});return}
+  if(st.step==='words'){page(head(),`<h2>Nye ord</h2><p>Les ordet selv først, og trykk så på lydknappen for å sjekke. Si det høyt etterpå.</p>
+   <ul class="wl">${l.words.map(w=>`<li><span><span class="jp">${w[0]}</span><small>${wr(w)} · ${w[1]}</small></span>${sayIcon(w[0])}</li>`).join('')}</ul>
+   <button type="button" class="btn" data-act="go" data-s="wquiz">Øv på ordene</button>`);return}
+  if(st.step==='wquiz'){page(head(),`<div id="qz"></div>`);
+   const qs=pickN(l.words,6).map(w=>({t:'wm',w}));
+   pickN(l.words.filter(w=>!/\s/.test(w[0])&&seg(w[0]).length<=6),3).forEach(w=>qs.push({t:'bw',w}));
+   quiz(qs,ctx,r=>{st.res.push(...r);st.step='end';render();scrollTo(0,0)});return}
+  if(st.step==='end')return end();
+ }
+ function learnCard(){
+  const k=U[st.card],d=KD[k]||{},ex=exampleWord(k,l),last=st.card===U.length-1;
+  page(head(),`${st.card===0?intro():''}
+  <div class="kc">
+   <button type="button" class="glyph" data-say="${k}" aria-label="Hør ${k}">${k}</button>
+   <div>
+    <p class="rom">${rom(k)}</p>
+    <p class="mn">${d.m||''}</p>
+    ${d.t?`<p class="tip">${d.t}</p>`:''}
+    ${l.g==='k'?`<p class="tip">Samme lyd i hiragana: <span class="jp" style="font-size:22px">${toH(k)}</span></p>`:''}
+    ${sayBtn(k,'Hør tegnet')}
+    ${ex?`<div class="ex"><span class="jp">${ex[0]}</span><span>${wr(ex)} · ${ex[1]}</span>${sayIcon(ex[0],'Hør ordet')}</div>`:''}
+   </div>
+  </div>
+  <div class="dots" aria-hidden="true">${U.map((_,i)=>`<i class="${i===st.card?'on':''}"></i>`).join('')}</div>
+  <p class="small" style="text-align:center;margin:8px auto 0">Tegn ${st.card+1} av ${U.length}</p>
+  <div class="nav"><button type="button" class="btn ghost" data-act="prev" ${st.card===0?'disabled':''}>← Forrige</button><button type="button" class="btn" data-act="${last?'go':'nextcard'}" data-s="kana">${last?'Start øvingen →':'Neste tegn →'}</button></div>`);
+ }
+ function learnRule(){
+  page(head(),`${AUDIO_NOTE()}${intro()}
+  <p><b>Trykk på et tegn for å høre det.</b></p>
+  ${l.rows.map(r=>`<div class="rg">${r.map(u=>`<button type="button" data-say="${u}" aria-label="${u}, ${rom(u)}"><b>${u}</b><small>${rom(u)}</small></button>`).join('')}</div>`).join('')}
+  ${l.sent?`<h3 style="margin-top:24px">Setninger med partikler</h3><ul class="wl">${l.sent.map(s=>`<li><span><span class="jp" style="font-size:24px">${s[0]}</span><small>${s[1]} · ${s[2]}</small></span>${sayIcon(s[0])}</li>`).join('')}</ul>`:''}
+  ${l.pairs?`<h3 style="margin-top:24px">Hør forskjellen</h3><ul class="wl">${l.pairs.map(p=>`<li style="grid-template-columns:1fr 1fr">${p.map(w=>`<span class="row"><button type="button" class="say" data-say="${w[0]}" data-rate=".7">${SP}<span class="jp" style="font-size:22px">${w[0]}</span></button><small>${w[1]}</small></span>`).join('')}</li>`).join('')}</ul>`:''}
+  <div class="nav"><span></span><button type="button" class="btn" data-act="go" data-s="kana">Start øvingen →</button></div>`);
+ }
+ function end(){
+  const ok=st.res.filter(r=>r.ok).length,pct=Math.round(100*ok/Math.max(1,st.res.length)),pass=pct>=80;
+  const prev=S.les[l.id]||{},first=pass&&!prev.done;
+  S.les[l.id]={done:!!prev.done||pass,best:Math.max(prev.best||0,pct),last:today()};
+  if(pass)U.forEach((k,i)=>{if(!S.srs[k])S.srs[k]={b:1,d:plus(l.rule?1+(i%4):1)}});
+  save();const ticks=syncMain();
+  const missed=[...new Set(st.res.filter(r=>!r.ok).map(r=>r.q.k||r.q.w[0]))];
+  const nx=L[idxOf(l)+1];
+  page(head(),`<div class="res">
+   <p class="pc">${pct} %</p>
+   <h2>${pass?(first?'Leksjonen er bestått!':'Bra jobba!'):'Nesten! Ta den en gang til'}</h2>
+   <p>${pass?(first?'Tegnene er lagt inn i repetisjonen din og kommer tilbake fra i morgen.':'Du har bestått denne før. Repetisjonen tar vare på tegnene.'):'Du trenger 80 % for å bestå. Det går fortere andre gang.'}</p>
+   ${missed.length?`<p>Øv litt ekstra på: <span class="jp" style="font-size:26px">${missed.join('　')}</span></p>`:''}
+   ${ticks.length?`<div class="note"><p><b>Krysset av på hovedsiden:</b> ${ticks.join(', ')}.</p></div>`:''}
+   <div class="row">${pass&&nx?`<a class="btn" href="#l/${nx.id}">Neste: ${nx.n} →</a>`:''}<button type="button" class="btn ${pass?'ghost':''}" data-act="again">Ta leksjonen igjen</button><a class="btn ghost" href="#">Til oversikten</a></div>
+  </div>`);
+ }
+ VH=(act,el)=>{
+  if(qAct(act,el))return;
+  if(act==='nextcard'){st.card++;render();speak(U[st.card])}
+  else if(act==='prev'){st.card=Math.max(0,st.card-1);render()}
+  else if(act==='go'){st.step=el.dataset.s;render();scrollTo(0,0)}
+  else if(act==='again'){lessonView(l);scrollTo(0,0)}
+ };
+ render();
+}
+
+/* ---------- repetisjon ---------- */
+function repView(){
+ const due=dueList().slice(0,30);
+ const keys=Object.keys(S.srs);
+ if(!due.length){VH=null;page(hero('Dagens repetisjon',''),`<p>Ingenting å repetere akkurat nå. ${keys.length?'Neste repetisjon er '+rel(nextDue())+'.':'Bestå første leksjon, så starter repetisjonen.'}</p><a class="btn" href="#">Til oversikten</a>`);return}
+ page(hero('Dagens repetisjon',`${due.length} tegn`),`${AUDIO_NOTE()}<div id="qz"></div>`);
+ const ctx={cands:k=>{const sc=isK(k);const a=shuffle(keys.filter(x=>isK(x)===sc));return a.length>=6?a:[...a,...shuffle(ALLU.filter(x=>isK(x)===sc))]},words:[],tiles:()=>[]};
+ const qs=due.map((k,i)=>({t:!AMB.has(k)&&i%3===2?(listenOK()?'ak':'rk'):'kr',k}));
+ VH=(act,el)=>{qAct(act,el)};
+ quiz(qs,ctx,res=>{
+  const t=today();let ok=0;
+  res.forEach(({q,ok:o})=>{const s=S.srs[q.k]||{b:1};if(o){ok++;s.b=Math.min((s.b||1)+1,INT.length-1);s.d=plus(INT[s.b])}else{s.b=1;s.d=plus(1)}S.srs[q.k]=s});
+  if(!S.days.includes(t))S.days.push(t);
+  save();const ticks=syncMain();
+  const missed=res.filter(r=>!r.ok).map(r=>r.q.k);
+  VH=null;
+  page(hero('Dagens repetisjon','Ferdig for i dag'),`<div class="res">
+   <p class="pc">${ok} / ${res.length}</p>
+   <h2>${ok===res.length?'Alt riktig!':'Bra, repetisjonen er gjort!'}</h2>
+   <p>Tegnene du kunne, kommer tilbake om noen dager. Tegnene du bommet på, kommer igjen i morgen.</p>
+   ${missed.length?`<p>Kommer igjen i morgen: <span class="jp" style="font-size:26px">${missed.join('　')}</span></p>`:''}
+   ${ticks.length?`<div class="note"><p><b>Krysset av på hovedsiden:</b> ${ticks.join(', ')}.</p></div>`:''}
+   <div class="row"><a class="btn" href="#">Til oversikten</a></div></div>`);
+ });
+}
+
+/* ---------- mestertest ---------- */
+function testView(l){
+ const prev=S.les[l.id];
+ VH=(act,el)=>{
+  if(qAct(act,el))return;
+  if(act==='start'){page(hero(l.n,'30 tegn'),`<div id="qz"></div>`);
+   const ctx={cands:k=>shuffle(BASIC.filter(x=>isK(x)===isK(k))),words:[],tiles:()=>[]};
+   quiz(pickN(BASIC,30).map(k=>({t:'kr',k})),ctx,res=>{
+    const ok=res.filter(r=>r.ok).length,pct=Math.round(100*ok/res.length),pass=pct>=90;
+    const p=S.les[l.id]||{};S.les[l.id]={done:!!p.done||pass,best:Math.max(p.best||0,pct),last:today()};save();
+    const missed=res.filter(r=>!r.ok).map(r=>r.q.k);
+    page(hero(l.n,''),`<div class="res"><p class="pc">${pct} %</p>
+     <h2>${pass?'Du kan kana!':'Ikke helt ennå'}</h2>
+     <p>${pass?'Du leser hiragana og katakana sikkert. Nå er du klar for Nivå 1: Grunnmuren. Fra nå av leser du bare kana, ikke romaji.':'Du trenger 90 %. Ta repetisjonen noen dager til og prøv igjen.'}</p>
+     ${missed.length?`<p>Øv på: <span class="jp" style="font-size:26px">${missed.join('　')}</span></p>`:''}
+     <div class="row">${pass?'<a class="btn" href="../#nivaa-1">Til Nivå 1 →</a>':''}<button type="button" class="btn ${pass?'ghost':''}" data-act="again">Ta testen igjen</button><a class="btn ghost" href="#">Til oversikten</a></div></div>`);
+   });
+  }else if(act==='again'){testView(l)}
+ };
+ page(hero(l.n,`Leksjon ${idxOf(l)+1} av ${L.length}`),`<div class="intro"><p>Her får du 30 tilfeldige tegn fra alle de 92 grunntegnene i hiragana og katakana. Svarer du riktig på 90 % eller mer, kan du kana godt nok til å gå videre til Nivå 1.</p>
+ <p>Ta testen når du har gått gjennom alle leksjonene og repetert noen dager.${prev?.best!=null?` Ditt beste resultat er ${prev.best} %.`:''}</p></div>
+ <button type="button" class="btn" data-act="start">Start testen</button>`);
+}
+
+/* ---------- lesing ---------- */
+const STORIES=[
+ {t:'ユキ',lines:[['こんにちは！ わたしは ユキです。','konnichiwa! watashi wa yuki desu.','Hei! Jeg heter Yuki.'],['とうきょうに すんでいます。','toukyou ni sunde imasu.','Jeg bor i Tokyo.'],['ねこが すきです。','neko ga suki desu.','Jeg liker katter.'],['ねこの なまえは モモです。','neko no namae wa momo desu.','Katten heter Momo.'],['モモは ちいさくて かわいいです。','momo wa chiisakute kawaii desu.','Momo er liten og søt.']],
+  qs:[['Hvor bor Yuki?',['I Tokyo','I Norge','På Fuji'],0],['Hva heter katten?',['Yuki','Momo','Neko'],1]]},
+ {t:'ノルウェーの ふゆ',lines:[['ノルウェーの ふゆは さむいです。','noruwee no fuyu wa samui desu.','Vinteren i Norge er kald.'],['ゆきが たくさん ふります。','yuki ga takusan furimasu.','Det snør mye.'],['わたしは スキーが すきです。','watashi wa sukii ga suki desu.','Jeg liker å gå på ski.'],['よるは うちで ココアを のみます。','yoru wa uchi de kokoa o nomimasu.','Om kvelden drikker jeg kakao hjemme.']],
+  qs:[['Hvordan er vinteren i Norge?',['Varm','Kald','Kort'],1],['Hva drikker personen om kvelden?',['Te','Melk','Kakao'],2]]},
+ {t:'にほんへ いきたい！',lines:[['いつか にほんへ いきたいです。','itsuka nihon e ikitai desu.','En dag vil jeg reise til Japan.'],['とうきょうで ラーメンを たべたいです。','toukyou de raamen o tabetai desu.','Jeg vil spise ramen i Tokyo.'],['ふじさんも みたいです。','fujisan mo mitai desu.','Jeg vil også se Fuji-fjellet.'],['だから まいにち べんきょうします！','dakara mainichi benkyou shimasu!','Derfor studerer jeg hver dag!']],
+  qs:[['Hva vil personen spise?',['Sushi','Ramen','Pizza'],1],['Hva vil personen se?',['Fuji-fjellet','Oslo','Havet'],0]]}
+];
+function readView(l){
+ const ans={};const total=STORIES.reduce((a,s)=>a+s.qs.length,0);
+ VH=(act,el)=>{
+  if(act==='tg'){const sec=el.closest('.story'),c=el.dataset.c;sec.querySelectorAll('.'+c).forEach(x=>x.hidden=!x.hidden);el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true')}
+  else if(act==='cq'){const key=el.dataset.q;if(key in ans)return;const i=+el.dataset.i,r=+el.dataset.r;ans[key]=i===r;const bs=[...el.parentElement.children];bs.forEach(b=>b.disabled=true);el.classList.add(i===r?'ok':'no');if(i!==r)bs[r].classList.add('ok');
+   if(Object.keys(ans).length===total){const ok=Object.values(ans).filter(Boolean).length,pct=Math.round(100*ok/total);const p=S.les[l.id]||{};S.les[l.id]={done:true,best:Math.max(p.best||0,pct),last:today()};save();const d=document.getElementById('rdone');d.hidden=false;d.querySelector('b').textContent=`${ok} av ${total} riktige.`}}
+ };
+ page(hero(l.n,`Leksjon ${idxOf(l)+1} av ${L.length}`),`${AUDIO_NOTE()}<div class="intro">
+  <p>Nå leser du ekte japanske setninger. Du kjenner ikke grammatikken ennå, og det er helt greit. Målet er å lese tegnene.</p>
+  <p><b>Slik gjør du:</b> Les hver linje høyt selv først. Trykk så på linja for å høre den. Husk at は uttales wa og へ uttales e når de er partikler. Oversettelse og romaji finner du bak knappene.</p></div>
+  ${STORIES.map((s,si)=>`<section class="story"><h3 class="jp">${s.t}</h3>
+   <div class="row" style="margin-bottom:12px">${sayBtn(s.lines.map(x=>x[0]).join(''),'Hør hele teksten').replace('data-say','data-rate=".85" data-say')}<button type="button" class="say" data-act="tg" data-c="nb" aria-pressed="false">Vis norsk</button><button type="button" class="say" data-act="tg" data-c="rj" aria-pressed="false">Vis romaji</button></div>
+   <ul class="tx">${s.lines.map(x=>`<li><button type="button" class="jp" data-say="${x[0]}" data-rate=".85">${x[0]}</button><small class="rj" hidden>${x[1]}</small><small class="nb" hidden>${x[2]}</small></li>`).join('')}</ul>
+   ${s.qs.map((q,qi)=>`<div class="cq"><p>${q[0]}</p><div class="opts">${q[1].map((o,oi)=>`<button type="button" data-act="cq" data-q="${si}-${qi}" data-i="${oi}" data-r="${q[2]}">${o}</button>`).join('')}</div></div>`).join('')}
+  </section>`).join('')}
+  <section class="card soft story">
+   <h3>Skriv navnet ditt i katakana</h3>
+   <p>Utenlandske navn skrives med katakana. Japansk har ikke lyden y, så den blir ofte ュ (yu). Den doble k-en blir en liten ッ.</p>
+   <p class="row"><span class="jp" style="font-size:44px">リュッケ</span><span>Ryukke = Lykke</span>${sayIcon('リュッケ')}</p>
+   <p>Noen skriver også <span class="jp" style="font-size:22px">リッケ</span> (Rikke). Prøv å skrive navnene til venner og familie med tegnene du har lært.</p>
+  </section>
+  <div class="note" id="rdone" hidden><p><b></b> Leksjonen er ferdig. Neste steg er den første ekte boka: en gratis Tadoku-bok på Start-nivå. Du finner lenken under Nivå 0 på hovedsiden.</p></div>
+  <div class="row"><a class="btn" href="#l/test">Neste: Kana-mester-testen →</a><a class="btn ghost" href="#">Til oversikten</a></div>`);
+}
+
+/* ---------- ruting ---------- */
+function route(){
+ if(hasSS)try{speechSynthesis.cancel()}catch(e){}
+ Q=null;const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('l/')){const l=L.find(x=>x.id===h.slice(2));if(l){l.type==='read'?readView(l):l.type==='test'?testView(l):lessonView(l);return}}
+ if(h==='rep'){repView();return}
+ home();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('storage',e=>{if(e.key===KEY&&!Q){load();if(!location.hash||location.hash==='#')home()}});
+load();syncMain();route();
+})();
+</script>
+</body>
+</html>

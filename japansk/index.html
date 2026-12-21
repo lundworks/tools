@@ -98,7 +98,7 @@ nav.links a:hover{background:var(--soft)}
 </style>
 <nav class="links" aria-label="Innhold" style="padding-inline:max(5vw,16px)">
  <div class="w scroll">
-  <a href="#okt">Dagens økt</a><a href="#nivaa-0">Nivå 0</a><a href="#nivaa-1">Nivå 1</a><a href="#nivaa-2">Nivå 2</a><a href="#nivaa-3">Nivå 3</a><a href="#kana">Kana-trener</a><a href="#hvorfor">Hvorfor det virker</a><a href="#tid">Hvor lang tid</a><a href="#motivasjon">Motivasjon</a><a href="#trygt">Trygt på nett</a><a href="#norge">Japansk i Norge</a><a href="#kilder">Kilder</a>
+  <a href="#okt">Dagens økt</a><a href="#nivaa-0">Nivå 0</a><a href="#nivaa-1">Nivå 1</a><a href="#nivaa-2">Nivå 2</a><a href="#nivaa-3">Nivå 3</a><a href="kana/">Kana-kurs</a><a href="#kana">Kana-trener</a><a href="#hvorfor">Hvorfor det virker</a><a href="#tid">Hvor lang tid</a><a href="#motivasjon">Motivasjon</a><a href="#trygt">Trygt på nett</a><a href="#norge">Japansk i Norge</a><a href="#kilder">Kilder</a>
  </div>
 </nav>
 
@@ -154,6 +154,10 @@ nav.links a:hover{background:var(--soft)}
 .steps input:checked+span b{text-decoration:line-through;text-decoration-color:var(--shu);color:var(--mut)}
 .side ul{margin:0;padding-left:1.2em}
 .side li{margin-bottom:6px}
+.course{display:block;padding:16px 18px;border-radius:14px;background:var(--ai);color:#fff;text-decoration:none;margin-bottom:8px}
+.course b{display:block;font-size:19px}
+.course span{display:block;color:#dfe4f3;font-size:15px;margin-top:4px}
+.course:hover b{text-decoration:underline;text-decoration-color:#ff7560}
 .res{list-style:none;padding:0!important}
 .res li{padding:8px 0;border-bottom:1px solid var(--line)}
 .res a{font-weight:600}
@@ -172,8 +176,8 @@ nav.links a:hover{background:var(--soft)}
    </div>
   </div>
   <ol class="steps" id="steps-0">
-   <li><label><input type="checkbox" id="k1"><span><b>Lær hiragana med bildehuskeregler</b><small>Tofugus guide gir hvert tegn et lite bilde. Ta ca. 10 nye tegn om dagen.</small></span></label></li>
-   <li><label><input type="checkbox" id="k2"><span><b>Test deg selv hver dag i kana-treneren</b><small>Prøv å huske svaret før du ser alternativene. Det er selve testingen som gjør at tegnene fester seg.</small></span></label></li>
+   <li><label><input type="checkbox" id="k1"><span><b>Lær hiragana med bildehuskeregler</b><small>Leksjon 1–9 i kana-kurset her på siden. Hvert tegn har en huskeregel og lyd. Ta én leksjon om dagen.</small></span></label></li>
+   <li><label><input type="checkbox" id="k2"><span><b>Test deg selv hver dag</b><small>Ta «Dagens repetisjon» i kana-kurset, eller bruk kana-treneren lenger ned. Prøv å huske svaret før du ser alternativene. Det er selve testingen som gjør at tegnene fester seg.</small></span></label></li>
    <li><label><input type="checkbox" id="k3"><span><b>Lær tegnene med prikker og de små tegnene</b><small>が, ぱ, きゃ og den lille っ som gir en kort pause.</small></span></label></li>
    <li><label><input type="checkbox" id="k4"><span><b>Lær katakana på samme måte</b><small>Katakana brukes til lånord og utenlandske navn, som ゲーム (geemu, spill).</small></span></label></li>
    <li><label><input type="checkbox" id="k5"><span><b>Installer Anki og velg en fast tid for det</b><small>Gratis på PC og Android. Lag en hvis–så-plan: «Når jeg har spist middag, åpner jeg Anki.»</small></span></label></li>
@@ -181,6 +185,7 @@ nav.links a:hover{background:var(--soft)}
    <li><label><input type="checkbox" id="k7"><span><b>Si farvel til romaji</b><small>Fra nå leser og skriver du bare kana. Romaji bruker du bare til å skrive på tastaturet.</small></span></label></li>
   </ol>
   <aside class="side">
+   <a class="course" href="kana/"><b>Start kana-kurset →</b><span>18 korte leksjoner med huskeregler, lyd, øvinger, ord og små tekster. Stegene her krysses av automatisk når du er ferdig med en del.</span></a>
    <h4>Klar når du kan</h4>
    <ul><li>lese en Tadoku-bok på Start-nivå uten å slå opp tegn</li><li>skrive navnet ditt i katakana</li><li>få over 90 % riktig i kana-treneren med alle rader valgt</li></ul>
    <h4>Ressurser</h4>
@@ -594,6 +599,7 @@ function update(){
  drawMap(stats);
 }
 
+addEventListener('storage',e=>{if(e.key!==KEY)return;load();boxes.forEach(b=>b.checked=!!st.done[b.id]);update();stats()});
 boxes.forEach(b=>b.addEventListener('change',()=>{if(b.checked)st.done[b.id]=1;else delete st.done[b.id];save();update()}));
 
 /* Kana-trener */
