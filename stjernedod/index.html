@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stjernedød og romtid</title>
+<meta name="claude:search" content="Interaktiv animasjon av en stjernes siste faser fra heliumfusjon til hvit dverg, nøytronstjerne eller roterende sort hull, med krummet romtid vist som et bøyd rutenett, lyskjegler og en sonde som faller mot horisonten. En andre fane viser spekulative teorier om at et roterende sort hull kan gi opphav til et nytt univers. Mørk romstil med cyan rutenett og glødende stjerner; ligner et astrofysikk-planetarium eller en interaktiv lærebokfigur.">
+<meta name="description" content="Velg masse og se en stjerne ende som hvit dverg, nøytronstjerne eller roterende sort hull, med krummet romtid, lyskjegler og teorier om universer født i sorte hull.">
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#05060c;--pan:#0b0e1b;--line:#1d2340;--ink:#eaedf6;--mute:#9ca5c0;--cy:#7fd8ff;--acc:#ff6a4d;--sun:#ffc56b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
+a{color:var(--cy)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(30px,4.2vw,48px)}
+.crumb{display:inline-block;margin-bottom:6px;color:var(--mute);text-decoration:none;font-size:14px}
+.crumb:hover{color:var(--ink)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="top">
+  <div>
+    <a class="crumb" href="../">← Verktøy</a>
+    <h1>Stjernens siste tid</h1>
+    <p>Fra heliumfusjon til en stille hvit dverg, en supernova eller et roterende sort hull, med romtiden synlig hele veien.</p>
+  </div>
+  <nav class="tabs" aria-label="Animasjoner">
+    <a href="#stjerne" id="tab-stjerne">Stjernens liv</a>
+    <a href="#univers" id="tab-univers">Univers fra sort hull</a>
+  </nav>
+</header>
+
+<style>
+.view{display:grid;grid-template-columns:minmax(0,1fr) 390px}
+.view[hidden]{display:none}
+.left{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.stage{position:relative;height:min(74vh,720px);min-height:420px;background:radial-gradient(ellipse at 50% 40%,#0d1330 0%,#05060c 70%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:absolute;left:16px;top:14px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hud b{display:block;font:800 clamp(20px,2.4vw,28px)/1.1 Archivo,sans-serif}
+.hud span{color:var(--mute);font-size:14px}
+.hud .out{text-align:right}
+.hud .out b{color:var(--acc);font-size:18px}
+.note{position:absolute;left:16px;bottom:10px;color:var(--mute);font-size:13px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 16px;background:var(--pan);border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#141a33;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--cy)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0703}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scrub{flex:1 1 200px;accent-color:var(--acc);height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scroll-snap-type:x mandatory}
+.chips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;color:var(--mute);scroll-snap-align:start}
+.chips button.on{color:var(--bg);background:var(--cy);border-color:var(--cy);font-weight:600}
+select.btn{padding:0 10px}
+.panel{padding:18px 18px 28px;display:flex;flex-direction:column;gap:18px;background:var(--bg)}
+.card{border-top:1px solid var(--line);padding-top:16px}
+.card:first-child{border-top:0;padding-top:0}
+.panel h2{font-size:24px;margin-bottom:4px}
+.panel h3{font-size:17px;margin-bottom:8px;font-weight:600}
+.real{color:var(--sun);font-weight:600;font-size:14px}
+.panel p{margin:8px 0 0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.lab output{font:800 22px Archivo,sans-serif;color:var(--sun)}
+.sub{color:var(--mute);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pre button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#11162b;cursor:pointer;font-size:14px}
+.pre button:hover{border-color:var(--sun)}
+.tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog label{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.tog input{accent-color:var(--cy);width:18px;height:18px}
+dl.ro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dl.ro dt{color:var(--mute)}
+dl.ro dd{margin:0;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lc{width:100%;height:190px;display:block;background:#080b17;border:1px solid var(--line);border-radius:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details ul{padding-left:18px;margin:8px 0 0}
+details li{margin:6px 0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:52px;padding:6px;border-radius:10px;border:1px solid var(--line);background:#11162b;cursor:pointer;font-size:14px;line-height:1.2}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#1a0703;font-weight:600}
+.thy{border-left:3px solid var(--acc);padding-left:12px}
+.thy b{color:var(--acc)}
+.warn{background:#1a1020;border:1px solid #3a2340;border-radius:10px;padding:12px 14px;font-size:15px}
+.meter{position:relative;height:56px;margin-top:6px}
+.meter .track{position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1f3a55,#7fd8ff 45%,#ff6a4d 80%,#fff)}
+.meter .mk{position:absolute;top:30px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.meter .mk::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:6px;background:var(--mute)}
+.meter .dot{position:absolute;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff}
+.meter .bp{position:absolute;top:0;font-size:12px;color:var(--acc);transform:translateX(-50%);white-space:nowrap;font-weight:600}
+@media(max-width:900px){.view{grid-template-columns:minmax(0,1fr)}.left{border-right:0}.stage{height:62vh;min-height:360px}}
+</style>
+
+<main>
+<section class="view" id="v-stjerne" aria-label="Stjernens liv">
+  <div class="left">
+    <div class="stage" id="st1">
+      <canvas id="c1" aria-label="Animasjon av stjernen og romtiden rundt den"></canvas>
+      <div class="hud"><div><b id="h1n">Heliumfusjon</b><span id="h1r"></span></div><div class="out"><span>Ender som</span><b id="h1o"></b></div></div>
+      <div class="note">Ikke i skala · krumningen er logaritmisk forsterket · dra for å snu</div>
+    </div>
+    <div class="bar">
+      <button class="btn pri" id="p1">▶ Spill av</button>
+      <button class="btn" id="r1" aria-label="Start på nytt">↺</button>
+      <input class="scrub" id="s1" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+      <select class="btn" id="sp1" aria-label="Fart"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <div class="chips" id="ch1"></div>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card">
+      <div class="lab"><label for="mass">Startmasse</label><output id="mo">15 M☉</output></div>
+      <input id="mass" type="range" min="0" max="1000" value="580">
+      <div class="pre" id="pre"><button data-m="1">Sola · 1</button><button data-m="4">4</button><button data-m="15">15</button><button data-m="28">28</button><button data-m="60">60</button></div>
+      <div class="lab" style="margin-top:14px"><label for="spin">Rotasjon i sort hull (a*)</label><output id="ao">0,70</output></div>
+      <input id="spin" type="range" min="0" max="99" value="70">
+      <div class="sub">0 = ikke-roterende (Schwarzschild), 0,99 = nær maks spinn (Kerr). Brukes når stjerna ender som sort hull.</div>
+    </div>
+    <div class="card">
+      <h2 id="pn">Heliumfusjon</h2>
+      <div class="real" id="pr"></div>
+      <p id="pt"></p>
+    </div>
+    <div class="card">
+      <dl class="ro" id="ro"></dl>
+    </div>
+    <div class="card">
+      <h3>Romtid nær overflaten: lyskjegler</h3>
+      <canvas class="lc" id="lc"></canvas>
+      <p class="sub" id="lct"></p>
+    </div>
+    <div class="card">
+      <div class="tog">
+        <label><input type="checkbox" id="tg" checked> Romtid-rutenett</label>
+        <label><input type="checkbox" id="tr"> Romtid som elv</label>
+        <label><input type="checkbox" id="td" checked> Akkresjonsskive</label>
+      </div>
+      <button class="btn" id="probe" style="margin-top:10px;width:100%" disabled>Slipp en sonde mot horisonten</button>
+      <p class="sub" id="probet">Blir tilgjengelig når stjerna har blitt et sort hull.</p>
+    </div>
+    <details>
+      <summary>Slik leser du romtidsbildet</summary>
+      <ul>
+        <li><b>Rutenettet</b> er et innleiringsdiagram: et flatt snitt gjennom rommet, bøyd slik at avstand langs flaten svarer til faktisk avstand. Dypere og brattere grop betyr sterkere krumning. Dybden er logaritmisk forsterket, ellers ville gropa rundt Sola og kjempestjerner vært usynlig.</li>
+        <li><b>Elva</b> (Hamiltons elvemodell): tenk deg at rommet strømmer inn mot massen med flukthastigheten. Ved horisonten renner det med lysfart. Innenfor renner det raskere, så selv lys som «svømmer» utover blir båret innover.</li>
+        <li><b>Vridningen</b> i nettet er rammedragning: en roterende masse drar romtiden rundt med seg (Lense–Thirring-effekten). I ergosfæren er den så sterk at ingenting kan stå stille.</li>
+        <li><b>Lyskjeglene</b> viser hvilke retninger i rom og tid lys kan ta. Alt med masse må holde seg innenfor kjeglen. Når kjeglene tipper innover, tipper også fremtiden.</li>
+        <li>Størrelsene i bildet er ikke i skala. Tallene i panelet er omtrentlige, reelle verdier. Massegrensene mellom utfallene er usikre og avhenger av grunnstoffinnhold, rotasjon og om stjerna har en partner.</li>
+      </ul>
+    </details>
+  </aside>
+</section>
+
+<section class="view" id="v-univers" aria-label="Univers fra sort hull" hidden>
+  <div class="left">
+    <div class="stage" id="st2">
+      <canvas id="c2" aria-label="Animasjon av en kollaps som spretter til et nytt univers"></canvas>
+      <div class="hud"><div><b id="h2n">Kollaps</b><span id="h2r">Steg 1 av 7</span></div><div class="out"><span>Teori</span><b id="h2o">Popławski</b></div></div>
+      <div class="note">Spekulativ teori · ikke i skala · dra for å snu</div>
+    </div>
+    <div class="bar">
+      <button class="btn pri" id="p2">▶ Spill av</button>
+      <button class="btn" id="r2" aria-label="Start på nytt">↺</button>
+      <input class="scrub" id="s2" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+      <select class="btn" id="sp2" aria-label="Fart"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <div class="chips" id="ch2"></div>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="card">
+      <h3>Velg teori</h3>
+      <div class="seg" id="seg">
+        <button data-t="pop" class="on">Popławski<br><span class="sub">torsjon</span></button>
+        <button data-t="gaz">Gaztañaga<br><span class="sub">Black Hole Universe</span></button>
+        <button data-t="smo">Smolin<br><span class="sub">naturlig utvalg</span></button>
+      </div>
+      <div class="lab" style="margin-top:14px"><label for="spin2">Spinn i det sorte hullet</label><output id="ao2">0,70</output></div>
+      <input id="spin2" type="range" min="0" max="99" value="70">
+    </div>
+    <div class="card">
+      <h2 id="un">Kollaps</h2>
+      <p id="ut"></p>
+      <p class="thy" id="uth"></p>
+    </div>
+    <div class="card">
+      <h3>Tetthet</h3>
+      <div class="meter" id="meter"><div class="track"></div></div>
+      <p class="sub" id="mtx"></p>
+    </div>
+    <div class="warn">
+      <b>Hva er sikkert?</b> Det som skjer utenfor horisonten er godt etablert fysikk. Alt innenfor er spekulativt: ingen observasjon kan se inn i et sort hull, og standardmodellen for kosmologi bygger fortsatt på Big Bang og inflasjon. Ett mulig spor er galakserotasjon: James Webb-data (JADES) viste at omtrent to tredjedeler av 263 spiralgalakser roterer samme vei. Funnet er omstridt og kan ha andre forklaringer, for eksempel at Melkeveiens egen rotasjon gjør galakser som roterer motsatt vei litt lysere (Doppler-effekt).
+    </div>
+  </aside>
+</section>
+</main>
+
+<style>
+.src{padding:28px max(4vw,16px) 40px;border-top:1px solid var(--line);background:var(--pan)}
+.src h2{font-size:22px;margin-bottom:10px}
+.src ul{columns:2 320px;gap:32px;padding-left:18px;margin:0;color:var(--mute);font-size:15px}
+.src li{margin:0 0 8px;break-inside:avoid}
+</style>
+<section class="src">
+  <h2>Kilder</h2>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2509.11468">Popławski (2025): Gravitational collapse with torsion and universe in a black hole</a>, Int. J. Mod. Phys. A 40</li>
+    <li><a href="https://arxiv.org/abs/2307.12190">Popławski (2023): Gravitational collapse with torsion and universe in a black hole</a> – flere sprett, syklisk univers</li>
+    <li><a href="https://arxiv.org/abs/1007.0587">Popławski (2010): Cosmology with torsion – an alternative to cosmic inflation</a></li>
+    <li><a href="https://arxiv.org/abs/2505.23877">Gaztañaga m.fl. (2025): Gravitational bounce from the quantum exclusion principle</a>, Phys. Rev. D 111, 103537</li>
+    <li><a href="https://www.port.ac.uk/news-events-and-blogs/news/new-theory-challenges-how-our-universe-was-born">University of Portsmouth: The Black Hole Universe</a></li>
+    <li><a href="https://arxiv.org/abs/2602.17702">Gaztañaga (2026): Cosmological bounce relics</a>, Phys. Rev. D 113, 043544</li>
+    <li><a href="https://www.k-state.edu/media/newsreleases/2025/03/lior-shamir-james-webb-space-telescope-spinning-galaxies.html">Kansas State University: Shamir (2025), galakserotasjon i JADES</a></li>
+    <li><a href="https://arxiv.org/abs/2612.02774">Black hole formation from failed supernovae: theory and observations (2026)</a></li>
+    <li><a href="https://arxiv.org/abs/2601.05317">The fate of the failed supernova candidate M31-2014-DS1 (2026)</a></li>
+    <li>Smolin, L. (1992): Did the universe evolve? Class. Quantum Grav. 9, 173</li>
+  </ul>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+const lerpLog=(a,b,t)=>Math.exp(lerp(Math.log(a),Math.log(b),t));
+const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const RS=696000, RSKM=2.953, C_KMS=299792;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf=(x,d=1)=>x.toLocaleString('nb-NO',{maximumFractionDigits:d});
+const CY=[127,216,255], ACC=[255,106,77];
+function yrs(y){if(y>=1e9)return nf(y/1e9,1)+' mrd. år';if(y>=1e6)return nf(y/1e6,y<1e7?1:0)+' mill. år';return nf(Math.round(y/1e3)*1e3,0)+' år'}
+function fmtR(km){if(km>=0.5*RS)return nf(km/RS,km/RS<10?1:0)+' R☉';if(km>=1e4)return nf(Math.round(km/100)*100,0)+' km';return nf(km,km<100?1:0)+' km'}
+function fmtPct(p){if(p>=1)return nf(p,1)+' %';if(p>=0.001)return p.toPrecision(2).replace('.',',')+' %';return p.toExponential(1).replace('.',',').replace(/e([+-]\d+)/,(m,e)=>'·10^'+(+e))+' %'}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+/* ---------- kamera ---------- */
+function mkCam(cv,el){return{cv,ctx:cv.getContext('2d'),az:-0.6,el,D:4,zoom:1,W:1,H:1,dpr:1,tz:0}}
+function sizeCam(c){const r=c.cv.getBoundingClientRect();c.dpr=Math.min(2,devicePixelRatio||1);c.W=Math.max(1,r.width);c.H=Math.max(1,r.height);c.cv.width=Math.round(c.W*c.dpr);c.cv.height=Math.round(c.H*c.dpr)}
+function proj(c){const ca=Math.cos(c.az),sa=Math.sin(c.az),ce=Math.cos(c.el),se=Math.sin(c.el);const F=c.D*Math.min(c.W,c.H*1.3)*0.33*c.zoom;const cx=c.W/2,cy=c.H*0.55;
+  return(x,y,z)=>{z-=c.tz;const xr=x*ca-y*sa,yr=x*sa+y*ca;const yc=yr*se+z*ce,zc=Math.max(0.3,yr*ce-z*se+c.D);const k=F/zc;return[cx+xr*k,cy-yc*k,k]}}
+function drag(c){let p=null;c.cv.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY,c.az,c.el];c.cv.setPointerCapture(e.pointerId);c.cv.style.cursor='grabbing'});
+  c.cv.addEventListener('pointermove',e=>{if(!p)return;c.az=p[2]+(e.clientX-p[0])*0.008;c.el=clamp(p[3]+(e.clientY-p[1])*0.006,0.12,1.45)});
+  const up=()=>{p=null;c.cv.style.cursor='grab'};c.cv.addEventListener('pointerup',up);c.cv.addEventListener('pointercancel',up)}
+const stars=[];for(let i=0;i<260;i++)stars.push([rnd(),rnd(),rnd()*1.2+0.2,rnd()]);
+function sky(c,t){const x=c.ctx;x.fillStyle='rgba(255,255,255,1)';for(const s of stars){x.globalAlpha=0.25+0.5*s[3]*(0.7+0.3*Math.sin(t*1.3+s[3]*40));x.fillRect(s[0]*c.W,s[1]*c.H,s[2],s[2])}x.globalAlpha=1}
+function ring(P,r,zf,n=72){const a=[];for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;a.push(P(r*Math.cos(t),r*Math.sin(t),zf(r)))}return a}
+function path(x,pts){x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]))}
+
+/* =========================================================
+   ANIMASJON 1: stjernens liv
+   ========================================================= */
+const S1={M:15,a:0.7,t:0,play:false,speed:1,grid:true,river:false,disk:true,probe:null,P:[],total:0,pi:-1};
+const kind=M=>M<8?'wd':M<20?'ns':M<40?'bhf':'bhd';
+const OUT={wd:'Hvit dverg',ns:'Nøytronstjerne',bhf:'Sort hull (via supernova)',bhd:'Sort hull (direkte kollaps)'};
+const vrMap=km=>0.1+0.37*Math.pow(clamp((Math.log10(Math.max(km,1))-1)/8,0,1),0.9);
+const fC=C=>Math.pow(clamp((Math.log10(Math.max(C,1e-12))+8)/8,0,1),1.5);
+
+function build(M){
+  const k=kind(M),P=[],tHe=1.2e8*M**-1.5;
+  const ph=(n,real,dur,st,txt)=>P.push({n,real,dur,st,txt});
+  if(k==='wd'){
+    const mwd=Math.min(1.3,0.47+0.085*M),Rwd=8700*(mwd/0.6)**(-1/3)*Math.sqrt(Math.max(0.05,1-(mwd/1.44)**(4/3)));
+    const Rc=10*M**0.6*RS,Ra=200*M**0.4*RS;
+    ph('Heliumfusjon i kjernen','Varighet: ca. '+yrs(tHe),7,p=>({R:Rc*(1+0.25*p),m:M*(1-0.04*p),col:[255,170,95],deco:'gran'}),
+      `Hydrogenet i kjernen er brukt opp. Kjernen er nå så varm (rundt 100 millioner grader) at helium smelter sammen til karbon og oksygen. ${M<2?'For stjerner under ca. 2 solmasser startet dette brått, i et heliumglimt. ':''}Stjerna er en rød kjempe, og massen er spredt over et enormt volum. Derfor er romtiden rundt den nesten flat.`);
+    ph('Asymptotisk kjempegren (AGB)','Varighet: ca. '+yrs(Math.max(1e6,tHe*0.12)),8,p=>({R:lerpLog(Rc*1.25,Ra,ease(p)),m:lerp(M*0.96,mwd+0.3*(M-mwd),p),col:mixc([255,150,80],[255,105,70],p),deco:'agb'}),
+      `Heliumet i kjernen er brukt opp. Nå brenner helium og hydrogen i to skall rundt en kompakt kjerne av karbon og oksygen. Stjerna blåser seg opp til flere hundre solradier, pulserer og mister masse i en kraftig stjernevind.`);
+    ph('Planetarisk tåke','Varighet: ca. 10 000–50 000 år',9,p=>({R:lerpLog(RS,Rwd*1.2,ease(p)),m:mwd,col:[215,228,255],deco:'neb',neb:p,nebS:vrMap(Ra)}),
+      `Ytterlagene blåses av og lyser opp som en planetarisk tåke, belyst av den avdekkede, svært varme kjernen. Dette er den rolige avslutningen: ingen eksplosjon. Gassen siver ut i rommet og blir byggemateriale for nye stjerner og planeter. Legg merke til at gropa i romtiden blir smalere og dypere når massen pakkes i et lite volum.`);
+    ph('Hvit dverg','Kjøles ned over milliarder av år',9,p=>({R:Rwd,m:mwd,col:mixc([215,228,255],[255,150,95],p),dim:lerp(1,0.5,p),deco:'wd'}),
+      `Igjen ligger en hvit dverg: ca. ${nf(mwd,2)} solmasser i en kule på størrelse med Jorda, holdt oppe av elektrontrykk (Pauli-prinsippet: elektroner kan ikke presses inn i samme tilstand). Den fusjonerer ikke lenger og kjøles sakte ned. Om ufattelig lang tid blir den en svart dverg. Det er teoretisk: universet er for ungt til at noen finnes ennå.`);
+  }else{
+    const bh=k!=='ns',mns=Math.min(2.0,1.25+0.03*(M-8)),Mbh=k==='bhf'?0.35*M:Math.min(45,0.45*M);
+    const Rsg=Math.min(1400,45*M**0.9)*RS;
+    if(k!=='bhd'){
+      ph('Heliumfusjon i en rød superkjempe','Varighet: ca. '+yrs(tHe),7,p=>({R:Rsg*lerp(0.75,1,p),m:M*lerp(1,0.85,p),col:[255,140,78],deco:'gran'}),
+        `Helium smelter til karbon og oksygen i kjernen. Stjerna er en rød superkjempe på flere hundre solradier og mister masse i en sterk vind. Alt går fort: en stjerne på ${nf(M,0)} solmasser bruker brenselet mange tusen ganger raskere enn Sola.`);
+      ph('Løkskall: karbon til jern','Fra ca. 1000 år (karbon) til ca. 1 døgn (silisium)',9,p=>({R:Rsg*1.05,m:M*0.82,col:[255,118,64],deco:'onion',on:p}),
+        `Når helium er brukt opp, tennes karbon, så neon, oksygen og silisium. Hvert trinn går raskere enn det forrige. Kjernen blir lagdelt som en løk. Silisiumbrenningen varer bare omtrent et døgn og ender i jern. Fusjon av jern gir ikke energi, så kjernen mister støtten. (Lagene er sterkt forstørret.)`);
+    }else{
+      ph('Heliumfusjon: Wolf-Rayet-stjerne','Varighet: ca. '+yrs(tHe),8,p=>({R:lerpLog(40*RS,3*RS,ease(p)),m:M*lerp(0.92,0.55,p),col:mixc([205,215,255],[165,195,255],p),deco:'wind'}),
+        `Stjerna er så tung at den kraftige stjernevinden blåser bort hele hydrogenlaget. Igjen er en varm, blå Wolf-Rayet-stjerne som brenner helium i kjernen og fortsatt mister masse raskt.`);
+      ph('Løkskall i en avkledd stjerne','Fra ca. 1000 år (karbon) til ca. 1 døgn (silisium)',8,p=>({R:2.5*RS,m:M*0.55,col:[175,200,255],deco:'onion',on:p}),
+        `Karbon, neon, oksygen og silisium brenner i tur og orden, hvert trinn raskere enn det forrige. Kjernen bygger seg opp av jern, som ikke kan gi energi ved fusjon. (Lagene er sterkt forstørret.)`);
+    }
+    const col0=[255,236,215];
+    if(k==='ns'){
+      ph('Kjernekollaps','Varighet: under 1 sekund',5,p=>({R:lerpLog(3000,12,ease(p)),m:lerp(1.4,mns,p),col:col0,deco:'collapse',sp:p}),
+        `Vi zoomer inn på jernkjernen (ca. 1,4 solmasser, omtrent på størrelse med Jorda). Den faller sammen på under ett sekund, med opptil en fjerdedel av lysfarten. Elektroner presses inn i protoner og blir nøytroner og nøytrinoer. Kollapsen stopper brått ved kjernetetthet. Se hvordan gropa i romtiden plutselig blir dyp.`);
+      ph('Supernova (type II)','Lyser sterkt i uker til måneder',7,p=>({R:12,m:mns,col:[200,220,255],deco:'sn',sn:p,str:1,sp:1}),
+        `En sjokkbølge, drevet av nøytrinoer, sprenger resten av stjerna utover. I noen uker kan supernovaen lyse sterkere enn en hel galakse. Den sprer oksygen, silisium, jern og andre grunnstoffer ut i rommet.`);
+      ph('Nøytronstjerne og pulsar','Lever i milliarder av år',9,p=>({R:12,m:mns,col:[175,205,255],deco:'pulsar',sp:1}),
+        `Igjen ligger en nøytronstjerne: ca. ${nf(mns,1)} solmasser i en kule med radius rundt 12 km. Romtiden er kraftig krummet. Fordi kjernen krympet, spinner den svært fort (spinnet bevares, som når en kunstløper trekker inn armene). Strålekjegler fra magnetpolene sveiper rundt som lyset fra et fyrtårn: en pulsar.`);
+    }else{
+      if(k==='bhf'){
+        ph('Kjernekollaps','Varighet: under 1 sekund',5,p=>({R:lerpLog(3000,22,ease(p)),m:lerp(1.4,1.6,p),col:col0,deco:'collapse',sp:0.15*p}),
+          `Vi zoomer inn på jernkjernen, som faller sammen på under ett sekund og blir en varm protonøytronstjerne. Rotasjonen øker kraftig når kjernen krymper. Spinnet bevares, som når en kunstløper trekker inn armene.`);
+        ph('Svak supernova','Synlig i noen uker',6,p=>({R:22,m:1.6,col:[220,225,255],deco:'sn',sn:p,str:0.5,sp:0.15}),
+          `Sjokkbølgen er for svak til å blåse hele stjerna bort. En del kastes ut i en lyssvak supernova, men mye av massen faller tilbake.`);
+        ph('Tilbakefall','Varighet: sekunder til timer',6,p=>({R:lerp(22,18,p),m:lerp(1.6,2.6,p),col:[230,230,255],deco:'fall',sp:lerp(0.15,0.35,p)}),
+          `Materie regner tilbake på protonøytronstjerna. Når massen passerer rundt 2,2–2,5 solmasser, klarer ikke nøytrontrykket å holde imot. Ingen kjent kraft kan stoppe kollapsen nå.`);
+      }else{
+        ph('Mislykket supernova','Varighet: under 1 sekund',6,p=>({R:lerpLog(3000,27,ease(p)),m:lerp(1.8,3,p),col:col0,deco:'failed',sp:0.35*p}),
+          `Kjernen kollapser, men sjokkbølgen dør ut. Stjerna forsvinner nesten uten lysglimt, en «mislykket supernova». Astronomer har trolig sett dette som stjerner som bare blir borte, uten eksplosjon. Nesten all massen faller rett inn, og rotasjonen øker kraftig.`);
+      }
+      const R0=k==='bhf'?18:27,m0=k==='bhf'?2.6:3;
+      ph('Hendelseshorisonten dannes','Varighet: brøkdelen av et millisekund',8,p=>({hf:p,R0,m0,m:lerp(m0,Mbh,p),col:[255,215,180],deco:'hform',sp:lerp(0.4,1,p)}),
+        `Overflaten faller innover. Hendelseshorisonten, grensen der ikke engang lys slipper ut, oppstår først i sentrum og vokser utover. Den møter overflaten akkurat når overflaten passerer horisontradien. Se lyskjeglene: innenfor horisonten peker alle fremtidsretninger innover, mot sentrum. Utenfra ser vi aldri overflaten krysse. Lyset derfra blir rødere og svakere, og den ser ut til å fryse.`);
+      ph('Roterende sort hull (Kerr)','Lever i praksis evig (Hawking-stråling: over 10^67 år)',10,p=>({m:Mbh,deco:'kerr',sp:1}),
+        `Et roterende sort hull på ca. ${nf(Mbh,0)} solmasser. Rotasjonen drar romtiden med seg (rammedragning). I ergosfæren, mellom horisonten og den stiplede ringen, er det umulig å stå stille: alt må rotere med hullet. Jo raskere spinn, desto mindre horisont, og desto nærmere kan gass i skiva gå i stabil bane. Trykk «Slipp en sonde» for å se tidsforsinkelsen.`);
+    }
+  }
+  return P;
+}
+
+function curPhase(){let t=S1.t;for(let i=0;i<S1.P.length;i++){const d=S1.P[i].dur;if(t<=d||i===S1.P.length-1)return[i,clamp(t/d,0,1)];t-=d}return[0,0]}
+
+function derive(st){
+  const rs=RSKM*st.m,E={st,rs,bh:false,hv:0,sw:0,surf:0,ergo:0,a:0};
+  const isBH=kind(S1.M)==='bhf'||kind(S1.M)==='bhd';
+  E.sw=(st.sp||0)*(isBH?S1.a:0.12);
+  if(st.deco==='kerr'){
+    const a=S1.a,rp=(1+Math.sqrt(1-a*a))/2,v0=vrMap(rs);
+    E.a=a;E.bh=true;E.hv=v0*rp;E.vr=E.hv;E.re=E.hv;E.Rkm=rs*rp;E.C=1;E.ergo=v0;E.v0=v0;
+  }else if(st.deco==='hform'){
+    const a=S1.a*st.sp,rp=(1+Math.sqrt(1-a*a))/2,vh=vrMap(rs);
+    const q0=st.R0/(RSKM*st.m0),q=lerp(q0,0.15,ease(st.hf));
+    E.a=a;E.v0=vh;E.Rkm=q*rs;E.q=q;
+    const hfrac=clamp((Math.min(1.8,q0)-q)/(Math.min(1.8,q0)-rp),0,1);
+    E.hv=vh*rp*hfrac;E.ergo=E.hv>0?vh*hfrac:0;
+    if(q>=1){E.vr=vrMap(q*rs);E.C=1/q;E.re=fC(E.C)*E.vr;E.surf=E.vr}
+    else{E.surf=vh*q;if(q<rp){E.bh=true;E.vr=E.hv||vh*rp;E.re=E.vr;E.Rkm=rs*rp}else{E.vr=vh*q;E.re=E.vr*0.98}E.C=Math.min(1,1/q)}
+  }else{
+    let R=st.R;if(st.deco==='agb')R*=1+0.05*Math.sin(clk*2.4);
+    E.Rkm=R;E.C=Math.min(0.99,rs/R);E.vr=vrMap(R);E.re=fC(E.C)*E.vr;
+  }
+  const L=1.7,K=0.55,re=E.re,vr=E.vr,Fl=r=>2*Math.sqrt(re*Math.max(0,r-re)),zL=Fl(L);
+  const slope=Math.min(6,Math.sqrt(re/Math.max(1e-4,vr-re))),zR=Fl(vr)-zL;
+  E.zf=r=>r>=vr?K*(Fl(r)-zL):E.bh?K*zR:K*(zR-slope*(vr*vr-r*r)/(2*vr));
+  return E;
+}
+
+let clk=0;
+const cam1=mkCam($('c1'),0.5);drag(cam1);
+const gran=[];for(let i=0;i<16;i++)gran.push([rnd()*6.28,Math.sqrt(rnd())*0.8,0.18+rnd()*0.16,rnd()]);
+const parts=[];for(let i=0;i<280;i++)parts.push([rnd()*6.28,0.55+rnd()*0.6,rnd(),i%3]);
+const river=[];for(let i=0;i<170;i++)river.push([rnd()*6.28,0.2+rnd()*1.5]);
+const ONION=[['He',[255,205,100]],['C',[255,236,150]],['Ne',[175,240,170]],['O',[120,205,255]],['Si',[195,175,255]],['Fe',[160,160,170]]];
+
+function drawGrid(x,P,E){
+  const N=34,M=110,L=1.7;
+  const o=P(0,0,0),g=x.createRadialGradient(o[0],o[1],0,o[0],o[1],L*o[2]*1.05);
+  g.addColorStop(0,rgb(CY,0.75));g.addColorStop(0.55,rgb(CY,0.32));g.addColorStop(1,rgb(CY,0));
+  x.strokeStyle=g;x.lineWidth=1;
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){
+    const u=-L+2*L*i/N;x.beginPath();let pen=false;
+    for(let j=0;j<=M;j++){
+      const v=-L+2*L*j/M;let X=d?u:v,Y=d?v:u;const r=Math.hypot(X,Y);
+      if(E.bh&&r<E.hv*1.01){pen=false;continue}
+      if(E.sw){const ph=E.sw*1.6*Math.pow(E.re/Math.max(r,E.re*1.02),1.5),c=Math.cos(ph),s=Math.sin(ph);[X,Y]=[X*c-Y*s,X*s+Y*c]}
+      const q=P(X,Y,E.zf(r));pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true;
+    }
+    x.stroke();
+  }
+}
+
+function drawRiver(x,P,E,dt){
+  const sink=E.bh?E.hv:E.vr,vis=Math.max(0.03,E.re/Math.max(E.vr,1e-3));
+  x.fillStyle=rgb([200,240,255],0.85);
+  for(const p of river){
+    const r=p[1];const v=0.35*Math.sqrt(vis*E.vr/Math.max(r,sink))*(E.bh?1.4:1);
+    p[1]-=v*dt;p[0]+=dt*E.sw*0.8*Math.pow(E.re/Math.max(r,E.re),2);
+    if(p[1]<sink*1.02){p[1]=1.6+rnd()*0.1;p[0]=rnd()*6.28}
+    const q=P(r*Math.cos(p[0]),r*Math.sin(p[0]),E.zf(r)+0.004),inside=E.ergo&&r<E.ergo;
+    x.fillStyle=inside?rgb(ACC,0.95):'rgba(205,240,255,0.85)';x.fillRect(q[0]-1.2,q[1]-1.2,2.4,2.4);
+  }
+}
+
+function glow(x,X,Y,r,c,a){const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,rgb(c,a));g.addColorStop(1,rgb(c,0));x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
+
+function drawStar(x,P,E,t){
+  const st=E.st,dim=st.dim||1,col=st.col;
+  const c=P(0,0,E.zf(0)+E.vr*0.85),R=Math.max(2.5,E.vr*c[2]);
+  glow(x,c[0],c[1],R*2.6,col,0.35*dim);
+  const g=x.createRadialGradient(c[0]-R*0.25,c[1]-R*0.25,R*0.1,c[0],c[1],R);
+  g.addColorStop(0,rgb(mixc(col,[255,255,255],0.6),dim));g.addColorStop(0.75,rgb(col,dim));g.addColorStop(1,rgb(mixc(col,[90,30,20],0.4),dim));
+  x.fillStyle=g;x.beginPath();x.arc(c[0],c[1],R,0,7);x.fill();
+  if(R>40&&(st.deco==='gran'||st.deco==='agb'||st.deco==='onion')){
+    x.save();x.beginPath();x.arc(c[0],c[1],R,0,7);x.clip();
+    for(const b of gran){const a=b[0]+t*0.05*(b[3]-0.5),X=c[0]+Math.cos(a)*b[1]*R,Y=c[1]+Math.sin(a)*b[1]*R;glow(x,X,Y,b[2]*R,b[3]>0.5?[255,230,170]:[120,30,15],0.22)}
+    x.restore();
+  }
+  return[c,R];
+}
+
+function drawOnion(x,c,R,on){
+  const fr=[0.52,0.42,0.33,0.25,0.17,0.09];
+  x.font='600 13px Inter,sans-serif';x.textBaseline='middle';
+  for(let i=0;i<6;i++){
+    const a=clamp(on*6.5-i,0,1);if(a<=0)continue;
+    const r=R*fr[i];x.fillStyle=rgb(ONION[i][1],0.92*a);x.beginPath();x.arc(c[0],c[1],r,0,7);x.fill();
+    x.strokeStyle='rgba(0,0,0,0.35)';x.stroke();
+    const ang=-0.5+i*0.18,lx=c[0]+Math.cos(ang)*r*0.97,ly=c[1]+Math.sin(ang)*r*0.97,tx=c[0]+R+18;
+    if(R>70){x.strokeStyle=rgb([255,255,255],0.5*a);x.beginPath();x.moveTo(lx,ly);x.lineTo(tx-4,c[1]-R*0.5+i*18);x.stroke();
+      x.fillStyle=rgb([255,255,255],a);x.fillText(ONION[i][0],tx,c[1]-R*0.5+i*18)}
+  }
+  if(R>70){x.fillStyle='rgba(255,255,255,.9)';x.fillText('H (ytre lag)',c[0]+R+18,c[1]-R*0.5-18)}
+}
+
+function drawShell(x,c,R,p,str,t){
+  const W=Math.max(cam1.W,cam1.H);
+  if(p<0.25){x.fillStyle=rgb([255,250,235],str*0.9*Math.exp(-p*14));x.fillRect(0,0,cam1.W,cam1.H)}
+  const cols=[[255,120,90],[120,230,220],[255,220,160]];
+  const rr=R+W*0.65*(1-(1-p)**2.2),al=str*Math.pow(1-p,0.7);
+  glow(x,c[0],c[1],rr*1.1,[255,170,130],0.12*al);
+  x.lineWidth=1.6;
+  for(const q of parts){const r=rr*q[1],len=8+30*(1-p);x.strokeStyle=rgb(cols[q[3]],al*(0.4+0.6*q[2]));
+    x.beginPath();x.moveTo(c[0]+Math.cos(q[0])*r,c[1]+Math.sin(q[0])*r*0.8);x.lineTo(c[0]+Math.cos(q[0])*(r-len),c[1]+Math.sin(q[0])*(r-len)*0.8);x.stroke()}
+}
+
+function drawNebula(x,P,E,c,t){
+  const p=E.st.neb,nr=lerp(E.st.nebS,1.5,1-(1-p)**2),k=c[2]||P(0,0,0)[2],R=nr*P(0,0,0)[2],al=1-0.6*p**3;
+  for(const s of[1,-1]){x.save();x.translate(c[0],c[1]);x.rotate(-0.5);
+    const g=x.createRadialGradient(0,s*R*0.55,R*0.1,0,s*R*0.55,R*0.65);g.addColorStop(0,'rgba(90,220,210,0)');g.addColorStop(0.6,rgb([90,220,210],0.22*al));g.addColorStop(0.95,rgb([255,90,90],0.3*al));g.addColorStop(1,'rgba(255,90,90,0)');
+    x.fillStyle=g;x.beginPath();x.ellipse(0,s*R*0.55,R*0.45,R*0.65,0,0,7);x.fill();x.restore()}
+  x.lineWidth=3;x.strokeStyle=rgb([120,235,220],0.5*al);x.beginPath();x.ellipse(c[0],c[1],R*0.5,R*0.32,-0.5,0,7);x.stroke();
+  x.lineWidth=1.2;for(const q of parts){if(q[3]!==1)continue;const r=R*0.5*q[1];x.fillStyle=rgb([255,140,120],0.5*al*q[2]);x.fillRect(c[0]+Math.cos(q[0])*r,c[1]+Math.sin(q[0])*r*0.64,2,2)}
+}
+
+function drawStreaks(x,c,R,t,col,n,spd){
+  x.lineWidth=1.2;
+  for(let i=0;i<n;i++){const q=parts[i],f=((q[2]+t*spd)%1),r=R*(1.2+4*(1-f));
+    x.strokeStyle=rgb(col,0.6*f);x.beginPath();x.moveTo(c[0]+Math.cos(q[0])*r,c[1]+Math.sin(q[0])*r);x.lineTo(c[0]+Math.cos(q[0])*(r+14),c[1]+Math.sin(q[0])*(r+14));x.stroke()}
+}
+
+function drawHaze(x,c,R,t,col,spd){
+  for(let i=0;i<70;i++){const q=parts[i],f=((q[2]+t*spd)%1),r=R*(1+1.6*f);
+    x.fillStyle=rgb(col,0.35*(1-f));x.beginPath();x.arc(c[0]+Math.cos(q[0])*r,c[1]+Math.sin(q[0])*r,1.6+3*f,0,7);x.fill()}
+}
+
+function drawPulsar(x,P,E,c,t){
+  const tilt=0.55,th=t*4,d=[Math.sin(tilt)*Math.cos(th),Math.sin(tilt)*Math.sin(th),Math.cos(tilt)];
+  const z0=E.zf(0)+E.vr*0.85;
+  for(const s of[1,-1]){const e=P(d[0]*s*1.1,d[1]*s*1.1,z0+d[2]*s*1.1);
+    const dx=e[0]-c[0],dy=e[1]-c[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*L*0.18,ny=dx/L*L*0.18;
+    const g=x.createLinearGradient(c[0],c[1],e[0],e[1]);g.addColorStop(0,'rgba(200,230,255,0.75)');g.addColorStop(1,'rgba(200,230,255,0)');
+    x.fillStyle=g;x.beginPath();x.moveTo(c[0],c[1]);x.lineTo(e[0]+nx,e[1]+ny);x.lineTo(e[0]-nx,e[1]-ny);x.closePath();x.fill()}
+}
+
+function iscoM(a){const z1=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a)),z2=Math.sqrt(3*a*a+z1*z1);return 3+z2-Math.sqrt((3-z1)*(3+z1+2*z2))}
+
+function label(x,q,txt,col){x.font='600 13px Inter,sans-serif';x.textBaseline='middle';x.fillStyle='rgba(5,6,12,.65)';const w=x.measureText(txt).width;x.fillRect(q[0]+6,q[1]-10,w+10,20);x.fillStyle=col;x.fillText(txt,q[0]+11,q[1])}
+
+function drawBH(x,P,E,t){
+  const zh=E.zf(E.hv);
+  if(E.ergo>E.hv){
+    const o=ring(P,E.ergo,E.zf),i=ring(P,E.hv*1.01,E.zf);
+    x.fillStyle=rgb(ACC,0.10);x.beginPath();o.forEach((q,j)=>j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));i.reverse().forEach(q=>x.lineTo(q[0],q[1]));x.fill('evenodd');
+    x.setLineDash([6,5]);x.strokeStyle=rgb(ACC,0.9);x.lineWidth=1.5;path(x,o);x.stroke();x.setLineDash([]);
+    if(E.ergo-E.hv>0.01){const rt=o.reduce((m,q)=>q[0]>m[0]?q:m,o[0]);label(x,rt,'Ergosfære',rgb(ACC))}
+  }
+  if(E.st.deco==='kerr'&&S1.disk){
+    const rin=E.v0*iscoM(E.a)/2,rout=E.v0*3.8,NR=12,NA=72;
+    for(let i=NR-1;i>=0;i--){const r1=lerp(rin,rout,(i/NR)**1.4),r2=lerp(rin,rout,((i+1)/NR)**1.4),hot=1-i/NR;
+      for(let j=0;j<NA;j++){const a1=j/NA*6.283,a2=(j+1)/NA*6.283;
+        const q1=P(r1*Math.cos(a1),r1*Math.sin(a1),E.zf(r1)+0.006),q2=P(r2*Math.cos(a1),r2*Math.sin(a1),E.zf(r2)+0.006),q3=P(r2*Math.cos(a2),r2*Math.sin(a2),E.zf(r2)+0.006),q4=P(r1*Math.cos(a2),r1*Math.sin(a2),E.zf(r1)+0.006);
+        const ah=P(r1*Math.cos(a1+0.05),r1*Math.sin(a1+0.05),E.zf(r1)),dop=clamp((ah[2]-q1[2])/(q1[2]*0.004),-1,1);
+        const w=0.55+0.45*Math.sin(a1*3-t*2.2/Math.pow(r1/rin,1.5)+i);
+        const c=mixc([255,120,60],[255,240,210],hot*hot);
+        x.fillStyle=rgb(c,clamp((0.12+0.45*hot)*w*(1+0.6*dop),0.03,0.85));
+        x.beginPath();x.moveTo(q1[0],q1[1]);x.lineTo(q2[0],q2[1]);x.lineTo(q3[0],q3[1]);x.lineTo(q4[0],q4[1]);x.fill()}}
+    {const ir=ring(P,rin,E.zf,48),lf=ir.reduce((m,q)=>q[0]<m[0]?q:m,ir[0]);x.font='600 13px Inter,sans-serif';const w=x.measureText('Innerste stabile bane').width;label(x,[lf[0]-w-22,lf[1]],'Innerste stabile bane',rgb([255,220,170]))}
+  }
+  if(E.hv>0){
+    const h=ring(P,E.hv,E.zf);
+    x.fillStyle='#000';path(x,h);x.fill();
+    x.lineWidth=5;x.strokeStyle=rgb(CY,0.18);path(x,h);x.stroke();x.lineWidth=1.8;x.strokeStyle=rgb(CY,0.95);path(x,h);x.stroke();
+    const lw=h.reduce((m,q)=>q[1]>m[1]?q:m,h[0]);label(x,[lw[0]-60,lw[1]+16],'Hendelseshorisont',rgb(CY));
+  }
+  if(E.st.deco==='kerr'&&S1.disk&&E.a>0.25){
+    const b=P(0,0,zh),tp=P(0,0,zh+0.9),g=x.createLinearGradient(b[0],b[1],tp[0],tp[1]);g.addColorStop(0,'rgba(190,225,255,0.7)');g.addColorStop(1,'rgba(190,225,255,0)');
+    x.strokeStyle=g;x.lineWidth=2+5*E.a;x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(tp[0],tp[1]);x.stroke();
+  }
+}
+
+function probeState(){
+  if(!S1.probe)return null;const tt=(clk-S1.probe.t0),x0=6,T1=3;
+  const x=tt<T1?x0-(x0-2)*(tt/T1)**2:1+Math.exp(-2.67*(tt-T1));
+  return{x,tt};
+}
+
+function drawProbe(x,P,E,dt){
+  const ps=probeState();if(!ps)return;
+  S1.probe.phi+=dt*(0.25/ps.x**1.5+E.a*1.6/ps.x**2.5);
+  const r=E.v0*ps.x,g=Math.sqrt(Math.max(0,1-1/ps.x)),q=P(r*Math.cos(S1.probe.phi),r*Math.sin(S1.probe.phi),E.zf(r)+0.01);
+  const c=mixc([255,40,20],[255,255,255],g);
+  glow(x,q[0],q[1],14,c,0.6*g+0.1);x.fillStyle=rgb(c,0.3+0.7*g);x.beginPath();x.arc(q[0],q[1],3.5,0,7);x.fill();
+  label(x,q,'sonde · klokke '+nf(g,2).replace(/^0,/, '0,')+'×',rgb(c,0.4+0.6*g));
+}
+
+/* lyskjegler */
+const lcv=$('lc'),lx=lcv.getContext('2d');
+function drawCones(E){
+  const r=lcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);lcv.width=r.width*d;lcv.height=r.height*d;lx.setTransform(d,0,0,d,0,0);
+  const W=r.width,H=r.height,x0=20,x1=W-14,base=H-34;lx.clearRect(0,0,W,H);
+  const horizon=E.hv>0,Rr=E.Rkm/E.rs;let far=!horizon&&Rr>5,txt;
+  const span=far?5:5,px=v=>x0+(x1-x0)*v/span;
+  lx.font='500 12px Inter,sans-serif';lx.fillStyle='#9ca5c0';lx.textBaseline='alphabetic';
+  lx.strokeStyle='#2a3150';lx.beginPath();lx.moveTo(x0,base);lx.lineTo(x1,base);lx.moveTo(x0,base);lx.lineTo(x0,10);lx.stroke();
+  lx.fillText('tid ↑',x0+4,16);
+  if(far){
+    lx.fillText('avstand fra sentrum (i stjerneradier) →',x0+4,H-10);
+    for(let i=1;i<=4;i++){lx.fillText(i+' R',px(i)-8,base+14)}
+    lx.fillStyle='rgba(255,180,100,.18)';lx.fillRect(x0,18,px(1)-x0,base-18);lx.fillStyle='#ffc56b';lx.fillText('stjerna',x0+6,34);
+    [1.4,2.2,3,3.8,4.6].forEach(v=>cone(px(v),base-8,v*Rr,false));
+    txt=`Overflaten ligger ${nf(Rr,Rr>100?0:1).replace(/\s/g,' ')} ganger lenger ute enn horisontradien rs = ${nf(E.rs,1)} km ville vært. Lyskjeglene står praktisk talt rett: krumningen er svak.`;
+  }else{
+    lx.fillText('avstand fra sentrum (i horisontradier rs) →',x0+4,H-10);
+    for(let i=1;i<=4;i++)lx.fillText(i+' rs',px(i)-10,base+14);
+    if(Rr<5&&!(E.bh&&E.st.deco==='kerr')){const rr=Math.max(0,E.st.deco==='hform'?E.q:Rr);lx.fillStyle='rgba(255,180,100,.18)';lx.fillRect(x0,18,px(rr)-x0,base-18);if(rr>0.6){lx.fillStyle='#ffc56b';lx.fillText('materie',x0+6,34)}}
+    if(horizon){lx.strokeStyle='#7fd8ff';lx.setLineDash([4,4]);lx.beginPath();lx.moveTo(px(1),14);lx.lineTo(px(1),base);lx.stroke();lx.setLineDash([]);lx.fillStyle='#7fd8ff';lx.fillText('horisont',px(1)+4,26)}
+    const mr=E.st.deco==='hform'?E.q:E.bh?0:Rr;
+    [4.5,3.4,2.4,1.7,1.25,1.0,0.7,0.4].forEach(v=>{if(v>mr+0.05&&(horizon||v>1))cone(px(v),base-8,v,horizon||v>1)});
+    const ps=probeState();if(ps&&E.st.deco==='kerr'){lx.fillStyle='#fff';lx.beginPath();lx.arc(px(ps.x),base-4,4,0,7);lx.fill();lx.fillText('sonde',px(ps.x)-14,base-12)}
+    txt=horizon?'Langt ute står kjeglene rett. Nær horisonten tipper de innover. På horisonten peker den utgående kanten rett opp: lys som prøver å komme ut, står stille. Innenfor peker hele fremtiden innover. (Forenklet uten rotasjon.)'
+      :`Overflaten ligger ved ${nf(Rr,2)} rs. Kjeglene utenfor er tydelig tippet innover, men lys kan fortsatt slippe unna.`;
+  }
+  $('lct').textContent=txt;
+  function cone(X,Y,xr,shade){
+    const len=Math.min(56,(H-60)*0.9),i=[-1,1],o=[1-1/xr,1+1/xr],n=v=>{const m=Math.hypot(v[0],v[1]);return[v[0]/m,v[1]/m]};
+    const a=n(i),b=n(o);const inside=xr<1;
+    lx.fillStyle=inside?'rgba(255,106,77,.35)':'rgba(127,216,255,.28)';lx.strokeStyle=inside?'#ff6a4d':'#7fd8ff';
+    lx.beginPath();lx.moveTo(X,Y);lx.lineTo(X+a[0]*len,Y-a[1]*len);lx.lineTo(X+b[0]*len,Y-b[1]*len);lx.closePath();lx.fill();lx.stroke();
+  }
+}
+
+/* panel */
+function readouts(E,ph){
+  const st=E.st,rows=[['Masse',nf(st.m,st.m<10?2:1)+' M☉']];
+  if(E.bh){rows.push(['Horisontradius',fmtR(E.Rkm)],['Klokke ved horisonten','står stille (sett utenfra)'],['Flukthastighet','lysfarten']);
+    if(st.deco==='kerr'){rows.push(['Spinn a*',nf(E.a,2)],['Innerste stabile bane',nf(iscoM(E.a)*E.rs/2,0)+' km']);
+      const tauMs=Math.PI/2*Math.pow(12,1.5)/Math.SQRT2*st.m*4.925e-3;rows.push(['Sondens egen falltid fra 6 rs',nf(tauMs,tauMs<10?1:0)+' ms'])}}
+  else{const g=Math.sqrt(1-E.C);rows.push(['Radius',fmtR(E.Rkm)],['Horisontradius rs (om sammenpresset)',nf(E.rs,1)+' km'],['Kompakthet rs/R',E.C<1e-3?E.C.toExponential(1).replace('.',','):nf(E.C,3)],
+    ['Klokke på overflaten går saktere med',fmtPct((1-g)*100)],['Flukthastighet',nf(Math.sqrt(E.C)*C_KMS,0)+' km/s']);}
+  $('ro').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+}
+
+function setPhaseUI(i){
+  const p=S1.P[i];$('pn').textContent=p.n;$('pr').textContent=p.real;$('pt').textContent=p.txt;$('h1n').textContent=p.n;$('h1r').textContent=p.real;
+  [...$('ch1').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  const ch=$('ch1').children[i];if(ch&&ch.scrollIntoView)ch.parentElement.scrollTo({left:ch.offsetLeft-20,behavior:'smooth'});
+}
+
+function rebuild(keep){
+  const f=S1.total?S1.t/S1.total:0;S1.P=build(S1.M);S1.total=S1.P.reduce((s,p)=>s+p.dur,0);S1.t=keep?f*S1.total:0;S1.pi=-1;S1.probe=null;
+  $('ch1').innerHTML=S1.P.map((p,i)=>`<button data-i="${i}">${i+1}. ${p.n}</button>`).join('');
+  $('h1o').textContent=OUT[kind(S1.M)];
+}
+
+/* =========================================================
+   ANIMASJON 2: univers fra sort hull
+   ========================================================= */
+const STEPS=['Kollaps','Horisonten','Mot ekstrem tetthet','Spretten','Nytt univers ekspanderer','Arvet rotasjon','Nye generasjoner'];
+const GEN=[
+ 'En massiv stjerne, eller en enorm gassky, kollapser. Romtiden bøyes ned i en stadig dypere grop, og rotasjonen øker når massen trekker seg sammen.',
+ 'Hendelseshorisonten dannes. For alle utenfor er dette slutten: de ser et vanlig sort hull, beskrevet bare av masse, spinn og ladning. Alt som følger skjer bak horisonten og kan ikke observeres herfra.',
+ 'Innenfor horisonten er «innover» ikke lenger en retning i rommet, men retningen mot fremtiden. Rommet strømmer inn raskere enn lys (se partiklene). Etter generell relativitetsteori ender alt i en singularitet med uendelig tetthet. De fleste fysikere tolker det som tegn på at teorien bryter sammen der.',
+ 'Her skiller de nye modellene seg fra klassisk relativitet: ved en enorm, men endelig tetthet blir tyngdekraften i praksis frastøtende, og kollapsen snur. Materien spretter tilbake, men horisonten hindrer den i å komme ut igjen der den kom fra.',
+ 'Spretten blir en ny ekspansjon på den andre siden: et nytt område av romtid som vokser eksponentielt, likt kosmisk inflasjon. Sett innenfra ligner dette et Big Bang. Romtiden kollapser inn på én side og oppstår på den andre. Halsen mellom dem kan sammenlignes med en Einstein–Rosen-bro.',
+ 'Hvis det sorte hullet roterte, kan det nye universet arve en foretrukket rotasjonsakse. Det kan i prinsippet måles: galakser burde i snitt rotere litt oftere én vei enn den andre. Fargene viser galakser som roterer med (oransje) og mot (blå) den arvede retningen.',
+ 'Hvert sort hull i det nye universet kan i sin tur gi opphav til nye universer: et tre av universer, der vårt er én gren.'];
+const TH={
+ pop:{n:'Popławski',s:[
+  'Einstein–Cartan-teori: en utvidelse av relativitetsteorien der partiklenes kvantespinn kobles til en egenskap ved romtiden som kalles torsjon.',
+  'Utenfra er alt som i vanlig relativitet. Horisonten ser ut som et helt ordinært sort hull.',
+  'Torsjonen er ubetydelig ved vanlige tettheter, men vokser kraftig når materien presses sammen.',
+  'Ved ekstrem tetthet gir torsjonen gravitasjonell frastøtning. Den erstatter singulariteten med en sprett uten uendeligheter. Partikkelskaping under kollapsen hjelper til å holde spretten stabil.',
+  'Partikkelskaping under ekspansjonen kan gi en avgrenset periode med inflasjon og lage store mengder materie. Universet på andre siden er lukket og kan sprette flere ganger, hver syklus større enn den forrige, til mørk energi tar over og det utvider seg for alltid.',
+  'Rotasjonen til det sorte hullet kan påvirke romtiden på andre siden og gi en foretrukket retning i det nye universet. Galakserotasjon er derfor en mulig test.',
+  'Hvert sort hull kan være en dør til et nytt univers, og vårt eget kan ha oppstått inne i et sort hull i et annet univers.'],
+  b:52,bl:'sprett: langt over kjernetetthet (torsjon)'},
+ gaz:{n:'Gaztañaga',s:[
+  '«Black Hole Universe» (Phys. Rev. D, 2025): i stedet for å starte med et univers som utvider seg og spørre hvordan det begynte, starter modellen med en overtetthet av materie som kollapser under egen tyngde.',
+  'Spretten holder seg innenfor den opprinnelige horisontradien. Utenfra ser det fortsatt ut som et vanlig, ikke-roterende sort hull.',
+  'Modellen bruker bare generell relativitet og kjent kvantefysikk, uten ny eksotisk fysikk.',
+  'Når materien når sin kvantemekaniske grunntilstand, hindrer eksklusjonsprinsippet videre sammenpressing. Det er samme effekt som holder nøytronstjerner oppe. I simuleringer spretter kalde skyer ved kjernetetthet, også når de alt er innenfor horisonten.',
+  'Spretten gir en eksponentiell ekspansjon der trykket oppfører seg som et inflasjonspotensial. Horisonten virker innenfra som en kosmologisk konstant, altså som mørk energi.',
+  'Testbar spådom: rommet i vårt univers skal ha en liten, men ikke null, lukket krumning (−0,07 ± 0,02 ≤ Ωk < 0). Kommende kartlegginger av universet kan måle dette. (Modellen bygger på et ikke-roterende hull. Rotasjonen er her bare illustrert.)',
+  'Oppfølgingsarbeid (2026): sorte hull og gravitasjonsbølger som ble dannet før spretten, kan overleve som «kosmiske fossiler». De kan forklare deler av mørk materie og hvorfor supermassive sorte hull fantes så tidlig.'],
+  b:17.4,bl:'sprett: ved kjernetetthet (i simuleringer)'},
+ smo:{n:'Smolin',s:[
+  'Kosmologisk naturlig utvalg (Lee Smolin, 1992) bruker sprett-scenariet som byggekloss for en evolusjonsteori for universer.',
+  'Utenfra er det bare et sort hull.',
+  'Smolin antar at kvantegravitasjon stopper kollapsen, men binder seg ikke til en bestemt mekanisme.',
+  'Spretten gir et babyunivers.',
+  'Naturkonstantene i babyuniverset er nesten de samme som i foreldreuniverset, men med små tilfeldige endringer, som mutasjoner.',
+  'Arv: egenskaper føres videre fra foreldreunivers til babyunivers. Rotasjon spiller ingen hovedrolle i denne teorien.',
+  'Universer som lager mange sorte hull får flest «barn». Over mange generasjoner blir et typisk univers finjustert for å lage sorte hull, og dermed stjerner. Smolin knyttet teorien til en øvre grense for nøytronstjernemasse (rundt 1,6 solmasser). Nøytronstjerner på rundt 2 solmasser er siden funnet, og det regnes som et problem for teorien.'],
+  b:92,bl:'sprett: antatt nær Plancktetthet'}};
+const S2={th:'pop',a:0.7,t:0,play:false,speed:1,dur:7,si:-1};
+const cam2=mkCam($('c2'),0.48);drag(cam2);cam2.az=-0.4;
+const rp2=[];for(let i=0;i<200;i++)rp2.push([rnd()*6.28,rnd()*2]);
+const gal=[];for(let i=0;i<80;i++)gal.push([0.25+rnd()*0.7,rnd()*6.28,rnd(),rnd()]);
+const kids=[[0.45,0.6],[0.62,2.4],[0.78,4.1],[0.55,5.3],[0.88,1.5]];
+
+function uState(){
+  const u=clamp(S2.t/S2.dur,0,7-1e-6),i=Math.floor(u),p=u-i,e=ease(p);
+  const s={i,p,Dp:1.2,rt:0.03,Rb:0,flash:0,hor:1,star:0,kids:0,gal:0,dens:0};
+  const b=TH[S2.th].b;
+  if(i===0){s.Dp=lerp(0.15,0.55,e);s.rt=lerp(0.45,0.2,e);s.hor=0;s.star=1;s.dens=lerp(3,9,p)}
+  else if(i===1){s.Dp=lerp(0.55,0.75,e);s.rt=lerp(0.2,0.12,e);s.hor=p;s.star=1-p*0.5;s.dens=lerp(9,Math.min(b,17),p)}
+  else if(i===2){s.Dp=lerp(0.75,1.2,e);s.rt=lerp(0.12,0.03,e);s.star=0.5*(1-p);s.dens=lerp(Math.min(b,17),b,e)}
+  else if(i===3){s.Rb=lerp(0,0.13,e);s.flash=Math.exp(-p*5);s.dens=lerp(b,b*0.9,p)}
+  else if(i===4){s.Rb=lerpLog(0.13,0.85,1-(1-p)**2);s.dens=lerp(b*0.9,4,1-(1-p)**2)}
+  else if(i===5){s.Rb=lerp(0.85,0.95,e);s.gal=p;s.dens=3}
+  else{s.Rb=0.95;s.gal=1;s.kids=e;s.dens=3}
+  return s;
+}
+
+function drawU(dt){
+  const c=cam2,x=c.ctx,s=uState(),L=1.7,a=S2.a;
+  const tz=-(s.Dp+2*s.Rb)*0.5;c.tz=lerp(c.tz,tz,Math.min(1,dt*2.5));
+  const zt=1.1/(0.7+0.5*(s.Dp+2*s.Rb));c.zoom=lerp(c.zoom,zt,Math.min(1,dt*2.5));
+  x.setTransform(c.dpr,0,0,c.dpr,0,0);x.clearRect(0,0,c.W,c.H);sky(c,clk);
+  const P=proj(c),rt=s.rt,Dp=s.Dp,zf=r=>-Dp*(1/Math.max(r,rt)-1/L)/(1/rt-1/L),rh=Math.max(rt*1.6,0.3);
+  const tw=r=>a*2.2*((L-r)/(L-rt))**3;
+  // trakt: ringer
+  x.lineWidth=1;
+  for(let i=0;i<=16;i++){const r=rt+(L-rt)*(i/16)**1.8,inside=s.hor>0&&r<rh;
+    x.strokeStyle=inside?rgb(ACC,0.45):rgb(CY,0.15+0.45*(1-i/16));path(x,ring(P,r,zf,80));x.stroke()}
+  for(let k=0;k<28;k++){let pen=false;const ph0=k/28*6.283;
+    for(const seg of[0,1]){x.beginPath();pen=false;
+      for(let j=0;j<=50;j++){const r=rt+(L-rt)*(j/50)**1.8;if(s.hor>0&&(seg===0?r>rh:r<rh))continue;if(!s.hor&&seg===0)continue;
+        const ph=ph0+tw(r),q=P(r*Math.cos(ph),r*Math.sin(ph),zf(r));pen?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);pen=true}
+      x.strokeStyle=seg===0?rgb(ACC,0.5):rgb(CY,0.4);x.stroke()}}
+  if(s.hor>0){const h=ring(P,rh,zf);x.lineWidth=4;x.strokeStyle=rgb(CY,0.2*s.hor);path(x,h);x.stroke();x.lineWidth=1.8;x.strokeStyle=rgb(CY,0.95*s.hor);path(x,h);x.stroke();
+    label(x,P(rh*0.7,-rh*0.7,zf(rh)),'Hendelseshorisont',rgb(CY,s.hor))}
+  if(s.i<=2){const q=P(0,0,zf(rt)+0.02);glow(x,q[0],q[1],(rt*q[2]+6)*2.2,[255,200,150],0.5*s.star+0.15);
+    if(s.i===2){glow(x,q[0],q[1],10+s.p*14,[255,255,255],0.4+0.5*s.p);label(x,q,'GR: singularitet?',rgb([255,255,255],0.6+0.4*s.p))}}
+  // boble
+  let th0=0,zc=0;
+  if(s.Rb>0){
+    const Rb=s.Rb;th0=Math.asin(Math.min(0.98,rt/Rb));const zT=zf(rt);zc=zT-Rb*Math.cos(th0);
+    const B=(th,ph)=>P(Rb*Math.sin(th)*Math.cos(ph),Rb*Math.sin(th)*Math.sin(ph),zc+Rb*Math.cos(th));
+    const cc=P(0,0,zc);glow(x,cc[0],cc[1],Rb*cc[2]*1.15,[255,140,100],0.16);
+    const rot=a*clk*0.35;
+    x.lineWidth=1;x.strokeStyle=rgb(ACC,0.55);
+    for(let j=1;j<=10;j++){const th=th0+(Math.PI-th0)*j/11;x.beginPath();for(let k=0;k<=64;k++){const q=B(th,k/64*6.283);k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.stroke()}
+    for(let k=0;k<24;k++){x.beginPath();for(let j=0;j<=40;j++){const th=th0+(Math.PI-th0)*j/40,q=B(th,k/24*6.283+rot+a*0.8*(th-th0));j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.stroke()}
+    if(s.flash>0.01){const q=P(0,0,zT);glow(x,q[0],q[1],40+260*(1-s.flash),[255,240,220],0.9*s.flash);x.fillStyle=rgb([255,245,230],0.35*s.flash);x.fillRect(0,0,c.W,c.H)}
+    if(s.gal>0){const frac=0.5+0.25*a;
+      gal.forEach((g,n)=>{if(g[3]>s.gal*1.2)return;const th=th0+(Math.PI-th0)*g[0],ph=g[1]+rot,q=B(th,ph);
+        const same=g[2]<frac,col=same?[255,170,120]:[127,216,255],sz=2.5+3*Rb,sp=(same?1:-1)*clk*2+n;
+        x.strokeStyle=rgb(col,0.85);x.lineWidth=1.4;x.beginPath();x.arc(q[0],q[1],sz,sp,sp+2.2);x.stroke();x.beginPath();x.arc(q[0],q[1],sz,sp+3.14,sp+5.3);x.stroke();
+        x.fillStyle=rgb(col,0.9);x.fillRect(q[0]-1,q[1]-1,2,2)})}
+    if(s.kids>0){kids.forEach((kk,n)=>{const th=th0+(Math.PI-th0)*kk[0],ph=kk[1]+rot,q=B(th,ph),o=P(0,0,zc);
+      const dx=q[0]-o[0],dy=q[1]-o[1],m=Math.hypot(dx,dy)||1,R=(8+8*(n%2))*s.kids,ox=q[0]+dx/m*(R+10),oy=q[1]+dy/m*(R+10);
+      x.fillStyle='#000';x.beginPath();x.arc(q[0],q[1],3.5,0,7);x.fill();x.strokeStyle=rgb(CY,0.8*s.kids);x.lineWidth=1;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(ox-dx/m*R,oy-dy/m*R);x.stroke();
+      glow(x,ox,oy,R*1.4,[255,140,100],0.25*s.kids);x.strokeStyle=rgb(ACC,0.9*s.kids);x.beginPath();x.arc(ox,oy,R,0,7);x.stroke();
+      if(n===0)label(x,[ox+R,oy],'nytt univers?',rgb(ACC,s.kids))})}
+    if(s.i>=4)label(x,P(Rb*0.75,Rb*0.2,zc-Rb*0.6),'Nytt univers (lukket)',rgb(ACC));
+  }
+  // elv av romtid
+  const bounced=s.i>=3&&s.Rb>0;
+  for(const q of rp2){
+    if(q[1]<1){q[1]+=dt*0.1*(1+3*q[1]*q[1]);if(q[1]>=1&&!bounced){q[1]=0;q[0]=rnd()*6.28}}
+    else{q[1]+=dt*0.12;if(q[1]>=2||!bounced){q[1]=0;q[0]=rnd()*6.28}}
+    let pt;
+    if(q[1]<1){const r=rt+(L-rt)*(1-q[1])**1.6,ph=q[0]+tw(r);pt=P(r*Math.cos(ph),r*Math.sin(ph),zf(r));x.fillStyle='rgba(205,240,255,.85)'}
+    else{const th=th0+(Math.PI-th0)*(q[1]-1),ph=q[0]+a*clk*0.35;pt=P(s.Rb*Math.sin(th)*Math.cos(ph),s.Rb*Math.sin(th)*Math.sin(ph),zc+s.Rb*Math.cos(th));x.fillStyle='rgba(255,190,160,.9)'}
+    x.fillRect(pt[0]-1.1,pt[1]-1.1,2.2,2.2);
+  }
+  return s;
+}
+
+function meterUI(s){
+  const m=$('meter'),T=TH[S2.th],pos=v=>clamp(v/100*100,0,100);
+  if(!m.dataset.b||m.dataset.b!==S2.th){m.dataset.b=S2.th;
+    m.innerHTML='<div class="track"></div>'+[[3,'vann'],[17.4,'atomkjerne'],[94,'Planck']].map(k=>`<span class="mk" style="left:${pos(k[0])}%">${k[1]}</span>`).join('')+`<span class="bp" style="left:${clamp(pos(T.b),12,85)}%">▼ sprett</span><span class="dot" id="mdot"></span>`;
+    $('mtx').textContent='Logaritmisk skala (kg/m³). '+T.bl[0].toUpperCase()+T.bl.slice(1)+'. Klassisk relativitet: tettheten går mot uendelig.'}
+  $('mdot').style.left=pos(s.dens)+'%';
+}
+
+function setStepUI(i){
+  $('un').textContent=STEPS[i];$('h2n').textContent=STEPS[i];$('h2r').textContent=`Steg ${i+1} av 7`;$('ut').textContent=GEN[i];
+  const T=TH[S2.th];$('uth').innerHTML=`<b>${T.n}:</b> `;$('uth').append(T.s[i]);$('h2o').textContent=T.n;
+  [...$('ch2').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+}
+
+/* =========================================================
+   felles løkke og kontroller
+   ========================================================= */
+let view='stjerne',last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;clk+=dt;
+  if(view==='stjerne'){
+    if(S1.play){S1.t+=dt*S1.speed;if(S1.t>=S1.total){S1.t=S1.total;S1.play=false;$('p1').textContent='↺ Spill igjen'}}
+    const[i,p]=curPhase();if(i!==S1.pi){S1.pi=i;setPhaseUI(i);if(S1.P[i].st(0).deco!=='kerr')S1.probe=null}
+    const st=S1.P[i].st(p),E=derive(st),c=cam1,x=c.ctx;
+    c.zoom=lerp(c.zoom,clamp(0.3/(E.vr*0.65+0.11),0.6,1.3),Math.min(1,dt*3));c.tz=lerp(c.tz,E.zf(0)*0.75,Math.min(1,dt*3));
+    x.setTransform(c.dpr,0,0,c.dpr,0,0);x.clearRect(0,0,c.W,c.H);sky(c,clk);
+    const P=proj(c);
+    if(S1.grid)drawGrid(x,P,E);
+    if(S1.river)drawRiver(x,P,E,dt);
+    const d=st.deco;
+    if(E.bh||d==='kerr'){drawBH(x,P,E,clk)}
+    else{
+      if(d==='hform'&&E.hv>0)drawBH(x,P,E,clk);
+      let sc;
+      if(d==='hform'){const z=E.zf(0)+E.surf*0.85,c0=P(0,0,z),R=E.surf*c0[2],red=clamp(1-E.q/1.8,0,1),col=mixc([255,225,190],[200,40,20],red);
+        glow(x,c0[0],c0[1],R*2,col,0.4*(1-red*0.7));x.fillStyle=rgb(col,0.85-red*0.5);x.beginPath();x.arc(c0[0],c0[1],R,0,7);x.fill();sc=[c0,R];
+        if(E.hv>0){const h=ring(P,E.hv,E.zf);x.fillStyle='#000';path(x,h);x.fill();x.lineWidth=1.8;x.strokeStyle=rgb(CY);path(x,h);x.stroke()}}
+      else{if(d==='neb')drawNebula(x,P,E,P(0,0,E.zf(0)+E.vr*0.85),clk);sc=drawStar(x,P,E,clk)}
+      const[c0,R]=sc;
+      if(d==='onion')drawOnion(x,c0,R,st.on);
+      if(d==='agb')drawHaze(x,c0,R,clk,[255,140,100],0.12);
+      if(d==='wind')drawHaze(x,c0,R,clk,[170,200,255],0.35);
+      if(d==='collapse'||d==='failed'){drawStreaks(x,c0,R,clk,d==='failed'?[170,200,255]:[255,220,180],140,0.9);label(x,[c0[0]+R,c0[1]-R],d==='failed'?'Kjernen – stjerna faller inn':'Jernkjernen (forstørret)',rgb([255,230,200]))}
+      if(d==='fall')drawStreaks(x,c0,R,clk,[200,210,255],200,0.5);
+      if(d==='sn')drawShell(x,c0,R,st.sn,st.str,clk);
+      if(d==='pulsar')drawPulsar(x,P,E,c0,clk);
+    }
+    if(d==='kerr')drawProbe(x,P,E,dt);
+    $('s1').value=Math.round(S1.t/S1.total*1000);
+    if((frame.n=(frame.n||0)+1)%6===0||S1.dirty){readouts(E);drawCones(E);S1.dirty=false}
+    const can=d==='kerr';$('probe').disabled=!can;$('probet').textContent=can?(S1.probe?'Sonden faller. Utenfra ser vi den bremse opp, bli rødere og svakere ved horisonten. I sin egen tid krysser den på millisekunder.':'Sonden slippes ved 6 horisontradier.'):'Blir tilgjengelig når stjerna har blitt et sort hull.';
+  }else{
+    if(S2.play){S2.t+=dt*S2.speed;if(S2.t>=S2.dur*7){S2.t=S2.dur*7;S2.play=false;$('p2').textContent='↺ Spill igjen'}}
+    const s=drawU(dt);if(s.i!==S2.si){S2.si=s.i;setStepUI(s.i)}
+    meterUI(s);$('s2').value=Math.round(S2.t/(S2.dur*7)*1000);
+  }
+  requestAnimationFrame(frame);
+}
+
+function mFromV(v){return 0.8*Math.pow(100/0.8,v/1000)}
+function vFromM(m){return Math.round(Math.log(m/0.8)/Math.log(100/0.8)*1000)}
+function setMass(m,keep){S1.M=m;$('mo').textContent=nf(m,m<10?1:0)+' M☉';$('mass').value=vFromM(m);rebuild(keep);S1.dirty=true}
+$('mass').addEventListener('input',e=>setMass(mFromV(+e.target.value),true));
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMass(+b.dataset.m,false)});
+$('spin').addEventListener('input',e=>{S1.a=e.target.value/100;$('ao').textContent=nf(S1.a,2);S1.dirty=true});
+$('spin2').addEventListener('input',e=>{S2.a=e.target.value/100;$('ao2').textContent=nf(S2.a,2)});
+function playBtn(S,id){if(S===S1&&S1.t>=S1.total)S1.t=0;if(S===S2&&S2.t>=S2.dur*7)S2.t=0;S.play=!S.play;$(id).textContent=S.play?'❚❚ Pause':'▶ Spill av'}
+$('p1').addEventListener('click',()=>playBtn(S1,'p1'));$('p2').addEventListener('click',()=>playBtn(S2,'p2'));
+$('r1').addEventListener('click',()=>{S1.t=0;S1.probe=null;S1.play=true;$('p1').textContent='❚❚ Pause'});
+$('r2').addEventListener('click',()=>{S2.t=0;S2.play=true;$('p2').textContent='❚❚ Pause'});
+$('s1').addEventListener('input',e=>{S1.t=e.target.value/1000*S1.total;S1.dirty=true});
+$('s2').addEventListener('input',e=>{S2.t=e.target.value/1000*S2.dur*7});
+$('sp1').addEventListener('change',e=>S1.speed=+e.target.value);$('sp2').addEventListener('change',e=>S2.speed=+e.target.value);
+$('ch1').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=0;for(let i=0;i<+b.dataset.i;i++)t+=S1.P[i].dur;S1.t=t+0.01;S1.dirty=true});
+$('ch2').innerHTML=STEPS.map((n,i)=>`<button data-i="${i}">${i+1}. ${n}</button>`).join('');
+$('ch2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)S2.t=+b.dataset.i*S2.dur+0.01});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S2.th=b.dataset.t;[...$('seg').children].forEach(x=>x.classList.toggle('on',x===b));S2.si=-1});
+$('tg').addEventListener('change',e=>S1.grid=e.target.checked);$('tr').addEventListener('change',e=>S1.river=e.target.checked);$('td').addEventListener('change',e=>S1.disk=e.target.checked);
+$('probe').addEventListener('click',()=>{S1.probe={t0:clk,phi:0};});
+
+function route(){view=location.hash==='#univers'?'univers':'stjerne';$('v-stjerne').hidden=view!=='stjerne';$('v-univers').hidden=view!=='univers';
+  $('tab-stjerne').toggleAttribute('aria-current',false);$('tab-univers').toggleAttribute('aria-current',false);
+  $('tab-'+view).setAttribute('aria-current','page');requestAnimationFrame(()=>{sizeCam(cam1);sizeCam(cam2);S1.dirty=true})}
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{sizeCam(cam1);sizeCam(cam2);S1.dirty=true});ro.observe($('st1'));ro.observe($('st2'));
+
+function start(d){
+  d=d||{};S1.a=d.a??0.7;$('spin').value=Math.round(S1.a*100);$('ao').textContent=nf(S1.a,2);
+  S2.th=d.th||'pop';[...$('seg').children].forEach(x=>x.classList.toggle('on',x.dataset.t===S2.th));
+  setMass(d.M||15,false);S1.t=d.t||0;S2.t=d.t2||0;
+  if(!reduce&&!d.paused){S1.play=true;$('p1').textContent='❚❚ Pause'}
+  route();requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(()=>({M:S1.M,a:S1.a,t:S1.t,t2:S2.t,th:S2.th,paused:!S1.play}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
