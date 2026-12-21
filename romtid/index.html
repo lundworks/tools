@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fart gjennom romtiden</title>
+<meta name="claude:search" content="Interaktivt Epstein-diagram om spesiell relativitet. Du drar en pil med lengde c mellom rom-aksen og tids-aksen og ser live hvor mye fart du har i rommet og gjennom tiden, sammen med tidsdilatasjon, Lorentzfaktor og lengdekontraksjon. Animasjoner viser en voksende bølgefront der alle farter ligger på samme bue, og et romtidsdiagram med verdenslinjer og klokketikk. Mørk nattbakgrunn med korallfarge for rom og grønnblå for tid. Også kjent som firehastighet, romtidsdiagram og relativitetskalkulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0e1c;--panel:#141a2e;--line:#283052;--ink:#eef0fa;--mute:#a3abcc;--sp:#ff7a50;--tm:#35d0a8;--vec:#b8aaff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:.4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+b{font-weight:500}
+button,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--vec)}
+:focus-visible{outline:2px solid var(--vec);outline-offset:2px}
+.sp{color:var(--sp)}.tm{color:var(--tm)}.vc{color:var(--vec)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:36px 0 18px}
+header h1{font-size:clamp(30px,4.6vw,52px);max-width:20ch}
+header p{color:var(--mute);max-width:62ch;margin:.8em 0 0;font-size:17px}
+</style>
+<header class="wrap">
+  <h1>Du farer alltid gjennom romtiden med lysets hastighet</h1>
+  <p>Dra pilen langs buen. Fart du gir til rommet, tas fra tiden, og summen er alltid nøyaktig c. Prisen for fart i rommet er at klokka di går saktere, og at verden presses sammen i fartsretningen.</p>
+</header>
+
+<style>
+.stage{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);padding-bottom:28px}
+@media(min-width:880px){.stage{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.dia{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+#dia{width:100%;height:auto;display:block;touch-action:none;cursor:grab;user-select:none}
+#dia:active{cursor:grabbing}
+#dia text{font-family:"IBM Plex Sans",sans-serif}
+.ctl{display:flex;align-items:center;gap:12px;padding:8px 6px 4px}
+.ctl label{color:var(--mute);font-size:14px;white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--vec);height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px 2px}
+.chips button{font-size:14px;min-height:40px}
+.own{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 4px 0}
+.own label{color:var(--mute);font-size:14px}
+.own input{min-height:44px;width:140px;padding:0 12px;border-radius:var(--radius,10px);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.own input:focus-visible{outline:2px solid var(--vec);outline-offset:2px}
+.ownErr{color:#ff7a50;font-size:13px;min-height:20px;padding:4px 4px 0}
+.chips button[aria-pressed=true]{background:var(--vec);color:#16123a;border-color:var(--vec)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fig span{display:block;font-size:14px;color:var(--mute)}
+.fig b{display:block;font-family:Sora,sans-serif;font-size:clamp(22px,2.6vw,30px);font-weight:700;margin:4px 0 2px;overflow-wrap:anywhere}
+.fig small{font-size:13px;color:var(--mute);display:block}
+.fig small span{display:inline}
+.fig.sp b{color:var(--sp)}.fig.tm b{color:var(--tm)}.fig.tot b{color:var(--vec)}
+.fig.wide{grid-column:1/-1}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:10px;background:var(--line)}
+.bar i{display:block;height:100%}
+</style>
+<section class="wrap stage">
+  <div class="dia">
+    <svg id="dia" viewBox="0 0 420 430" role="img" aria-label="Kvartsirkel med radius c. En pil fra origo til buen viser hvordan farten fordeles mellom rom og tid.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b8aaff"/></marker>
+      </defs>
+      <path d="M50 60A320 320 0 0 1 370 380L50 380Z" fill="#b8aaff" fill-opacity=".05"/>
+      <line x1="50" y1="380" x2="400" y2="380" stroke="#4a5480" stroke-width="1.5"/>
+      <line x1="50" y1="380" x2="50" y2="28" stroke="#4a5480" stroke-width="1.5"/>
+      <text x="400" y="420" text-anchor="end" fill="#a3abcc" font-size="13">rom (x) →</text>
+      <text x="58" y="40" fill="#a3abcc" font-size="13">↑ tid (egentid cτ)</text>
+      <g fill="#a3abcc" font-size="12">
+        <text x="4" y="14" font-size="13">rom:</text>
+        <line x1="50" y1="22" x2="370" y2="22" stroke="#4a5480" stroke-width="1"/>
+        <line x1="50" y1="22" x2="50" y2="28" stroke="#4a5480"/>
+        <line x1="130" y1="22" x2="130" y2="28" stroke="#4a5480"/>
+        <line x1="210" y1="22" x2="210" y2="28" stroke="#4a5480"/>
+        <line x1="290" y1="22" x2="290" y2="28" stroke="#4a5480"/>
+        <line x1="370" y1="22" x2="370" y2="28" stroke="#4a5480"/>
+        <text x="50" y="14" text-anchor="middle">0</text>
+        <text x="130" y="14" text-anchor="middle">0,25c</text>
+        <text x="210" y="14" text-anchor="middle">0,5c</text>
+        <text x="290" y="14" text-anchor="middle">0,75c</text>
+        <text x="370" y="14" text-anchor="middle">c</text>
+        <g stroke="#b8aaff" stroke-opacity=".14" stroke-dasharray="3 5">
+          <line x1="130" y1="28" x2="130" y2="380"/>
+          <line x1="210" y1="28" x2="210" y2="380"/>
+          <line x1="290" y1="28" x2="290" y2="380"/>
+          <line x1="50" y1="300" x2="370" y2="300"/>
+          <line x1="50" y1="220" x2="370" y2="220"/>
+          <line x1="50" y1="140" x2="370" y2="140"/>
+        </g>
+        <g stroke="#4a5480">
+          <line x1="130" y1="380" x2="130" y2="386"/>
+          <line x1="210" y1="380" x2="210" y2="386"/>
+          <line x1="290" y1="380" x2="290" y2="386"/>
+          <line x1="370" y1="380" x2="370" y2="386"/>
+          <line x1="44" y1="300" x2="50" y2="300"/>
+          <line x1="44" y1="220" x2="50" y2="220"/>
+          <line x1="44" y1="140" x2="50" y2="140"/>
+          <line x1="44" y1="60" x2="50" y2="60"/>
+        </g>
+        <text x="130" y="370" text-anchor="middle">0,25c</text>
+        <text x="210" y="370" text-anchor="middle">0,5c</text>
+        <text x="290" y="370" text-anchor="middle">0,75c</text>
+        <text x="370" y="370" text-anchor="middle">c</text>
+        <text x="42" y="304" text-anchor="end">0,25c</text>
+        <text x="42" y="224" text-anchor="end">0,5c</text>
+        <text x="42" y="144" text-anchor="end">0,75c</text>
+        <text x="42" y="64" text-anchor="end">c</text>
+      </g>
+      <path d="M50 60A320 320 0 0 1 370 380" fill="none" stroke="#b8aaff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 6"/>
+      <g id="ticks"></g>
+      <line id="dX" stroke="#ff7a50" stroke-dasharray="3 4" stroke-width="1.5"/>
+      <line id="dT" stroke="#35d0a8" stroke-dasharray="3 4" stroke-width="1.5"/>
+      <line id="pX" x1="50" y1="380" stroke="#ff7a50" stroke-width="7" stroke-linecap="round"/>
+      <line id="pT" x1="50" y1="380" stroke="#35d0a8" stroke-width="7" stroke-linecap="round"/>
+      <line id="vec" x1="50" y1="380" stroke="#b8aaff" stroke-width="4" marker-end="url(#ah)"/>
+      <text id="lX" fill="#ff7a50" font-size="14" text-anchor="middle"></text>
+      <text id="lT" fill="#35d0a8" font-size="14"></text>
+      <circle id="mX" r="5" fill="#ff7a50"/>
+      <circle id="mT" r="5" fill="#35d0a8"/>
+      <circle id="mV" r="6" fill="#b8aaff" stroke="#0b0e1c" stroke-width="2"/>
+      <path id="arcA" fill="none" stroke="#a3abcc" stroke-width="1"/>
+      <text id="lA" fill="#a3abcc" font-size="12"></text>
+      <g id="hdl" tabindex="0" role="slider" aria-label="Pilens retning" aria-valuemin="0" aria-valuemax="90">
+        <circle id="hHit" r="26" fill="transparent"/>
+        <circle id="hDot" r="11" fill="#b8aaff" stroke="#0b0e1c" stroke-width="3"/>
+      </g>
+    </svg>
+    <div class="ctl">
+      <label for="ang">Vinkel fra tidsaksen</label>
+      <input type="range" id="ang" min="0" max="89.99" step="0.01" value="36.87">
+    </div>
+    <div class="chips" id="chips"></div>
+    <form class="own" id="own" novalidate>
+      <label for="inp">Egen verdi, i c</label>
+      <input id="inp" type="text" inputmode="decimal" autocomplete="off" placeholder="f.eks. 0,75">    </form>
+    <div id="ownErr" role="alert" class="ownErr"></div>
+  </div>
+
+  <div class="read">
+    <div class="fig sp"><span>Fart i rommet</span><b id="rS"></b><small id="rV"></small></div>
+    <div class="fig tm"><span>Fart gjennom tiden</span><b id="rT"></b><small id="rD"></small></div>
+    <div class="fig tot"><span>Total fart √(rom² + tid²)</span><b id="rC"></b><small>Alltid c, uansett hva du gjør</small></div>
+    <div class="fig"><span>Lorentzfaktor γ</span><b id="rG"></b><small id="rA"></small></div>
+    <div class="fig wide">
+      <span>Fordeling av farten c (kvadrert, summen er 100 %)</span>
+      <div class="bar"><i id="bS" style="background:var(--sp)"></i><i id="bT" style="background:var(--tm)"></i></div>
+      <small id="bTxt" style="margin-top:6px"></small>
+    </div>
+  </div>
+</section>
+
+<style>
+.band{border-top:1px solid var(--line);padding:40px 0}
+.anim{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.anim{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cv{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.cv h3{font-size:18px;margin:0 0 4px}
+.cv p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.cv canvas{width:100%;aspect-ratio:1/1;display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>I bevegelse: <span class="vc">alt farer like fort</span></h2>
+    <p class="lead">Ingenting står stille i romtiden. Prikkene på pilen øverst viser det: den lilla farer med c langs pilen, mens den røde og den grønne viser hvor fort det går i rom og i tid. Under ser du det samme i to bilder. Flytt pilen, så endrer begge seg med en gang.</p>
+    <div class="anim">
+      <div class="cv">
+        <h3>Bølgefronten i romtid</h3>
+        <p>Alle starter i origo samtidig og farer med c, hver i sin retning. Etter like lang koordinattid ligger alle på samme bue. Du er den lilla.</p>
+        <canvas id="cvA" aria-label="Animert kvartsirkel som vokser, med prikker for ulike farter på buen"></canvas>
+        <div class="key"><span><i style="background:var(--vec)"></i>deg</span><span><i style="background:#eef0fa"></i>i ro</span><span><i style="background:#7d86ad"></i>andre farter</span><span><i style="background:#ffd27a"></i>lys</span></div>
+      </div>
+      <div class="cv">
+        <h3>Verdenslinjer og klokketikk</h3>
+        <p>Et vanlig romtidsdiagram: tid oppover, rom bortover. Hver prikk er ett tikk på egen klokke. Dine tikk kommer sjeldnere jo mer pilen vippes.</p>
+        <canvas id="cvB" aria-label="Animert romtidsdiagram med to verdenslinjer og klokketikk"></canvas>
+        <div class="key"><span><i style="background:#eef0fa"></i>klokke i ro</span><span><i style="background:var(--vec)"></i>deg</span><span><i style="background:var(--tm)"></i>dine tikk</span><span><i style="background:#ffd27a"></i>lys</span></div>
+      </div>
+    </div>
+    <div class="btns"><button id="aPlay" type="button">Pause animasjonen</button></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 18px}
+.clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.clock{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.clock svg{width:100%;max-width:200px;height:auto}
+.clock h3{font-size:16px;margin:6px 0 2px}
+.clock .cnt{font-family:Sora,sans-serif;font-size:24px;font-weight:700}
+.facts{display:grid;gap:10px}
+.fact{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.fact span{color:var(--mute)}
+.fact b{font-family:Sora,sans-serif;font-size:19px}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2><span class="tm">Tidsdilatasjon:</span> klokka om bord går saktere</h2>
+    <p class="lead">Den grønne pilen er hvor fort du beveger deg gjennom tiden. Klokka om bord tikker i takt med den. Når den krymper, går klokka di saktere sett fra noen som står i ro. Om bord merker du ingenting, og symmetrisk ser du deres klokke gå saktere.</p>
+    <div class="two">
+      <div>
+        <div class="clocks">
+          <div class="clock">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#4a5480" stroke-width="3"/><g id="tk1"></g><line id="h1" x1="60" y1="60" x2="60" y2="16" stroke="#eef0fa" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#eef0fa"/></svg>
+            <h3>I ro (hjemme)</h3>
+            <div class="cnt" id="c1">0,0 s</div>
+          </div>
+          <div class="clock">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#35d0a8" stroke-width="3"/><g id="tk2"></g><line id="h2" x1="60" y1="60" x2="60" y2="16" stroke="#35d0a8" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#35d0a8"/></svg>
+            <h3>Om bord</h3>
+            <div class="cnt tm" id="c2">0,0 s</div>
+          </div>
+        </div>
+        <div class="btns"><button id="play" type="button">Pause</button><button id="reset" type="button">Nullstill klokkene</button></div>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>Klokka om bord går</span><b id="fPct"></b></div>
+        <div class="fact"><span>1 time om bord tilsvarer hjemme</span><b id="fH"></b></div>
+        <div class="fact"><span>Klokka om bord taper per døgn</span><b id="fDay"></b></div>
+        <div class="fact"><span>Til Proxima Centauri (4,24 lysår), tid hjemme</span><b id="fPh"></b></div>
+        <div class="fact"><span>Samme reise, tid om bord</span><b class="tm" id="fPs"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.track{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 20px 20px}
+.ghost{position:relative;height:84px;border:2px dashed #4a5480;border-radius:42px 10px 10px 42px}
+.ghost small{position:absolute;right:10px;top:-24px;font-size:13px;color:var(--mute)}
+#ship{position:absolute;inset:-2px auto -2px -2px;width:calc(100% + 4px);transform-origin:left center;transition:transform .15s}
+#ship svg{width:100%;height:100%;display:block}
+.ruler{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2><span class="sp">Lengdekontraksjon:</span> verden presses sammen i fartsretningen</h2>
+    <p class="lead">Et romskip på 100 meter i ro blir kortere for den det farer forbi, med faktoren 1/γ. Det er samme tall som den grønne pilen. Bare lengden i fartsretningen endres; høyde og bredde er uendret. Om bord er det omvendt: der er det verden utenfor som er presset sammen.</p>
+    <div class="track">
+      <div class="ghost"><small>I ro: 100 m</small>
+        <div id="ship"><svg viewBox="0 0 600 84" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M40 22H470L590 42L470 62H40Q12 62 12 42Q12 22 40 22Z" fill="#ff7a50"/>
+          <path d="M60 22L20 2H100L140 22ZM60 62L20 82H100L140 62Z" fill="#c9532f"/>
+          <circle cx="440" cy="42" r="9" fill="#0b0e1c"/><circle cx="380" cy="42" r="9" fill="#0b0e1c"/><circle cx="320" cy="42" r="9" fill="#0b0e1c"/>
+          <path d="M12 34L0 42L12 50Z" fill="#ffd27a"/>
+        </svg></div>
+      </div>
+      <div class="ruler"><span>0 m</span><span>Målt i forbifart: <b class="sp" id="fL"></b></span><span>100 m</span></div>
+    </div>
+    <div class="facts" style="margin-top:18px">
+      <div class="fact"><span>Skipets lengde, målt utenfra</span><b class="sp" id="fL2"></b></div>
+      <div class="fact"><span>15 km atmosfære, sett fra et myon med denne farten</span><b id="fMu"></b></div>
+      <div class="fact"><span>Avstanden til Proxima Centauri, sett om bord</span><b id="fPd"></b></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.math{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.eq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.eq code{display:block;font-family:Sora,sans-serif;font-size:18px;margin:6px 0 8px;color:var(--vec)}
+.eq p{margin:0;color:var(--mute);font-size:15px}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Regnestykket bak</h2>
+    <div class="math">
+      <div class="eq"><h3>Pythagoras i romtid</h3><code>v² + (c·dτ/dt)² = c²</code><p>Kommer fra c²dτ² = c²dt² − dx². Fart i rom pluss fart gjennom egentid gir alltid c.</p></div>
+      <div class="eq"><h3>Tidsdilatasjon</h3><code>dτ = dt · √(1 − v²/c²) = dt/γ</code><p>Den grønne pilen. Ved v = c er den null, så lys opplever ingen egentid.</p></div>
+      <div class="eq"><h3>Lengdekontraksjon</h3><code>L = L₀ · √(1 − v²/c²) = L₀/γ</code><p>Samme faktor, men på lengder i fartsretningen.</p></div>
+      <div class="eq"><h3>Et forbehold</h3><code>U·U = γ²c² − γ²v² = c²</code><p>Sirkelen er Epsteins valg: egentid som akse. I vanlige Minkowski-koordinater har firehastigheten også lengde c, men da i en metrikk med minustegn, og buen blir en hyperbel.</p></div>
+    </div>
+  </div>
+</section>
+<footer class="wrap">c = 299 792,458 km/s. Forhåndsvalgene er omtrentlige typiske farter.</footer>
+
+<script>
+{
+const C=299792.458,OX=50,OY=380,R=320;
+const $=id=>document.getElementById(id);
+const svg=$('dia');
+let b=0.6;
+try{const s=localStorage.getItem('epstein-b');if(s!==null&&isFinite(+s)&&+s>=0&&+s<1)b=+s;}catch(e){}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>String(n).replace('-','⁻').replace(/\d/g,d=>SUP[d]);
+const nf=(x,d)=>x.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sci=(x,d=2)=>{if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return nf(x/10**e,d)+' × 10'+sup(e);};
+const fmtB=x=>{if(x===0)return '0';if(x<1e-3)return sci(x);if(x>0.9999){const k=Math.min(12,Math.ceil(-Math.log10(1-x))+2);return nf(x,k);}return nf(x,4);};
+const fmtDur=s=>{if(s===0)return '0 s';if(s<1e-6)return nf(s*1e9,1)+' ns';if(s<1e-3)return nf(s*1e6,1)+' µs';if(s<1)return nf(s*1e3,1)+' ms';if(s<60)return nf(s,1)+' s';if(s<3600)return nf(s/60,1)+' min';return nf(s/3600,2)+' t';};
+const fmtY=y=>{if(!isFinite(y))return 'aldri fram';if(y<1)return nf(y*365.25,1)+' døgn';if(y<1e4)return nf(y,2)+' år';return sci(y)+' år';};
+const fmtV=x=>{const v=x*C;if(v===0)return '0 km/s';if(v<1)return nf(v*1000,0)+' m/s ('+nf(v*3600,0)+' km/t)';if(v<1000)return nf(v,2)+' km/s';return nf(v,0)+' km/s';};
+
+const presets=[
+ {n:'I ro',b:0},
+ {n:'Passasjerfly, 900 km/t',b:0.25/C},
+ {n:'ISS, 7,66 km/s',b:7.66/C},
+ {n:'Parker Solar Probe, ca. 190 km/s',b:190/C},
+ {n:'Halv lysfart',b:0.5},
+ {n:'Myon, 0,998 c',b:0.998},
+ {n:'Proton i LHC',b:0.999999991}
+];
+$('chips').innerHTML=presets.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
+
+let ticks='';
+for(const v of [0.5,0.8,0.9,0.99]){const x=OX+R*v,y=OY-R*Math.sqrt(1-v*v),ux=v,uy=-Math.sqrt(1-v*v);
+ ticks+=`<line x1="${x}" y1="${y}" x2="${x+ux*9}" y2="${y+uy*9}" stroke="#b8aaff" stroke-opacity=".7"/><text x="${x+ux*14}" y="${y+uy*14+4}" fill="#a3abcc" font-size="11">${nf(v,v===0.99?2:1)}c</text>`;}
+$('ticks').innerHTML=ticks;
+const dial=n=>{let s='';for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="${60+44*Math.sin(a)}" y1="${60-44*Math.cos(a)}" x2="${60+50*Math.sin(a)}" y2="${60-50*Math.cos(a)}" stroke="#4a5480" stroke-width="2"/>`;}$(n).innerHTML=s;};
+dial('tk1');dial('tk2');
+
+const at=(id,o)=>{const el=$(id);for(const k in o)el.setAttribute(k,o[k]);};
+let t=0.8,g=1.25,d=0.2;
+
+function draw(){
+ d=b<1e-3?b*b/2:1-Math.sqrt(1-b*b);
+ t=1-d;
+ g=1/Math.sqrt(1-b*b);
+ const g1=b<1e-3?b*b/2:g-1;
+ const th=Math.asin(b);
+ const x=OX+R*b,y=OY-R*t;
+ at('vec',{x2:x-6*b,y2:y+6*t});
+ at('pX',{x2:x,y2:OY});at('pT',{x2:OX,y2:y});
+ at('dX',{x1:x,y1:OY,x2:x,y2:y});at('dT',{x1:OX,y1:y,x2:x,y2:y});
+ at('hHit',{cx:x,cy:y});at('hDot',{cx:x,cy:y});
+ const lx=$('lX');lx.setAttribute('x',Math.max(OX+40,OX+R*b/2));lx.setAttribute('y',OY+20);lx.textContent='rom '+nf(b,3)+' c';
+ const lt=$('lT');lt.setAttribute('x',OX+8);lt.setAttribute('y',Math.min(OY-14,OY-R*t/2));lt.textContent='tid '+nf(t,3)+' c';
+ const ar=60;$('arcA').setAttribute('d',`M${OX} ${OY-ar}A${ar} ${ar} 0 0 1 ${OX+ar*Math.sin(th)} ${OY-ar*Math.cos(th)}`);
+ const la=$('lA');la.setAttribute('x',OX+ar*Math.sin(th/2)+4);la.setAttribute('y',OY-ar*Math.cos(th/2)-4);la.textContent=th>0.08?'θ':'';
+ const deg=th*180/Math.PI;
+ $('hdl').setAttribute('aria-valuenow',deg.toFixed(2));
+ $('hdl').setAttribute('aria-valuetext','fart i rom '+fmtB(b)+' c');
+ $('ang').value=deg.toFixed(2);
+
+ $('rS').textContent=fmtB(b)+' c';
+ $('rV').textContent=fmtV(b);
+ $('rT').textContent=(b<1e-3?'1 − '+sci(d):(t<1e-4?sci(t):nf(t,4)))+(b<1e-3?'':' c');
+ $('rD').textContent=b<1e-3?'av c, nesten uendret':'= c · dτ/dt';
+ $('rC').textContent=nf(Math.sqrt(b*b+t*t),4)+' c';
+ $('rG').textContent=g1<1e-3?'1 + '+sci(g1):(g<100?nf(g,4):nf(g,0));
+ $('rA').textContent='θ = '+(deg<0.01?sci(deg):nf(deg,deg>89.9?4:2))+'°';
+ const pS=b*b*100;
+ $('bS').style.width=pS+'%';$('bT').style.width=(100-pS)+'%';
+ $('bTxt').innerHTML=`<span class="sp">rom ${nf(pS,pS<0.1&&pS>0?6:1)} %</span> · <span class="tm">tid ${nf(100-pS,pS<0.1&&pS>0?6:1)} %</span>`;
+
+ $('fPct').textContent=(t<1e-3?sci(t*100):nf(t*100,d<1e-6?6:2))+' %';
+ $('fH').textContent=fmtDur(3600*g);
+ $('fDay').textContent=fmtDur(86400*d);
+ const D=4.24;
+ $('fPh').textContent=b===0?'aldri fram':fmtY(D/b);
+ $('fPs').textContent=b===0?'aldri fram':fmtY(D*t/b);
+
+ $('ship').style.transform=`scaleX(${t})`;
+ const L=b<1e-3?'100 m − '+sci(100*d)+' m':(100*t<0.01?sci(100*t)+' m':nf(100*t,2)+' m');
+ $('fL').textContent=L;$('fL2').textContent=L;
+ $('fMu').textContent=b<1e-3?'15 km (nesten uendret)':(15*t<0.01?nf(15000*t,2)+' m':nf(15*t,3)+' km');
+ $('fPd').textContent=b<1e-3?'4,24 lysår (nesten uendret)':(D*t<0.01?sci(D*t)+' lysår':nf(D*t,3)+' lysår');
+
+ for(const el of $('chips').children)el.setAttribute('aria-pressed',String(Math.abs(presets[+el.dataset.i].b-b)<1e-15));
+ try{localStorage.setItem('epstein-b',String(b));}catch(e){}
+}
+const setB=v=>{b=Math.min(Math.max(v,0),0.9999999999);draw();};
+
+const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
+const fromPt=e=>{const p=toSvg(e);const dx=Math.max(0,p.x-OX),dy=Math.max(0,OY-p.y);if(dx===0&&dy===0)return;setB(Math.min(Math.sin(Math.atan2(dx,dy)),0.999999));};
+let drag=false;
+svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);fromPt(e);});
+svg.addEventListener('pointermove',e=>{if(drag)fromPt(e);});
+svg.addEventListener('pointerup',()=>{drag=false;});
+svg.addEventListener('pointercancel',()=>{drag=false;});
+$('hdl').addEventListener('keydown',e=>{const st=e.shiftKey?0.1:1;let deg=Math.asin(b)*180/Math.PI;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown')deg+=st;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')deg-=st;else return;
+ e.preventDefault();setB(Math.sin(Math.min(89.99,Math.max(0,deg))*Math.PI/180));});
+$('ang').addEventListener('input',e=>setB(Math.sin(+e.target.value*Math.PI/180)));
+$('chips').addEventListener('click',e=>{const btn=e.target.closest('button');if(btn)setB(presets[+btn.dataset.i].b);});
+$('own').addEventListener('submit',e=>{
+ e.preventDefault();
+ const raw=$('inp').value.trim().replace(',','.');
+ const v=raw===''?NaN:Number(raw);
+ if(!isFinite(v)||v<0||v>=1){$('ownErr').textContent='Skriv et tall fra 0 til under 1, for eksempel 0,75';return;}
+ $('ownErr').textContent='';
+ setB(v);
+});
+$('inp').addEventListener('input',()=>{
+ const raw=$('inp').value.trim().replace(',','.');
+ if(raw===''){$('ownErr').textContent='';return;}
+ const v=Number(raw);
+ if(isFinite(v)&&v>=0&&v<1){$('ownErr').textContent='';setB(v);}
+});
+
+let home=0,ship=0,last=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=!reduce,aRun=!reduce,aT=reduce?5.6:0;
+const aPlay=$('aPlay');aPlay.textContent=aRun?'Pause animasjonen':'Start animasjonen';
+aPlay.addEventListener('click',()=>{aRun=!aRun;aPlay.textContent=aRun?'Pause animasjonen':'Start animasjonen';});
+const dpr=Math.min(2,window.devicePixelRatio||1);
+const COL={ink:'#eef0fa',mute:'#a3abcc',axis:'#4a5480',sp:'#ff7a50',tm:'#35d0a8',vec:'#b8aaff',lys:'#ffd27a',oth:'#7d86ad'};
+const others=[{b:0,c:COL.ink,n:'i ro'},{b:0.5,c:COL.oth,n:'0,5c'},{b:0.8,c:COL.oth,n:'0,8c'},{b:0.95,c:COL.oth,n:'0,95c'},{b:1,c:COL.lys,n:'lys'}];
+const prep=cv=>{const w=cv.clientWidth||300,px=Math.round(w*dpr);if(cv.width!==px){cv.width=px;cv.height=px;}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,w);return [c,w];};
+const dot=(c,x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();};
+const ln=(c,x1,y1,x2,y2,s,w,dash)=>{c.beginPath();c.setLineDash(dash||[]);c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=s;c.lineWidth=w;c.stroke();c.setLineDash([]);};
+const tx=(c,s,x,y,f,al)=>{c.fillStyle=f;c.font='13px "IBM Plex Sans",sans-serif';c.textAlign=al||'left';c.fillText(s,x,y);};
+function anim(){
+ const P=7,u=(aT%P)/P,m=(aT%2.5)/2.5;
+ at('mV',{cx:OX+R*b*m,cy:OY-R*t*m});at('mX',{cx:OX+R*b*m,cy:OY});at('mT',{cx:OX,cy:OY-R*t*m});
+ {const [c,w]=prep($('cvA'));const p=34,S=w-2*p,ox=p,oy=w-p,r=S*u;
+  ln(c,ox,oy,w-8,oy,COL.axis,1.5);ln(c,ox,oy,ox,8,COL.axis,1.5);
+  tx(c,'rom →',w-8,oy+22,COL.mute,'right');tx(c,'↑ egentid',ox+6,18,COL.mute);
+  c.beginPath();c.arc(ox,oy,S,-Math.PI/2,0);c.strokeStyle=COL.axis;c.setLineDash([4,6]);c.lineWidth=1;c.stroke();c.setLineDash([]);
+  c.beginPath();c.arc(ox,oy,r,-Math.PI/2,0);c.strokeStyle=COL.vec;c.globalAlpha=.6;c.lineWidth=2;c.stroke();c.globalAlpha=1;
+  for(const o of others){const q=Math.sqrt(1-o.b*o.b),x=ox+r*o.b,y=oy-r*q;ln(c,ox,oy,x,y,o.c,1.5);dot(c,x,y,4.5,o.c);if(u>.35)tx(c,o.n,x+8,y-6,o.c);}
+  const x=ox+r*b,y=oy-r*t;
+  ln(c,x,oy,x,y,COL.sp,1,[3,4]);ln(c,ox,y,x,y,COL.tm,1,[3,4]);
+  ln(c,ox,oy,x,oy,COL.sp,5);ln(c,ox,oy,ox,y,COL.tm,5);
+  ln(c,ox,oy,x,y,COL.vec,3);dot(c,x,y,7,COL.vec);
+  tx(c,'koordinattid '+nf(u*10,1),w-8,24,COL.ink,'right');}
+ {const [c,w]=prep($('cvB'));const p=34,T=10,k=(w-2*p)/T,ox=p,oy=w-p,ct=u*T;
+  const X=v=>ox+v*k,Y=v=>oy-v*k;
+  ln(c,ox,oy,w-8,oy,COL.axis,1.5);ln(c,ox,oy,ox,8,COL.axis,1.5);
+  tx(c,'rom x →',w-8,oy+22,COL.mute,'right');tx(c,'↑ tid ct',ox+6,18,COL.mute);
+  ln(c,X(0),Y(0),X(T),Y(T),COL.lys,1,[2,5]);tx(c,'lys',X(T*.8)+8,Y(T*.8)+4,COL.lys);
+  ln(c,ox,Y(ct),w-8,Y(ct),COL.axis,1,[4,6]);
+  c.globalAlpha=.25;ln(c,X(0),Y(0),X(0),Y(T),COL.ink,2);ln(c,X(0),Y(0),X(b*T),Y(T),COL.vec,2);c.globalAlpha=1;
+  ln(c,X(0),Y(0),X(0),Y(ct),COL.ink,2.5);ln(c,X(0),Y(0),X(b*ct),Y(ct),COL.vec,2.5);
+  let n1=0,n2=0;
+  for(let n=1;n<=T;n++){const on=n<=ct;if(on)n1++;c.globalAlpha=on?1:.25;dot(c,X(0),Y(n),4,COL.ink);}
+  for(let n=1;n*g<=T;n++){const cc=n*g,on=cc<=ct;if(on)n2++;c.globalAlpha=on?1:.25;dot(c,X(b*cc),Y(cc),4.5,COL.tm);}
+  c.globalAlpha=1;
+  dot(c,X(0),Y(ct),6,COL.ink);dot(c,X(b*ct),Y(ct),7,COL.vec);
+  tx(c,'hjemme: '+n1+' tikk',w-8,24,COL.ink,'right');tx(c,'om bord: '+n2+' tikk',w-8,42,COL.tm,'right');}
+}
+const play=$('play');play.textContent=run?'Pause':'Start klokkene';
+function clocks(){
+ $('h1').setAttribute('transform',`rotate(${(home*60)%360} 60 60)`);
+ $('h2').setAttribute('transform',`rotate(${(ship*60)%360} 60 60)`);
+ $('c1').textContent=nf(home,1)+' s';$('c2').textContent=nf(ship,1)+' s';
+}
+function loop(ts){
+ const dt=last===null?0:Math.min(0.1,(ts-last)/1000);last=ts;
+ if(run){home+=dt;ship+=dt*t;clocks();}
+ if(aRun)aT+=dt;
+ anim();
+ requestAnimationFrame(loop);
+}
+play.addEventListener('click',()=>{run=!run;play.textContent=run?'Pause':'Start klokkene';});
+$('reset').addEventListener('click',()=>{home=0;ship=0;clocks();});
+
+draw();clocks();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
