@@ -383,7 +383,7 @@ function home(){
  <p>Lær alle hiragana- og katakana-tegnene her på siden, med huskeregler, lyd, øvinger og ord. Ta én leksjon om dagen, og ta repetisjonen hver dag.</p>
  <div class="pbar"><i style="width:${Math.round(100*done/L.length)}%"></i></div>
  <p class="small">${done} av ${L.length} leksjoner ferdig</p>
- ${nx?`<a class="btn" href="#l/${nx.id}">${done?'Fortsett':'Start'}: ${nx.n} →</a>`:`<p><b>Hele Kana-porten er ferdig. おめでとう!</b> Du er klar for <a href="../#nivaa-1" style="color:#fff">Nivå 1: Grunnmuren</a>.</p>`}
+ ${nx?`<a class="btn" href="#l/${nx.id}">${done?'Fortsett':'Start'}: ${nx.n} →</a>`:`<p><b>Hele Kana-porten er ferdig. おめでとう!</b> Du er klar for <a href="../n5/" style="color:#fff">Nivå 1: Grunnmuren</a>.</p>`}
  </div></header>
  <main><div class="w">
  ${AUDIO_NOTE()}
@@ -589,7 +589,7 @@ function testView(l){
      <h2>${pass?'Du kan kana!':'Ikke helt ennå'}</h2>
      <p>${pass?'Du leser hiragana og katakana sikkert. Nå er du klar for Nivå 1: Grunnmuren. Fra nå av leser du bare kana, ikke romaji.':'Du trenger 90 %. Ta repetisjonen noen dager til og prøv igjen.'}</p>
      ${missed.length?`<p>Øv på: <span class="jp" style="font-size:26px">${missed.join('　')}</span></p>`:''}
-     <div class="row">${pass?'<a class="btn" href="../#nivaa-1">Til Nivå 1 →</a>':''}<button type="button" class="btn ${pass?'ghost':''}" data-act="again">Ta testen igjen</button><a class="btn ghost" href="#">Til oversikten</a></div></div>`);
+     <div class="row">${pass?'<a class="btn" href="../n5/">Start Grunnmuren →</a>':''}<button type="button" class="btn ${pass?'ghost':''}" data-act="again">Ta testen igjen</button><a class="btn ghost" href="#">Til oversikten</a></div></div>`);
    });
   }else if(act==='again'){testView(l)}
  };

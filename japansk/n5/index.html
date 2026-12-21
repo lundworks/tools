@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grunnmuren · Lykkes japanskreise</title>
+<meta name="description" content="Japansk for nybegynnere (JLPT N5) i 13 leksjoner: grammatikk forklart på norsk, eksempelsetninger med lyd, ord, kanji med furigana, øvinger og lesetekster.">
+<meta name="theme-color" content="#1d2b52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2b52'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5432d'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(../fonts/figtree-latin.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:swap;src:url(../fonts/zen-maru-gothic-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:swap;src:url(../fonts/zen-maru-gothic-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1528);--ink:light-dark(#141a2e,#edf0f7);--mut:light-dark(#575f78,#a9b2c7);--line:light-dark(#e2e5ee,#2c3754);--soft:light-dark(#f2f4f9,#161f38);--ai:#1d2b52;--ai2:light-dark(#1d2b52,#a9b9ef);--onai2:light-dark(#fff,#0f1528);--shu:light-dark(#c9351f,#ff7560);--ok:light-dark(#1f7a4d,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jp{font-family:"Zen Maru Gothic",Figtree,"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(24px,3.4vw,32px)}
+h3{font-size:21px}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--shu);text-underline-offset:3px;text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+ruby{ruby-position:over}
+rt{font-size:.5em;font-weight:500;color:var(--mut);font-family:"Zen Maru Gothic",sans-serif}
+.nofuri rt{visibility:hidden}
+.w{max-width:920px;margin-inline:auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--ai);color:#fff;padding:14px 0 26px}
+.hero p{color:#dfe4f3}
+.hero .small{color:#c3cbe6}
+.hero rt{color:#c3cbe6}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.crumb{display:inline-block;color:#c3cbe6;text-decoration:none;font-size:15px;padding:10px 0}
+.crumb:hover{color:#fff;text-decoration:underline}
+.furi{border:1.5px solid #4c5f96;background:transparent;color:#dfe4f3;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;min-height:38px}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero.sm h1{font-size:clamp(26px,5vw,38px);margin-bottom:.2em}
+.pbar{height:10px;border-radius:6px;background:#3a4a7a;overflow:hidden;margin:14px 0 6px;max-width:520px}
+.pbar i{display:block;height:100%;background:#ff7560;transition:width .3s}
+.small{font-size:14px;color:var(--mut)}
+main{padding:24px 0 64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ai2);background:var(--ai2);color:var(--onai2);font-weight:700;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.hero .btn{background:#ff7560;border-color:#ff7560;color:#141a2e}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px)}
+.soft{background:var(--soft);border-color:transparent}
+.note{border-left:4px solid var(--shu);padding:12px 16px;background:var(--soft);border-radius:0 12px 12px 0;margin:0 0 20px}
+.note p:last-child{margin:0}
+.ll{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:8px}
+.ll a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;min-height:64px}
+.ll a:hover{border-color:var(--ink)}
+.ll .num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700}
+.ll .done .num{background:#c9351f;color:#fff}
+.ll .nx{border:2px solid var(--shu)}
+.ll b{display:block;font-weight:700}
+.ll .gl{display:block;font-size:15px;color:var(--mut)}
+.ll .sc{font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
+.rep{display:grid;gap:14px;align-items:center}
+@media(min-width:640px){.rep{grid-template-columns:minmax(0,1fr) auto}}
+.rep h2{margin-bottom:.25em}.rep p{margin:0}
+.how{padding-left:1.2em;margin:0}.how li{margin-bottom:6px}
+.steps{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap;list-style:none;padding:0}
+.steps li{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:#2a3b6b;color:#c3cbe6}
+.steps .on{background:#fff;color:#1d2b52}
+.steps .ok{background:#2f6e52;color:#fff}
+.goal{font-size:19px;font-weight:700;margin-bottom:14px}
+.expl p{font-size:17px}
+.pat{display:grid;gap:8px;margin:18px 0 26px}
+.pat div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--ai);color:#fff}
+.pat .jp{font-size:22px;line-height:1.6}
+.pat rt{color:#c3cbe6}
+.pat span:last-child{color:#dfe4f3}
+@media(max-width:560px){.pat div{grid-template-columns:1fr;gap:2px}}
+.sl{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.sl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--soft)}
+.sl .jp{font-size:23px;line-height:1.7}
+.sl small{display:block;color:var(--mut);font-size:15px}
+.say{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700}
+.say:hover{border-color:var(--ink)}
+.say svg{width:20px;height:20px;flex:none}
+.say.big{font-size:19px;padding:14px 24px}
+.kj{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 20px}
+.kj button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px}
+.kj button:hover{border-color:var(--ink)}
+.kj b{font-family:"Zen Maru Gothic",sans-serif;font-size:42px;font-weight:500;line-height:1}
+.kj span{font-size:14px;line-height:1.35}
+.kj small{display:block;color:var(--mut)}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.qbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:20px}
+.qbar i{display:block;height:100%;background:var(--shu);transition:width .25s}
+.qh{text-align:center;color:var(--mut);margin:0 auto 8px}
+.qp{text-align:center;margin:0 0 18px}
+.qp .kb{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(96px,22vw,150px);line-height:1.1;display:block}
+.qp .wd{font-size:clamp(34px,8vw,52px);line-height:1.6;display:block}
+.qp .st{font-size:clamp(24px,5vw,32px);line-height:1.8;display:block;margin:0 auto 8px;max-width:30em}
+.qp .mean{font-size:clamp(20px,4vw,26px);font-weight:700;display:block;margin:0 auto 10px;max-width:30em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+.opts button{min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-size:18px;font-weight:700;padding:8px;line-height:1.35}
+.opts .jp{font-size:22px;font-weight:500;line-height:1.7}
+.opts button:hover:not(:disabled){border-color:var(--ink)}
+.opts .ok,.slots.ok i{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.opts .no,.slots.no i{background:#c9351f;border-color:#c9351f;color:#fff}
+.opts .ok rt,.opts .no rt,.slots.ok rt,.slots.no rt{color:#e8eaf2}
+@media(max-width:520px){.opts.long{grid-template-columns:1fr}}
+.fb{text-align:center;font-weight:700;min-height:1.6em;margin:16px auto 0;max-width:36em}
+.fb .jp{font-weight:500}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:66px;margin:0 0 14px}
+.slots i{min-width:48px;min-height:62px;border-bottom:3px solid var(--line);border-radius:10px 10px 0 0;display:grid;place-items:end center;font-style:normal;font-size:24px;padding:0 6px 4px;line-height:1.6}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px;margin:0 auto}
+.tiles button{min-width:56px;min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--soft);font-size:22px;padding:2px 12px;line-height:1.7}
+.tiles button:disabled{opacity:.25}
+.qn{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.res{text-align:center}
+.res p{margin-inline:auto}
+.res .pc{font-family:"Zen Maru Gothic",sans-serif;font-size:72px;font-weight:700;color:var(--shu);line-height:1;margin:10px 0}
+.res .row{justify-content:center;margin-top:20px}
+.res .note{text-align:left;max-width:560px;margin:16px auto}
+.tx{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.tx li{padding:8px 14px;border-radius:14px;background:var(--soft)}
+.tx button{font-size:24px;line-height:1.8;border:0;background:none;padding:0;text-align:left;width:100%}
+.tx small{display:block;color:var(--mut);font-size:15px}
+.story{margin:0 0 36px}
+.story h3{font-size:26px}
+.cq{margin:16px 0 0}
+.cq p{margin:0 0 6px;font-weight:700}
+.cq .opts{margin:0 0 12px;max-width:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cq .opts button{font-size:16px;min-height:48px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+'use strict';
+const KEY='lykke-japansk-n5-v1',MAIN='lykke-japansk-v1';
+const app=document.getElementById('app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const uniq=a=>[...new Set(a)];
+const SP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+/* 日本{にほん} → furigana. R() gir lesningen, til tale og sammenligning. */
+const RB=/([\u3005\u4e00-\u9fff]+)\{([^}]+)\}/g;
+const J=s=>String(s).replace(RB,'<ruby>$1<rt>$2</rt></ruby>');
+const R=s=>String(s).replace(RB,'$2').replace(/[\s|]+/g,'');
+const hasJ=s=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(s);
+const kr1=k=>k[1].split('・')[0];
+const krSay=k=>kr1(k).replace(/[()]/g,'');
+
+/* ---------- leksjoner ---------- */
+const L=[
+{id:'n1',n:'Hilsener',gl:'こんにちは, ありがとう, はじめまして',goal:'Hilse, takke og presentere deg på en høflig måte.',
+ex:['Japansk har flere nivåer av høflighet. Du lærer den høflige formen først. Den passer med lærere, voksne og folk du ikke kjenner, og ingen blir fornærmet av den.',
+ 'Når du presenterer deg første gang, sier du はじめまして, så navnet ditt + です, og til slutt よろしく おねがいします.',
+ 'Andre kaller du navnet + さん, for eksempel ユキさん. Du sier aldri さん etter ditt eget navn.'],
+pat:[['はじめまして。○○です。','Hyggelig å treffe deg. Jeg er ○○.'],['よろしく おねがいします。','Hyggelig å bli kjent.'],['ユキさん','Yuki (høflig om andre)']],
+s:[['おはようございます。','God morgen.'],['こんにちは。','Hei! (god dag)'],['はじめまして。リュッケです。','Hyggelig å treffe deg. Jeg er Lykke.'],['よろしく おねがいします。','Hyggelig å bli kjent.'],['ありがとうございます。','Tusen takk.'],['いただきます！','(sies før du spiser)']],
+v:[['おはようございます','god morgen'],['こんにちは','hei, god dag'],['こんばんは','god kveld'],['さようなら','ha det'],['おやすみなさい','god natt'],['ありがとうございます','tusen takk'],['すみません','unnskyld'],['はじめまして','hyggelig å treffe deg (første gang)'],['よろしく おねがいします','hyggelig å bli kjent'],['いただきます','sies før maten'],['ごちそうさまでした','sies etter maten'],['はい','ja'],['いいえ','nei']],
+k:[],
+mc:[['Du møter læreren om morgenen. Hva sier du?',['おはようございます','こんばんは','おやすみなさい','いただきます']],
+ ['Du skal begynne å spise. Hva sier du?',['いただきます','ごちそうさまでした','すみません','さようなら']],
+ ['Du har spist ferdig. Hva sier du?',['ごちそうさまでした','いただきます','はじめまして','こんにちは']],
+ ['Du dulter borti noen på toget. Hva sier du?',['すみません','ありがとうございます','おはようございます','はい']],
+ ['Yuki presenterer seg for deg. Hva sier hun?',['ユキです','ユキさんです','ユキさんは','ユキはです'],'Husk: aldri さん etter ditt eget navn.']],
+b:[['はじめまして|リュッケ|です','Hyggelig å treffe deg. Jeg er Lykke.'],['よろしく|おねがい|します','Hyggelig å bli kjent.']]},
+
+{id:'n2',n:'Jeg er …: は og です',gl:'わたしは 学生{がくせい}です',goal:'Si hvem og hva du er, og spørre andre.',
+ex:['Den viktigste setningen i japansk er <b>A は B です</b>: «A er B». は (uttales wa) viser hva setningen handler om, og です står alltid til slutt.',
+ 'Japansk dropper ofte «jeg» når det er tydelig hvem det gjelder: 学生{がくせい}です betyr også «Jeg er elev».',
+ 'Nektende form er <b>じゃ ありません</b> («er ikke»). Spørsmål lager du ved å legge til <b>か</b> til slutt. Det er japansk sitt spørsmålstegn.',
+ 'Nasjonalitet lager du med 人 (じん): ノルウェー人{じん} er nordmann, 日本人{にほんじん} er japaner.'],
+pat:[['A は B です。','A er B.'],['A は B じゃ ありません。','A er ikke B.'],['A は B ですか。','Er A B?'],['はい、そうです。','Ja, det stemmer.'],['いいえ、ちがいます。','Nei, det stemmer ikke.']],
+s:[['わたしは 学生{がくせい}です。','Jeg er elev.'],['わたしは ノルウェー人{じん}です。','Jeg er nordmann.'],['ユキさんは 日本人{にほんじん}です。','Yuki er japaner.'],['わたしは 日本人{にほんじん}じゃ ありません。','Jeg er ikke japaner.'],['ユキさんは 先生{せんせい}ですか。','Er Yuki lærer?'],['いいえ、学生{がくせい}です。','Nei, hun er elev.']],
+v:[['わたし','jeg'],['学生{がくせい}','elev, student'],['先生{せんせい}','lærer'],['日本{にほん}','Japan'],['日本人{にほんじん}','japaner'],['ノルウェー人{じん}','nordmann'],['人{ひと}','menneske, person'],['～さん','etter andres navn (høflig)'],['そうです','det stemmer'],['ちがいます','det stemmer ikke']],
+k:[['日','にち・ひ・に','dag, sol'],['本','ほん・もと','bok, opprinnelse'],['人','じん・ひと・にん','menneske'],['学','がく','lære'],['生','せい・う(まれる)','liv, født'],['先','せん・さき','før, foran']],
+mc:[['わたし＿ 学生{がくせい}です。',['は','か','を','も'],'Jeg er elev.'],['ユキさんは 先生{せんせい}です＿。',['か','は','を','の'],'Er Yuki lærer?'],
+ ['Jeg er ikke japaner.',['日本人{にほんじん}じゃ ありません','日本人{にほんじん}です','日本人{にほんじん}ですか','日本人{にほんじん}は ありません']],
+ ['Hvordan sier du «nordmann»?',['ノルウェー人{じん}','ノルウェー本{ほん}','ノルウェー学{がく}','ノルウェー先{せん}']]],
+b:[['わたし|は|ノルウェー人{じん}|です','Jeg er nordmann.'],['ユキさん|は|先生{せんせい}|です|か','Er Yuki lærer?']]},
+
+{id:'n3',n:'Dette og det: これ, それ, あれ og の',gl:'これは わたしの 本{ほん}です',goal:'Peke på ting og si hvem de tilhører.',
+ex:['<b>これ</b> er noe nær deg, <b>それ</b> er noe nær den du snakker med, og <b>あれ</b> er noe langt borte fra begge.',
+ 'Står ordet foran et substantiv, blir det <b>この, その, あの</b>: この 本{ほん} er «denne boka».',
+ '<b>の</b> binder to ord sammen, omtrent som norsk genitiv-s: わたしの 本{ほん} er boka mi, ユキさんの かばん er Yukis veske.',
+ '何 leses なん foran です og ofte なに ellers. だれ betyr hvem.'],
+pat:[['これ は 本{ほん} です。','Dette er en bok.'],['この 本{ほん} は わたしの です。','Denne boka er min.'],['A の B','As B'],['それ は 何{なん} ですか。','Hva er det?']],
+s:[['これは 本{ほん}です。','Dette er en bok.'],['それは 何{なん}ですか。','Hva er det (der hos deg)?'],['あれは 車{くるま}です。','Det der borte er en bil.'],['これは わたしの かばんです。','Dette er veska mi.'],['この スマホは だれのですか。','Hvem sin er denne mobilen?'],['ユキさんのです。','Den er Yukis.'],['わたしの 名前{なまえ}は リュッケです。','Navnet mitt er Lykke.']],
+v:[['これ','dette (nær meg)'],['それ','det (nær deg)'],['あれ','det der borte'],['この','denne (+ ting)'],['その','den (+ ting, nær deg)'],['あの','den der borte (+ ting)'],['本{ほん}','bok'],['かばん','veske'],['ペン','penn'],['スマホ','mobil'],['車{くるま}','bil'],['何{なん}','hva'],['だれ','hvem'],['名前{なまえ}','navn']],
+k:[['何','なに・なん','hva'],['車','くるま・しゃ','bil'],['名','な・めい','navn'],['前','まえ・ぜん','foran, før']],
+mc:[['これは わたし＿ 本{ほん}です。',['の','は','か','を'],'Dette er boka mi.'],['あれは 何{なん}です＿。',['か','の','は','を'],'Hva er det der borte?'],
+ ['Læreren holder opp en penn og spør hva det er. Hva svarer du?',['それは ペンです','これは ペンです','あれは ペンです','この ペンです']],
+ ['«denne bilen»',['この 車{くるま}','これ 車{くるま}','これの 車{くるま}','この 車{くるま}の']]],
+b:[['これ|は|わたし|の|ペン|です','Dette er pennen min.'],['あれ|は|何{なん}|です|か','Hva er det der borte?'],['わたし|の|名前{なまえ}|は|リュッケ|です','Navnet mitt er Lykke.']]},
+
+{id:'n4',n:'Tall og alder',gl:'一{いち}, 二{に}, 三{さん} … 百{ひゃく} · なんさいですか',goal:'Telle til 100 og si hvor gammel du er.',
+ex:['Tall er enkle i japansk: 11 er «ti-en» (じゅういち), 20 er «to-ti» (にじゅう), og 35 er «tre-ti-fem» (さんじゅうご).',
+ 'Noen tall har to uttaler: 4 er よん eller し, 7 er なな eller しち, og 9 er きゅう eller く. Lær よん, なな og きゅう først.',
+ 'Alder sier du med さい: じゅうごさい er 15 år. Noen endrer lyd: いっさい (1), はっさい (8) og じゅっさい (10). Spørsmålet er なんさいですか.'],
+pat:[['十{じゅう} + 一{いち} = 十一{じゅういち}','11'],['二{に} + 十{じゅう} = 二十{にじゅう}','20'],['○さい です。','Jeg er ○ år.'],['なんさい ですか。','Hvor gammel er du?']],
+s:[['一{いち}、二{に}、三{さん}、四{よん}、五{ご}','1, 2, 3, 4, 5'],['六{ろく}、七{なな}、八{はち}、九{きゅう}、十{じゅう}','6, 7, 8, 9, 10'],['ユキさんは 十五{じゅうご}さいです。','Yuki er 15 år.'],['なんさいですか。','Hvor gammel er du?'],['先生{せんせい}は 四十{よんじゅう}さいです。','Læreren er 40 år.'],['百{ひゃく}','100']],
+v:[['一{いち}','1'],['二{に}','2'],['三{さん}','3'],['四{よん}','4'],['五{ご}','5'],['六{ろく}','6'],['七{なな}','7'],['八{はち}','8'],['九{きゅう}','9'],['十{じゅう}','10'],['百{ひゃく}','100'],['～さい','år (alder)'],['なんさい','hvor gammel']],
+k:[['一','いち・ひと(つ)','en'],['二','に・ふた(つ)','to'],['三','さん・みっ(つ)','tre'],['四','よん・し','fire'],['五','ご','fem'],['六','ろく','seks'],['七','なな・しち','sju'],['八','はち','åtte'],['九','きゅう・く','ni'],['十','じゅう・とお','ti'],['百','ひゃく','hundre']],
+mc:[['Hvordan sier du 35?',['さんじゅうご','ごじゅうさん','さんごじゅう','じゅうさんご']],['Hvordan sier du 12?',['じゅうに','にじゅう','にじゅういち','じゅういち']],
+ ['Hva er 七十{ななじゅう}?',['70','17','7','700']],['Hvordan sier du «Jeg er 8 år»?',['はっさいです','はちさいです','やっさいです','はちです']]],
+b:[['ユキさん|は|十五{じゅうご}|さい|です','Yuki er 15 år.'],['なんさい|です|か','Hvor gammel er du?']]},
+
+{id:'n5',n:'Verb: ます og を',gl:'まんがを 読{よ}みます',goal:'Si hva du gjør: spise, drikke, se og lese.',
+ex:['Verbet kommer alltid <b>sist</b> i en japansk setning. Den høflige formen slutter på <b>ます</b>: 食{た}べます betyr «spiser» eller «skal spise».',
+ 'Nektende form er <b>ません</b>: 食{た}べません betyr «spiser ikke».',
+ 'Det du gjør noe med, får partikkelen <b>を</b> (uttales o): すしを 食{た}べます = spiser sushi.',
+ 'します betyr «gjør». Sammen med mange ord blir det et nytt verb: べんきょうします = studerer.'],
+pat:[['X を 食{た}べます。','spiser X'],['X を 食{た}べません。','spiser ikke X'],['何{なに} を しますか。','Hva gjør du?']],
+s:[['ごはんを 食{た}べます。','Jeg spiser mat.'],['水{みず}を 飲{の}みます。','Jeg drikker vann.'],['テレビを 見{み}ます。','Jeg ser på TV.'],['まんがを 読{よ}みます。','Jeg leser manga.'],['コーヒーを 飲{の}みません。','Jeg drikker ikke kaffe.'],['何{なに}を 食{た}べますか。','Hva spiser du?'],['しゅくだいを します。','Jeg gjør lekser.']],
+v:[['食{た}べます','spiser'],['飲{の}みます','drikker'],['見{み}ます','ser (på)'],['読{よ}みます','leser'],['します','gjør'],['べんきょうします','studerer'],['ごはん','mat, ris'],['水{みず}','vann'],['おちゃ','te'],['まんが','manga, tegneserie'],['テレビ','TV'],['おんがく','musikk'],['しゅくだい','lekser']],
+k:[['食','た(べる)・しょく','spise, mat'],['飲','の(む)・いん','drikke'],['見','み(る)・けん','se'],['読','よ(む)・どく','lese'],['水','みず・すい','vann']],
+mc:[['おちゃ＿ 飲{の}みます。',['を','は','か','の'],'Jeg drikker te.'],['Jeg leser ikke.',['読{よ}みません','読{よ}みます','読{よ}みですか','読{よ}みじゃ ありません']],
+ ['Hvor står verbet i en japansk setning?',['Til slutt','Først','Rett etter は','Hvor som helst']],['何{なに}を ＿＿＿か。',['見{み}ます','見{み}ません','見{み}','見{み}です'],'Hva ser du på?']],
+b:[['まんが|を|読{よ}みます','Jeg leser manga.'],['何{なに}|を|食{た}べます|か','Hva spiser du?'],['水{みず}|を|飲{の}みます','Jeg drikker vann.']]},
+
+{id:'n6',n:'Hvor og når: へ, で og に',gl:'学校{がっこう}へ 行{い}きます · うちで 見{み}ます',goal:'Si hvor du drar, hvor du gjør noe, og når.',
+ex:['<b>へ</b> (uttales e) eller <b>に</b> viser retning: 学校{がっこう}へ 行{い}きます = drar til skolen.',
+ '<b>で</b> viser hvor noe skjer: うちで テレビを 見{み}ます = ser på TV hjemme.',
+ '<b>に</b> viser også klokkeslett: 三{さん}じに = klokka tre. Ord som きょう, あした og 毎日{まいにち} trenger ingen partikkel.',
+ 'Tre verb for bevegelse: 行{い}きます (drar), 来{き}ます (kommer) og かえります (drar hjem).'],
+pat:[['X へ 行{い}きます。','drar til X'],['X で Y を します。','gjør Y på/i X'],['○じ に','klokka ○']],
+s:[['毎日{まいにち} 学校{がっこう}へ 行{い}きます。','Jeg drar på skolen hver dag.'],['あした としょかんに 行{い}きます。','I morgen drar jeg til biblioteket.'],['学校{がっこう}で 日本{にほん}ごを べんきょうします。','Jeg studerer japansk på skolen.'],['うちで テレビを 見{み}ます。','Jeg ser på TV hjemme.'],['ユキさんは ノルウェーに 来{き}ます。','Yuki kommer til Norge.'],['三{さん}じに うちへ かえります。','Klokka tre drar jeg hjem.']],
+v:[['行{い}きます','drar, går'],['来{き}ます','kommer'],['かえります','drar hjem'],['学校{がっこう}','skole'],['うち','hjem'],['としょかん','bibliotek'],['えき','togstasjon'],['毎日{まいにち}','hver dag'],['今{いま}','nå'],['きょう','i dag'],['あした','i morgen'],['～じ','klokka …'],['おきます','står opp']],
+k:[['行','い(く)・こう','gå, dra'],['来','く(る)・らい','komme'],['校','こう','skole'],['毎','まい','hver'],['今','いま・こん','nå']],
+mc:[['うち＿ まんがを 読{よ}みます。',['で','へ','を','か'],'Jeg leser manga hjemme.'],['学校{がっこう}＿ 行{い}きます。',['へ','で','を','の'],'Jeg drar til skolen.'],
+ ['七{しち}じ＿ おきます。',['に','で','を','の'],'Jeg står opp klokka sju.'],['«Jeg drar hjem.»',['うちへ かえります','うちで かえります','うちを かえります','うちの かえります']]],
+b:[['毎日{まいにち}|学校{がっこう}|へ|行{い}きます','Jeg drar på skolen hver dag.'],['うち|で|テレビ|を|見{み}ます','Jeg ser på TV hjemme.']]},
+
+{id:'n7',n:'Fortid og ukedager',gl:'食{た}べました · 土曜日{どようび}',goal:'Fortelle hva du gjorde, og bruke ukedagene.',
+ex:['Fortid er enkelt: <b>ます</b> blir <b>ました</b>, og <b>ません</b> blir <b>ませんでした</b>. 食{た}べました = spiste, 食{た}べませんでした = spiste ikke.',
+ 'Ukedagene slutter på 曜日{ようび} og har tegn fra naturen: måne, ild, vann, tre, gull, jord og sol.',
+ 'Ukedager kan få に: 土曜日{どようび}に = på lørdag. きのう (i går) og せんしゅう (forrige uke) trenger ingen partikkel.'],
+pat:[['食{た}べます → 食{た}べました','spiser → spiste'],['食{た}べません → 食{た}べませんでした','spiser ikke → spiste ikke'],['何{なに} を しましたか。','Hva gjorde du?']],
+s:[['きのう すしを 食{た}べました。','I går spiste jeg sushi.'],['きのう 学校{がっこう}へ 行{い}きませんでした。','I går dro jeg ikke på skolen.'],['土曜日{どようび}に えいがを 見{み}ました。','På lørdag så jeg en film.'],['日曜日{にちようび}は 何{なに}を しましたか。','Hva gjorde du på søndag?'],['ゲームを しました。','Jeg spilte spill.'],['きょうは 金曜日{きんようび}です。','I dag er det fredag.']],
+v:[['月曜日{げつようび}','mandag'],['火曜日{かようび}','tirsdag'],['水曜日{すいようび}','onsdag'],['木曜日{もくようび}','torsdag'],['金曜日{きんようび}','fredag'],['土曜日{どようび}','lørdag'],['日曜日{にちようび}','søndag'],['きのう','i går'],['せんしゅう','forrige uke'],['えいが','film'],['ゲーム','spill'],['なんようび','hvilken ukedag']],
+k:[['月','げつ・がつ・つき','måne, måned'],['火','か・ひ','ild'],['木','もく・き','tre (treet)'],['金','きん・かね','gull, penger'],['土','ど・つち','jord']],
+mc:[['«I går drakk jeg te.»',['きのう おちゃを 飲{の}みました','きのう おちゃを 飲{の}みます','きのう おちゃを 飲{の}みません','きのう おちゃを 飲{の}みましたか']],
+ ['«Jeg så ikke.»',['見{み}ませんでした','見{み}ました','見{み}ません','見{み}でした']],['Hvilken dag er 水曜日{すいようび}?',['onsdag','mandag','fredag','søndag']],
+ ['土曜日{どようび}＿ ゲームを しました。',['に','を','へ','か'],'På lørdag spilte jeg spill.']],
+b:[['きのう|すし|を|食{た}べました','I går spiste jeg sushi.'],['土曜日{どようび}|に|えいが|を|見{み}ました','På lørdag så jeg en film.']]},
+
+{id:'n8',n:'Adjektiv',gl:'大{おお}きい · おいしい · きれいな',goal:'Beskrive ting: stor, liten, god, vanskelig.',
+ex:['Japansk har to slags adjektiv. <b>い-adjektiv</b> slutter på い: 大{おお}きい (stor), おいしい (god). <b>な-adjektiv</b> får な foran et substantiv: きれいな まち (en fin by).',
+ 'Slik beskriver du noe: この 車{くるま}は 大{おお}きいです = denne bilen er stor.',
+ 'Nektende: i い-adjektiv bytter du い med <b>くないです</b>: 大{おお}きくないです. な-adjektiv får <b>じゃないです</b>: きれいじゃないです. Unntak: いい (bra) blir よくないです.'],
+pat:[['大{おお}きい → 大{おお}きくないです','stor → ikke stor'],['きれい → きれいじゃないです','fin → ikke fin'],['大{おお}きい 車{くるま} / きれいな まち','en stor bil / en fin by']],
+s:[['この 車{くるま}は 大{おお}きいです。','Denne bilen er stor.'],['すしは おいしいです。','Sushi er godt.'],['日本{にほん}ごは むずかしいですか。','Er japansk vanskelig?'],['いいえ、むずかしくないです。','Nei, det er ikke vanskelig.'],['オスロは きれいな まちです。','Oslo er en fin by.'],['この ゲームは 安{やす}くないです。','Dette spillet er ikke billig.'],['ユキさんは げんきです。','Yuki er i fin form.']],
+v:[['大{おお}きい','stor'],['小{ちい}さい','liten'],['高{たか}い','høy, dyr'],['安{やす}い','billig'],['新{あたら}しい','ny'],['おいしい','god (mat)'],['たのしい','morsom, gøy'],['むずかしい','vanskelig'],['いい','bra'],['きれい(な)','fin, pen, ren'],['げんき(な)','frisk, i form'],['しずか(な)','stille'],['まち','by']],
+k:[['大','おお(きい)・だい','stor'],['小','ちい(さい)・しょう','liten'],['高','たか(い)・こう','høy, dyr'],['安','やす(い)・あん','billig'],['新','あたら(しい)・しん','ny']],
+mc:[['«ikke stor»',['大{おお}きくないです','大{おお}きいじゃないです','大{おお}きいません','大{おお}きいないです']],['«en stille by»',['しずかな まち','しずか まち','しずかい まち','しずかの まち']],
+ ['«ikke bra»',['よくないです','いいくないです','いいじゃないです','いくないです']],['日本{にほん}ごは たのしい＿＿。',['です','ます','か','を'],'Japansk er gøy.']],
+b:[['この|本{ほん}|は|新{あたら}しい|です','Denne boka er ny.'],['オスロ|は|きれいな|まち|です','Oslo er en fin by.']]},
+
+{id:'n9',n:'Hvor er det? あります og います',gl:'つくえの 上{うえ}に 本{ほん}が あります',goal:'Si hvor ting og levende vesener er.',
+ex:['Japansk har to verb for «å være et sted»: <b>います</b> for levende vesener (mennesker og dyr) og <b>あります</b> for ting.',
+ 'Mønsteret er <b>sted に X が あります/います</b>: つくえの 上{うえ}に 本{ほん}が あります = det ligger en bok på pulten.',
+ 'Plassord som 上{うえ} (på, over), 下{した} (under) og 中{なか} (inni) kobles til tingen med の: いすの 下{した} = under stolen.',
+ 'が viser hva som finnes. Du ser mer av が i leksjon 12.'],
+pat:[['X に Y が あります。','Det er Y (ting) på/i X.'],['X に Y が います。','Det er Y (levende) på/i X.'],['つくえ の 上{うえ} に','på pulten']],
+s:[['つくえの 上{うえ}に 本{ほん}が あります。','Det ligger en bok på pulten.'],['いすの 下{した}に ねこが います。','Det er en katt under stolen.'],['かばんの 中{なか}に 何{なに}が ありますか。','Hva er det i veska?'],['外{そと}に 先生{せんせい}が います。','Læreren er ute.'],['ノルウェーには 山{やま}が たくさん あります。','Det er mange fjell i Norge.'],['へやに いぬが います。','Det er en hund i rommet.']],
+v:[['あります','finnes, er (ting)'],['います','finnes, er (levende)'],['上{うえ}','på, over'],['下{した}','under'],['中{なか}','inni'],['外{そと}','ute, utenfor'],['山{やま}','fjell'],['川{かわ}','elv'],['つくえ','pult'],['いす','stol'],['へや','rom (værelse)'],['ねこ','katt'],['いぬ','hund'],['たくさん','mange, mye']],
+k:[['上','うえ・じょう','opp, over'],['下','した・か','ned, under'],['中','なか・ちゅう','inni, midt'],['外','そと・がい','ute'],['山','やま・さん','fjell'],['川','かわ','elv']],
+mc:[['いすの 下{した}に ねこが ＿＿＿。',['います','あります','です','します'],'Det er en katt under stolen.'],['つくえの 上{うえ}に 本{ほん}が ＿＿＿。',['あります','います','です','します'],'Det ligger en bok på pulten.'],
+ ['つくえの 上{うえ}＿ ペンが あります。',['に','で','を','へ'],'Det ligger en penn på pulten.'],['Hva betyr 中{なか}?',['inni','under','ute','over']]],
+b:[['いす|の|下{した}|に|ねこ|が|います','Det er en katt under stolen.'],['かばん|の|中{なか}|に|本{ほん}|が|あります','Det er en bok i veska.']]},
+
+{id:'n10',n:'Spørreord, penger og klokka',gl:'どこ · いつ · いくら · 何時{なんじ}',goal:'Spørre hva, hvor, når og hvor mye, og si hva klokka er.',
+ex:['Spørreordet står der svaret skal stå, og setningen slutter med か: トイレは どこですか = Hvor er toalettet?',
+ 'Japanske penger er 円{えん} (yen). 1 000 er 千{せん}, og 10 000 er 一万{いちまん}. Japansk teller i titusener, så 20 000 er 二万{にまん}.',
+ 'Klokka sier du med 時{じ}. 半{はん} betyr halv <b>over</b>: 三時半{さんじはん} er 3:30, altså «halv fire» på norsk. Pass på den!',
+ 'Noen klokkeslett har egen uttale: 四時{よじ}, 七時{しちじ} og 九時{くじ}.'],
+pat:[['X は どこ ですか。','Hvor er X?'],['これ は いくら ですか。','Hva koster dette?'],['今{いま} 何時{なんじ} ですか。','Hva er klokka nå?'],['三時半{さんじはん} です。','Den er 3:30 (halv fire).']],
+s:[['これは いくらですか。','Hva koster denne?'],['千円{せんえん}です。','Den koster 1 000 yen.'],['トイレは どこですか。','Hvor er toalettet?'],['たんじょうびは いつですか。','Når har du bursdag?'],['今{いま} 何時{なんじ}ですか。','Hva er klokka nå?'],['三時半{さんじはん}です。','Den er halv fire (3:30).']],
+v:[['どこ','hvor'],['いつ','når'],['いくら','hvor mye (pris)'],['どう','hvordan'],['何時{なんじ}','hva er klokka'],['～円{えん}','yen'],['千{せん}','1 000'],['一万{いちまん}','10 000'],['半{はん}','halv (over)'],['トイレ','toalett'],['たんじょうび','bursdag'],['ここ','her']],
+k:[['円','えん','yen, sirkel'],['千','せん','tusen'],['万','まん','ti tusen'],['時','じ・とき','klokke, tid'],['半','はん','halv']],
+mc:[['Du vil vite når noen har bursdag. Hvilket spørreord bruker du?',['いつ','どこ','いくら','だれ']],['Du vil vite prisen. Hvilket spørreord bruker du?',['いくら','いつ','どこ','何時{なんじ}']],
+ ['Klokka er 3:30.',['三時半{さんじはん}です','四時半{よじはん}です','半三時{はんさんじ}です','三時{さんじ}です']],['20 000 yen',['二万円{にまんえん}','二千円{にせんえん}','二十千円{にじゅうせんえん}','二百円{にひゃくえん}']],
+ ['Hvordan leses 四時?',['よじ','よんじ','しじ','よっじ']]],
+b:[['これ|は|いくら|です|か','Hva koster dette?'],['トイレ|は|どこ|です|か','Hvor er toalettet?']]},
+
+{id:'n11',n:'Jeg vil …: たい',gl:'日本{にほん}へ 行{い}きたいです',goal:'Si hva du vil og ikke vil gjøre.',
+ex:['Ta bort ます og sett på <b>たいです</b>: 食{た}べます → 食{た}べたいです = jeg vil spise.',
+ 'Nektende form er <b>たくないです</b>: 行{い}きたくないです = jeg vil ikke dra. Spørsmål: 何{なに}を 食{た}べたいですか = Hva vil du spise?',
+ 'たい brukes mest om dine egne ønsker. Med venner kan du spørre «vil du …?» med たい, men til voksne kan det virke litt direkte.'],
+pat:[['食{た}べます → 食{た}べたいです','spiser → vil spise'],['行{い}きます → 行{い}きたくないです','drar → vil ikke dra'],['何{なに} を ○たい ですか。','Hva vil du ○?']],
+s:[['日本{にほん}へ 行{い}きたいです。','Jeg vil reise til Japan.'],['すしを 食{た}べたいです。','Jeg vil spise sushi.'],['何{なに}を 買{か}いたいですか。','Hva vil du kjøpe?'],['日本{にほん}ごを 話{はな}したいです。','Jeg vil snakke japansk.'],['きょうは べんきょうしたくないです。','I dag vil jeg ikke studere.'],['いつか 日本{にほん}で おみやげを 買{か}いたいです。','En dag vil jeg kjøpe suvenirer i Japan.']],
+v:[['休{やす}みます','hviler, har fri'],['話{はな}します','snakker'],['買{か}います','kjøper'],['書{か}きます','skriver'],['聞{き}きます','hører, lytter'],['あそびます','leker, er med venner'],['ねます','sover, legger seg'],['いつか','en dag (senere)'],['日本{にほん}ご','japansk (språk)'],['おみやげ','suvenir']],
+k:[['休','やす(む)・きゅう','hvile'],['話','はな(す)・わ','snakke'],['買','か(う)・ばい','kjøpe'],['書','か(く)・しょ','skrive'],['聞','き(く)・ぶん','høre']],
+mc:[['«Jeg vil lese.»',['読{よ}みたいです','読{よ}みますたい','読{よ}むたいです','読{よ}みたいます']],['«Jeg vil ikke sove.»',['ねたくないです','ねたいじゃないです','ねませんたい','ねたいません']],
+ ['何{なに}を 買{か}い＿＿＿か。',['たいです','ます','たくないです','ました'],'Hva vil du kjøpe?']],
+b:[['日本{にほん}|へ|行{い}きたい|です','Jeg vil reise til Japan.'],['日本{にほん}ご|を|話{はな}したい|です','Jeg vil snakke japansk.']]},
+
+{id:'n12',n:'Liker, også og og: が, も og と',gl:'ねこが すきです · いぬも',goal:'Si hva du liker og er flink til, og bruke «også» og «og».',
+ex:['Med すき (liker), きらい (misliker), じょうず (flink) og へた (dårlig til) får tingen partikkelen <b>が</b>: ねこが すきです = jeg liker katter.',
+ '<b>も</b> betyr «også» og erstatter は eller が: いぬも すきです = jeg liker hunder også.',
+ '<b>と</b> betyr «og» mellom ting (すしと ラーメン) og «sammen med» om personer: 友{とも}だちと 行{い}きます = drar sammen med en venn.',
+ 'Om din egen familie sier du 父{ちち} og 母{はは}. Om andres familie sier du おとうさん og おかあさん.'],
+pat:[['X が すき です。','Jeg liker X.'],['Y も すき です。','Jeg liker Y også.'],['A と B','A og B'],['X と 行{い}きます。','drar sammen med X']],
+s:[['わたしは ねこが すきです。','Jeg liker katter.'],['いぬも すきです。','Jeg liker hunder også.'],['友{とも}だちと えいがを 見{み}ました。','Jeg så film sammen med en venn.'],['父{ちち}と 母{はは}は ノルウェー人{じん}です。','Faren og moren min er norske.'],['ユキさんは えが じょうずです。','Yuki er flink til å tegne.'],['すしと ラーメンが すきです。','Jeg liker sushi og ramen.']],
+v:[['すき(な)','liker'],['きらい(な)','misliker'],['じょうず(な)','flink'],['へた(な)','dårlig til'],['友{とも}だち','venn'],['父{ちち}','(min) far'],['母{はは}','(min) mor'],['子{こ}ども','barn'],['女{おんな}の子{こ}','jente'],['男{おとこ}の子{こ}','gutt'],['え','bilde, tegning'],['うた','sang']],
+k:[['友','とも・ゆう','venn'],['父','ちち・ふ','far'],['母','はは・ぼ','mor'],['子','こ・し','barn'],['女','おんな・じょ','kvinne'],['男','おとこ・だん','mann']],
+mc:[['ねこ＿ すきです。',['が','を','で','へ'],'Jeg liker katter.'],['友{とも}だち＿ えいがを 見{み}ました。',['と','を','が','へ'],'Jeg så film sammen med en venn.'],
+ ['A: いぬが すきです。 B: わたし＿ すきです。',['も','と','を','で'],'B: Jeg liker dem også.'],['Hva kaller du din egen mor når du snakker med andre?',['母{はは}','おかあさん','母{はは}さん','おかあ']]],
+b:[['わたし|は|すし|が|すき|です','Jeg liker sushi.'],['父{ちち}|と|母{はは}|は|ノルウェー人{じん}|です','Faren og moren min er norske.']]},
+
+{id:'n13',n:'Les: to små fortellinger',gl:'Alt du har lært, i ekte tekst',type:'read'}
+];
+const STORIES=[
+ {t:'ソラの しゅうまつ',sub:'Soras helg',lines:[['わたしは ソラです。十五{じゅうご}さいの 学生{がくせい}です。','Jeg heter Sora. Jeg er en elev på 15 år.'],['土曜日{どようび}に 友{とも}だちと オスロへ 行{い}きました。','På lørdag dro jeg til Oslo med en venn.'],['オスロは きれいな まちです。','Oslo er en fin by.'],['カフェで ケーキを 食{た}べました。','Vi spiste kake på en kafé.'],['日曜日{にちようび}は うちで まんがを 読{よ}みました。','På søndag leste jeg manga hjemme.'],['来{らい}しゅう、日本{にほん}ごの テストが あります。','Neste uke har jeg japanskprøve.'],['でも、べんきょうしたくないです！','Men jeg vil ikke studere!']],
+  qs:[['Hvor dro Sora på lørdag?',['Til Oslo','Til Tokyo','Til Bergen'],0],['Hva gjorde Sora på søndag?',['Spiste kake','Leste manga hjemme','Var på skolen'],1],['Hva skjer neste uke?',['En tur til Japan','En bursdag','En japanskprøve'],2]]},
+ {t:'ユキの へや',sub:'Yukis rom',lines:[['わたしの へやは 小{ちい}さいです。','Rommet mitt er lite.'],['へやに つくえと ベッドが あります。','Det er en pult og en seng i rommet.'],['つくえの 上{うえ}に 本{ほん}が たくさん あります。','Det ligger mange bøker på pulten.'],['ベッドの 上{うえ}に ねこが います。','Det ligger en katt på senga.'],['ねこの 名前{なまえ}は モモです。','Katten heter Momo.'],['モモは かわいいです。','Momo er søt.']],
+  qs:[['Hva ligger på pulten?',['Mange bøker','En katt','En TV'],0],['Hvor er katten?',['Under stolen','På senga','Ute'],1]]}
+];
+const TICKS=[['g3',['n2','n3','n5','n6','n9','n10','n12'],'Grammatikk: です/ます, partikler og spørsmål'],['g4',['n7','n11'],'Grammatikk: fortid og «jeg vil» (～たい)']];
+
+const idxOf=l=>L.indexOf(l);
+const upTo=(l,f)=>L.filter((x,i)=>i<=idxOf(l)&&x[f]).flatMap(x=>x[f]);
+const ALLV=L.flatMap(l=>l.v||[]),ALLK=L.flatMap(l=>l.k||[]);
+const vByKey={},kByKey={};ALLV.forEach(v=>vByKey[v[0]]=v);ALLK.forEach(k=>kByKey[k[0]]=k);
+
+/* ---------- lyd ---------- */
+const hasSS='speechSynthesis' in window;
+let jaV=null,vKnown=false;
+function pickV(){if(!hasSS)return;let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}if(!vs.length)return;vKnown=true;const ja=vs.filter(v=>/^ja/i.test(v.lang));jaV=null;for(const p of [/Google/i,/Nanami|Keita/i,/Kyoko|Otoya|O-ren|Hattori/i,/Haruka|Ayumi|Ichiro|Sayaka/i]){jaV=ja.find(v=>p.test(v.name));if(jaV)break}jaV=jaV||ja[0]||null;document.querySelectorAll('[data-audio-note]').forEach(n=>n.hidden=audioOK())}
+const audioOK=()=>hasSS&&(!!jaV||!vKnown);
+const listenOK=()=>!!jaV;
+function speak(t,rate=.85){if(!hasSS||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(R(t));u.lang='ja-JP';if(jaV)u.voice=jaV;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+if(hasSS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){speechSynthesis.onvoiceschanged=pickV}setTimeout(pickV,1200)}
+const AUDIO_NOTE=()=>`<div class="note" data-audio-note${audioOK()?' hidden':''}><p><b>Fant ingen japansk stemme på denne enheten.</b> Lydknappene er derfor stille, og lytteoppgavene hoppes over.</p><p class="small">Chrome og Edge på PC har som regel japansk stemme når du er på nett. På Windows kan du også legge til en under Innstillinger → Tid og språk → Tale. På Android kan du laste ned japansk i innstillingene for tekst-til-tale. iPhone og iPad har japansk stemme innebygd.</p></div>`;
+const esc=s=>String(s).replace(/"/g,'&quot;');
+const sayBtn=(t,label='Hør')=>`<button type="button" class="say" data-say="${esc(R(t))}" aria-label="${label}">${SP}${label?'<span>'+label+'</span>':''}</button>`;
+const sayIcon=t=>`<button type="button" class="say" data-say="${esc(R(t))}" aria-label="Hør">${SP}</button>`;
+
+/* ---------- lagring ---------- */
+const S={les:{},srs:{},days:[],nf:false};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object'){S.les=s.les&&typeof s.les==='object'?s.les:{};S.srs=s.srs&&typeof s.srs==='object'?s.srs:{};S.days=Array.isArray(s.days)?s.days:[];S.nf=!!s.nf}}catch(e){}document.body.classList.toggle('nofuri',S.nf)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const INT=[0,1,2,4,7,14,30,60];
+const isDone=id=>!!S.les[id]?.done;
+function syncMain(){const got=[];try{let m=JSON.parse(localStorage.getItem(MAIN)||'{}');if(!m||typeof m!=='object')m={};if(!m.done||typeof m.done!=='object')m.done={};for(const [id,ls,name] of TICKS)if(ls.every(isDone)&&!m.done[id]){m.done[id]=1;got.push(name)}if(got.length)localStorage.setItem(MAIN,JSON.stringify(m))}catch(e){}return got}
+function dueList(){const t=today();return Object.entries(S.srs).filter(([,v])=>v.d<=t).sort((a,b)=>a[1].d<b[1].d?-1:a[1].d>b[1].d?1:0).map(x=>x[0])}
+function nextDue(){return Object.values(S.srs).map(v=>v.d).sort()[0]||null}
+function rel(d){const n=Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);return n<=0?'i dag':n===1?'i morgen':'om '+n+' dager'}
+
+/* ---------- felles ---------- */
+let VH=null,Q=null;
+app.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)speak(s.dataset.say,+(s.dataset.rate||.85));const a=e.target.closest('[data-act]');if(!a||a.disabled)return;if(a.dataset.act==='furi'){S.nf=!S.nf;save();document.body.classList.toggle('nofuri',S.nf);document.querySelectorAll('.furi').forEach(b=>b.textContent=furiLabel());return}if(VH)VH(a.dataset.act,a,e)});
+const furiLabel=()=>'Furigana: '+(S.nf?'av':'på');
+const top=(href,label)=>`<div class="top"><a class="crumb" href="${href}">${label}</a><button type="button" class="furi" data-act="furi" title="Vis eller skjul lesningen over kanji">${furiLabel()}</button></div>`;
+function hero(title,sub,extra=''){return `<header class="hero sm"><div class="w">${top('#','← Grunnmuren')}<h1>${title}</h1>${sub?`<p class="small">${sub}</p>`:''}${extra}</div></header>`}
+function page(h,body){app.innerHTML=h+`<main><div class="w">${body}</div></main>`}
+
+/* ---------- oversikt ---------- */
+function home(){
+ VH=null;
+ const done=L.filter(l=>isDone(l.id)).length,nx=L.find(l=>!isDone(l.id));
+ const due=dueList().length,nd=nextDue(),hasSrs=Object.keys(S.srs).length>0;
+ const kanjiDone=L.filter(l=>isDone(l.id)).reduce((a,l)=>a+(l.k||[]).length,0);
+ app.innerHTML=`<header class="hero"><div class="w">
+ ${top('../','← Lykkes japanskreise')}
+ <h1>Grunnmuren</h1>
+ <p>Nivå 1 i japanskreisen: grammatikken, ordene og de første kanjiene du trenger for JLPT N5. Hver leksjon har forklaring på norsk, setninger med lyd, ord, kanji og øvinger.</p>
+ <div class="pbar"><i style="width:${Math.round(100*done/L.length)}%"></i></div>
+ <p class="small">${done} av ${L.length} leksjoner ferdig · ${kanjiDone} av ${ALLK.length} kanji lært</p>
+ ${nx?`<a class="btn" href="#l/${nx.id}">${done?'Fortsett':'Start'}: ${nx.n} →</a>`:`<p><b>Grunnmuren er ferdig. おめでとう!</b> Gå tilbake til <a href="../#nivaa-1" style="color:#fff">planen</a> og se hva som gjenstår på Nivå 1.</p>`}
+ </div></header>
+ <main><div class="w">
+ ${AUDIO_NOTE()}
+ <section class="card soft rep">
+  <div><h2>Dagens repetisjon</h2>
+  <p>${!hasSrs?'Repetisjonen starter når du har bestått første leksjon. Ordene og kanjiene kommer da tilbake med lengre og lengre mellomrom.':due?`<b>${due} ord og kanji</b> venter på deg.`:`Ingenting å repetere i dag. Neste repetisjon er ${rel(nd)}.`}</p>
+  ${S.days.length?`<p class="small" style="margin-top:6px">Repetisjon gjort ${S.days.length} ${S.days.length===1?'dag':'dager'}.</p>`:''}</div>
+  ${due?`<a class="btn" href="#rep">Start repetisjonen</a>`:''}
+ </section>
+ <ol class="ll">${L.map((l,i)=>{const r=S.les[l.id];return `<li><a href="#l/${l.id}" class="${r?.done?'done':''} ${l===nx?'nx':''}"><span class="num">${r?.done?'✓':i+1}</span><span><b>${l.n}</b><span class="gl jp">${J(l.gl)}</span></span><span class="sc">${r?.best!=null?'Best '+r.best+' %':l===nx?'Neste':''}</span></a></li>`}).join('')}</ol>
+ <section class="card" style="margin-top:40px">
+  <h2>Slik bruker du kurset</h2>
+  <ol class="how">
+   <li>Ta én leksjon om gangen. Les forklaringen, hør setningene og si dem høyt.</li>
+   <li>Lær ordene og kanjiene, og ta øvingen. Du trenger 80 % for å bestå.</li>
+   <li>Ta repetisjonen hver dag. Det tar bare noen minutter.</li>
+   <li>Furigana er de små tegnene over kanji som viser uttalen. Skru dem av når du vil teste deg selv.</li>
+   <li>Kurset følger samme grammatikk som Irodori og Genki I, så det passer fint ved siden av læreboka. Fremgangen lagres i denne nettleseren.</li>
+  </ol>
+ </section>
+ </div></main>`;
+}
+
+/* ---------- quiz-motor ---------- */
+function quiz(qs,ctx,done){Q={qs:qs.map((q,i)=>({...q,id:i})),i:0,first:new Map(),n:qs.length,ctx,done};showQ()}
+const optBtns=(arr,jpCls)=>`<div class="opts ${arr.some(x=>String(x).length>14)?'long':''}">${arr.map((x,i)=>`<button type="button" class="${hasJ(x)?'jp':''}" data-act="opt" data-i="${i}">${J(x)}</button>`).join('')}</div>`;
+function showQ(){
+ const box=document.getElementById('qz');if(!Q||!box)return;
+ const q=Q.qs[Q.i];
+ if(!q){const f=[...Q.first.values()],d=Q.done;Q=null;d(f);return}
+ Q.cur=q;Q.ans=false;Q.sel=[];
+ const c=Q.ctx;let p='',body='',arr;
+ if(q.t==='vm'){arr=shuffle([q.v[1],...pickN(uniq(c.v.filter(x=>x[1]!==q.v[1]).map(x=>x[1])),3)]);Q.right=arr.indexOf(q.v[1]);
+  p=`<p class="qh">Hva betyr ordet?</p><div class="qp"><span class="jp wd">${J(q.v[0])}</span>${sayBtn(q.v[0])}</div>`}
+ else if(q.t==='mv'){arr=shuffle([q.v[0],...pickN(uniq(c.v.filter(x=>x[0]!==q.v[0]&&x[1]!==q.v[1]).map(x=>x[0])),3)]);Q.right=arr.indexOf(q.v[0]);
+  p=`<p class="qh">Hvilket ord betyr dette?</p><div class="qp"><span class="mean">${q.v[1]}</span></div>`}
+ else if(q.t==='kr'){const r=kr1(q.k);arr=shuffle([r,...pickN(uniq(c.k.map(kr1).filter(x=>x!==r)),3)]);Q.right=arr.indexOf(r);
+  p=`<p class="qh">Hvordan leses kanjien? (${q.k[2]})</p><div class="qp"><span class="kb">${q.k[0]}</span></div>`}
+ else if(q.t==='mc'){arr=shuffle(q.m[1]);Q.right=arr.indexOf(q.m[1][0]);
+  p=`${q.m[2]&&hasJ(q.m[0])?`<p class="qh">${q.m[2]}</p>`:`<p class="qh">Velg riktig svar</p>`}<div class="qp"><span class="${hasJ(q.m[0])?'jp st':'mean'}">${J(q.m[0])}</span></div>`}
+ else if(q.t==='sm'||q.t==='lq'){arr=shuffle([q.s[1],...pickN(uniq(c.s.filter(x=>x[1]!==q.s[1]).map(x=>x[1])),3)]);Q.right=arr.indexOf(q.s[1]);
+  p=q.t==='sm'?`<p class="qh">Hva betyr setningen?</p><div class="qp"><span class="jp st">${J(q.s[0])}</span>${sayBtn(q.s[0])}</div>`:`<p class="qh">Hør og velg hva setningen betyr</p><div class="qp"><button type="button" class="say big" data-say="${esc(R(q.s[0]))}">${SP}<span>Spill av igjen</span></button></div>`}
+ if(q.t==='bs'){const toks=q.b[0].split('|');Q.target=toks;Q.tiles=shuffle(toks.map((t,i)=>({t,i})));
+  p=`<p class="qh">Bygg setningen</p><div class="qp"><span class="mean">${q.b[1]}</span></div>`;
+  body=`<div class="slots jp" id="slots">${toks.map(()=>'<i></i>').join('')}</div><div class="tiles jp">${Q.tiles.map((x,i)=>`<button type="button" data-act="tile" data-i="${i}">${J(x.t)}</button>`).join('')}</div><div class="qn"><button type="button" class="btn ghost" data-act="undo">Angre</button></div>`}
+ else{Q.arr=arr;body=optBtns(arr)}
+ box.innerHTML=`<div class="qbar"><i style="width:${Math.round(100*Q.first.size/Q.n)}%"></i></div>${p}${body}<p class="fb" id="fb" aria-live="polite"></p><div class="qn"><button type="button" class="btn" id="qnext" data-act="qnext" hidden>Neste</button></div>`;
+ if(q.t==='lq')setTimeout(()=>{if(Q&&Q.cur===q)speak(q.s[0],.8)},250);
+}
+function record(ok){
+ const q=Q.cur;Q.ans=true;
+ if(!q.retry&&!Q.first.has(q.id))Q.first.set(q.id,{q,ok});
+ if(!ok&&!q.retry)Q.qs.splice(Math.min(Q.i+3,Q.qs.length),0,{...q,retry:true});
+ let right='',sayT='';
+ if(q.v){right=`<span class="jp">${J(q.v[0])}</span> = ${q.v[1]}`;sayT=q.v[0]}
+ else if(q.k){right=`${q.k[0]} = ${q.k[1]} (${q.k[2]})`;sayT=krSay(q.k)}
+ else if(q.m){const a=q.m[1][0];const full=hasJ(q.m[0])&&/＿+/.test(q.m[0])?q.m[0].replace(/＿+/,a):a;right=`Riktig svar: <span class="jp">${J(a)}</span>${q.m[2]?' · '+q.m[2]:''}`;sayT=hasJ(full)?full:''}
+ else if(q.s){right=`<span class="jp">${J(q.s[0])}</span> = ${q.s[1]}`;sayT=q.s[0]}
+ else if(q.b){right=`<span class="jp">${J(q.b[0].split('|').join(''))}</span>`;sayT=q.b[0]}
+ const fb=document.getElementById('fb');
+ fb.innerHTML=(ok?(q.retry?'Riktig! Nå sitter den bedre. ':'Riktig! '):'Ikke helt. ')+right;
+ fb.style.color=ok?'var(--ok)':'var(--shu)';
+ if(sayT)speak(sayT);
+ const nb=document.getElementById('qnext');
+ if(ok&&!q.b&&!q.s&&!q.m)setTimeout(()=>{if(Q&&Q.cur===q&&Q.ans)nextQ()},1200);
+ else{nb.hidden=false;if(!ok)nb.focus()}
+}
+function nextQ(){if(!Q||!Q.ans)return;Q.i++;showQ()}
+function qAct(act,el){
+ if(!Q)return false;
+ if(act==='opt'){if(Q.ans)return true;const i=+el.dataset.i,bs=[...el.parentElement.children];bs.forEach(b=>b.disabled=true);const ok=i===Q.right;el.classList.add(ok?'ok':'no');if(!ok)bs[Q.right].classList.add('ok');record(ok);return true}
+ if(act==='tile'){if(Q.ans)return true;Q.sel.push(+el.dataset.i);el.disabled=true;drawSlots();if(Q.sel.length===Q.target.length){const ok=Q.sel.map(i=>Q.tiles[i].t).join('|')===Q.target.join('|');document.getElementById('slots').classList.add(ok?'ok':'no');document.querySelectorAll('.tiles button,[data-act=undo]').forEach(b=>b.disabled=true);record(ok)}return true}
+ if(act==='undo'){if(Q.ans||!Q.sel.length)return true;const i=Q.sel.pop();document.querySelector(`.tiles [data-i="${i}"]`).disabled=false;drawSlots();return true}
+ if(act==='qnext'){nextQ();return true}
+ return false;
+}
+function drawSlots(){[...document.querySelectorAll('#slots i')].forEach((x,i)=>x.innerHTML=Q.sel[i]!=null?J(Q.tiles[Q.sel[i]].t):'')}
+addEventListener('keydown',e=>{
+ if(!Q||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(/^[1-4]$/.test(e.key)&&!Q.ans&&Q.cur&&Q.cur.t!=='bs'){const b=document.querySelector(`.opts [data-i="${+e.key-1}"]`);if(b){qAct('opt',b);e.preventDefault()}}
+ else if(e.key==='Enter'&&Q.ans&&!e.target.matches('button')){nextQ();e.preventDefault()}
+});
+
+/* ---------- leksjon ---------- */
+function lessonView(l){
+ const n=idxOf(l)+1;
+ const stepNames=[['learn','Lær'],['words','Ord og kanji'],['quiz','Øv'],['end','Ferdig']];
+ const st={step:'learn',res:[]};
+ const head=()=>{const si=stepNames.findIndex(s=>s[0]===st.step);return hero(l.n,`Leksjon ${n} av ${L.length}`,`<ol class="steps">${stepNames.map((s,i)=>`<li class="${i===si?'on':i<si?'ok':''}">${s[1]}</li>`).join('')}</ol>`)};
+ const ctx={v:upTo(l,'v'),k:upTo(l,'k').length>=4?upTo(l,'k'):ALLK,s:upTo(l,'s')};
+ function render(){
+  Q=null;
+  if(st.step==='learn'){page(head(),`${AUDIO_NOTE()}<p class="goal">Mål: ${l.goal}</p>
+   <div class="expl">${l.ex.map(x=>`<p>${J(x)}</p>`).join('')}</div>
+   <div class="pat">${l.pat.map(p=>`<div><span class="jp">${J(p[0])}</span><span>${p[1]}</span></div>`).join('')}</div>
+   <h2>Eksempler</h2><p>Trykk på lydknappen og si setningen etter. Prøv å herme rytmen og melodien.</p>
+   <ul class="sl">${l.s.map(s=>`<li><span><span class="jp">${J(s[0])}</span><small>${s[1]}</small></span>${sayIcon(s[0])}</li>`).join('')}</ul>
+   <div class="nav"><span></span><button type="button" class="btn" data-act="go" data-s="words">Ord og kanji →</button></div>`);return}
+  if(st.step==='words'){page(head(),`<h2>Nye ord</h2><p>Les ordet, hør på det, og si det høyt.</p>
+   <ul class="sl">${l.v.map(v=>`<li><span><span class="jp">${J(v[0])}</span><small>${v[1]}</small></span>${sayIcon(v[0])}</li>`).join('')}</ul>
+   ${l.k.length?`<h2 style="margin-top:28px">Nye kanji</h2><p>Hver kanji har en betydning og én eller flere lesninger. Lær dem gjennom ordene over. Trykk for å høre den første lesningen.</p>
+   <div class="kj">${l.k.map(k=>`<button type="button" data-say="${esc(krSay(k))}"><b>${k[0]}</b><span>${k[2]}<small class="jp">${k[1]}</small></span></button>`).join('')}</div>`:''}
+   <div class="nav"><button type="button" class="btn ghost" data-act="go" data-s="learn">← Tilbake</button><button type="button" class="btn" data-act="go" data-s="quiz">Start øvingen →</button></div>`);return}
+  if(st.step==='quiz'){page(head(),`<div id="qz"></div>`);
+   const qs=[];
+   pickN(l.v,5).forEach(v=>qs.push({t:'vm',v}));
+   pickN(l.v,3).forEach(v=>qs.push({t:'mv',v}));
+   pickN(l.k,6).forEach(k=>qs.push({t:'kr',k}));
+   l.mc.forEach(m=>qs.push({t:'mc',m}));
+   pickN(l.s,2).forEach(s=>qs.push({t:'sm',s}));
+   if(listenOK())pickN(l.s,2).forEach(s=>qs.push({t:'lq',s}));
+   const main=shuffle(qs);l.b.forEach(b=>main.splice(Math.floor(main.length*(.4+.6*Math.random())),0,{t:'bs',b}));
+   quiz(main,ctx,r=>{st.res=r;st.step='end';render();scrollTo(0,0)});return}
+  if(st.step==='end')return end();
+ }
+ function end(){
+  const ok=st.res.filter(r=>r.ok).length,pct=Math.round(100*ok/Math.max(1,st.res.length)),pass=pct>=80;
+  const prev=S.les[l.id]||{},first=pass&&!prev.done;
+  S.les[l.id]={done:!!prev.done||pass,best:Math.max(prev.best||0,pct),last:today()};
+  if(pass){l.v.forEach((v,i)=>{const k='v:'+v[0];if(!S.srs[k])S.srs[k]={b:1,d:plus(1+(i%3))}});l.k.forEach((x,i)=>{const k='k:'+x[0];if(!S.srs[k])S.srs[k]={b:1,d:plus(1+(i%3))}})}
+  save();const ticks=syncMain();
+  const missed=uniq(st.res.filter(r=>!r.ok).map(r=>r.q.v?r.q.v[0]:r.q.k?r.q.k[0]:null).filter(Boolean));
+  const nx=L[idxOf(l)+1];
+  page(head(),`<div class="res">
+   <p class="pc">${pct} %</p>
+   <h2>${pass?(first?'Leksjonen er bestått!':'Bra jobba!'):'Nesten! Ta øvingen en gang til'}</h2>
+   <p>${pass?(first?'Ordene og kanjiene er lagt inn i repetisjonen din og kommer tilbake de neste dagene.':'Du har bestått denne før. Repetisjonen tar vare på ordene.'):'Du trenger 80 % for å bestå. Les gjennom eksemplene en gang til, så går det bedre.'}</p>
+   ${missed.length?`<p>Øv litt ekstra på: <span class="jp" style="font-size:22px">${missed.map(J).join('、')}</span></p>`:''}
+   ${ticks.length?`<div class="note"><p><b>Krysset av på planen:</b> ${ticks.join(', ')}.</p></div>`:''}
+   <div class="row">${pass&&nx?`<a class="btn" href="#l/${nx.id}">Neste: ${nx.n} →</a>`:''}<button type="button" class="btn ${pass?'ghost':''}" data-act="again">Øv igjen</button><a class="btn ghost" href="#">Til oversikten</a></div>
+  </div>`);
+ }
+ VH=(act,el)=>{
+  if(qAct(act,el))return;
+  if(act==='go'){st.step=el.dataset.s;render();scrollTo(0,0)}
+  else if(act==='again'){st.step='quiz';render();scrollTo(0,0)}
+ };
+ render();
+}
+
+/* ---------- repetisjon ---------- */
+function repView(){
+ const due=dueList().slice(0,30);
+ if(!due.length){VH=null;page(hero('Dagens repetisjon',''),`<p>Ingenting å repetere akkurat nå. ${Object.keys(S.srs).length?'Neste repetisjon er '+rel(nextDue())+'.':'Bestå første leksjon, så starter repetisjonen.'}</p><a class="btn" href="#">Til oversikten</a>`);return}
+ page(hero('Dagens repetisjon',`${due.length} ord og kanji`),`${AUDIO_NOTE()}<div id="qz"></div>`);
+ const learnedV=L.filter(l=>isDone(l.id)).flatMap(l=>l.v||[]);
+ const ctx={v:learnedV.length>=6?learnedV:ALLV,k:ALLK,s:[]};
+ const qs=due.map((key,i)=>{const id=key.slice(2);if(key[0]==='k')return kByKey[id]?{t:'kr',k:kByKey[id],key}:null;const v=vByKey[id];return v?{t:i%2?'mv':'vm',v,key}:null}).filter(Boolean);
+ VH=(act,el)=>{qAct(act,el)};
+ quiz(qs,ctx,res=>{
+  const t=today();let ok=0;
+  res.forEach(({q,ok:o})=>{const s=S.srs[q.key]||{b:1};if(o){ok++;s.b=Math.min((s.b||1)+1,INT.length-1);s.d=plus(INT[s.b])}else{s.b=1;s.d=plus(1)}S.srs[q.key]=s});
+  if(!S.days.includes(t))S.days.push(t);
+  save();VH=null;
+  page(hero('Dagens repetisjon','Ferdig for i dag'),`<div class="res"><p class="pc">${ok} / ${res.length}</p>
+   <h2>${ok===res.length?'Alt riktig!':'Bra, repetisjonen er gjort!'}</h2>
+   <p>Det du kunne, kommer tilbake om noen dager. Det du bommet på, kommer igjen i morgen.</p>
+   <div class="row"><a class="btn" href="#">Til oversikten</a></div></div>`);
+ });
+}
+
+/* ---------- lesing ---------- */
+function readView(l){
+ const ans={},total=STORIES.reduce((a,s)=>a+s.qs.length,0);
+ VH=(act,el)=>{
+  if(act==='tg'){const sec=el.closest('.story');sec.querySelectorAll('.nb').forEach(x=>x.hidden=!x.hidden);el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true')}
+  else if(act==='cq'){const key=el.dataset.q;if(key in ans)return;const i=+el.dataset.i,r=+el.dataset.r;ans[key]=i===r;const bs=[...el.parentElement.children];bs.forEach(b=>b.disabled=true);el.classList.add(i===r?'ok':'no');if(i!==r)bs[r].classList.add('ok');
+   if(Object.keys(ans).length===total){const ok=Object.values(ans).filter(Boolean).length,pct=Math.round(100*ok/total);const p=S.les[l.id]||{};S.les[l.id]={done:true,best:Math.max(p.best||0,pct),last:today()};save();const d=document.getElementById('rdone');d.hidden=false;d.querySelector('b').textContent=`${ok} av ${total} riktige.`}}
+ };
+ page(hero(l.n,`Leksjon ${idxOf(l)+1} av ${L.length}`),`${AUDIO_NOTE()}<div class="expl">
+  <p>Her er to små fortellinger som bruker det du har lært i Grunnmuren. Les hver linje høyt selv først. Trykk så på linja for å høre den.</p>
+  <p>Prøv å forstå uten oversettelse. Blir du stående fast, trykker du på «Vis norsk». Skru gjerne av furigana når du leser teksten andre gang.</p></div>
+  ${STORIES.map((s,si)=>`<section class="story"><h3 class="jp">${J(s.t)}</h3><p class="small">${s.sub}</p>
+   <div class="row" style="margin-bottom:12px">${sayBtn(s.lines.map(x=>x[0]).join(''),'Hør hele teksten')}<button type="button" class="say" data-act="tg" aria-pressed="false">Vis norsk</button></div>
+   <ul class="tx">${s.lines.map(x=>`<li><button type="button" class="jp" data-say="${esc(R(x[0]))}">${J(x[0])}</button><small class="nb" hidden>${x[1]}</small></li>`).join('')}</ul>
+   ${s.qs.map((q,qi)=>`<div class="cq"><p>${q[0]}</p><div class="opts">${q[1].map((o,oi)=>`<button type="button" data-act="cq" data-q="${si}-${qi}" data-i="${oi}" data-r="${q[2]}">${o}</button>`).join('')}</div></div>`).join('')}
+  </section>`).join('')}
+  <div class="note" id="rdone" hidden><p><b></b> Grunnmuren er ferdig! Nå er Tadoku-bøker på nivå 0–1 og Comprehensible Japanese gode neste steg. Se ressursene under Nivå 1 på planen.</p></div>
+  <div class="row"><a class="btn" href="../#nivaa-1">Til planen →</a><a class="btn ghost" href="#">Til oversikten</a></div>`);
+}
+
+/* ---------- ruting ---------- */
+function route(){
+ if(hasSS)try{speechSynthesis.cancel()}catch(e){}
+ Q=null;const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('l/')){const l=L.find(x=>x.id===h.slice(2));if(l){l.type==='read'?readView(l):lessonView(l);return}}
+ if(h==='rep'){repView();return}
+ home();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('storage',e=>{if(e.key===KEY&&!Q){load();if(!location.hash||location.hash==='#')home()}});
+load();syncMain();route();
+})();
+</script>
+</body>
+</html>
