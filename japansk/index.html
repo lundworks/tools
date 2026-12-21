@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lykkes japanskreise</title>
+<meta name="description" content="En interaktiv læringsplan for japansk i fire nivåer, fra hiragana og katakana via JLPT N5 og N4 til N3. Man krysser av steg, ser fremgangen som stasjoner opp et Fuji-fjell og øver kana i en innebygd quiz. Siden forklarer også forskningsbaserte læringsteknikker som repetisjon med mellomrom, selvtesting og daglige vaner, og gir tips om trygge ressurser.">
+<meta name="theme-color" content="#1d2b52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2b52'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e5432d'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-display:swap;src:url(fonts/zen-maru-gothic-500.woff2) format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-display:swap;src:url(fonts/zen-maru-gothic-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1528);--ink:light-dark(#141a2e,#edf0f7);--mut:light-dark(#575f78,#a9b2c7);--line:light-dark(#e2e5ee,#27314c);--soft:light-dark(#f2f4f9,#161f38);--ai:#1d2b52;--shu:light-dark(#c9351f,#ff7560);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.jp{font-family:"Zen Maru Gothic",Figtree,"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;line-height:1.05}
+h2{font-size:clamp(30px,4.2vw,44px);margin:0 0 .35em}
+h3{font-size:clamp(24px,3vw,30px);margin:0 0 .3em}
+h4{font-size:18px;margin:1.2em 0 .5em}
+p{max-width:68ch;margin:0 0 .8em}
+a{color:inherit;text-decoration-color:var(--shu);text-underline-offset:3px;text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.w{max-width:1240px;margin-inline:auto}
+.small{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--ai);color:#fff;padding-bottom:clamp(20px,3vw,40px)}
+.hg{display:grid;gap:clamp(16px,3vw,40px);align-items:center}
+@media(min-width:900px){.hg{grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr)}}
+.crumb{display:inline-block;margin:0 0 14px;color:#c3cbe6;text-decoration:none;font-size:15px}
+.crumb:hover{color:#fff;text-decoration:underline}
+.hero h1{font-size:clamp(38px,6vw,56px);margin:0 0 .3em}
+.hero p{color:#dfe4f3;font-size:17px}
+.big{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(44px,7vw,64px);font-weight:700;line-height:1;color:#fff}
+.next{display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:#2a3b6b;color:#fff;text-decoration:none;min-height:44px}
+.next small{display:block;color:#b9c3e2;font-size:14px}
+.next b{font-weight:600}
+.map{display:block;width:100%;height:auto;border-radius:20px}
+.map text{font-family:Figtree,system-ui,sans-serif}
+</style>
+<header class="hero band">
+ <div class="w hg">
+  <div>
+   <a class="crumb" href="../">← Verktøy</a>
+   <h1>Lykkes japanskreise</h1>
+   <p>Fra første hiragana til ekte japansk: fire nivåer opp fjellet, ett lite steg om gangen. Kryss av når et steg er gjort, så fyller stasjonene seg.</p>
+   <div class="big" id="pct">0 %</div>
+   <p class="small" style="color:#c3cbe6" id="cnt">av reisen er gjort</p>
+   <a class="next" id="next" href="#nivaa-0"><small>Neste steg</small><b>Lær hiragana</b></a>
+  </div>
+  <svg class="map" viewBox="0 0 800 470" role="img" aria-labelledby="mapt">
+   <title id="mapt">Fuji-fjellet med fire stasjoner: Kana-porten ved foten, N5, N4 og N3 mot toppen</title>
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b52"/><stop offset=".45" stop-color="#4b4f88"/><stop offset=".82" stop-color="#e48c7b"/><stop offset="1" stop-color="#f4c2a4"/></linearGradient>
+    <clipPath id="mt"><path d="M40 470C200 400 300 230 352 140L378 128 400 134 424 126 448 140C500 230 600 400 760 470Z"/></clipPath>
+    <clipPath id="sn"><path id="snp" d="M352 140L378 128 400 134 424 126 448 140C458 158 468 176 478 192L464 186 452 204 438 188 422 210 406 190 390 212 376 192 360 206 346 190 326 198C334 178 344 158 352 140Z"/></clipPath>
+   </defs>
+   <rect width="800" height="470" fill="url(#sky)"/>
+   <circle cx="610" cy="150" r="56" fill="#e5432d"/>
+   <path d="M0 410C90 392 170 400 250 412L250 470 0 470Z" fill="#7b78ad" opacity=".55"/>
+   <path d="M560 420C640 396 720 398 800 404L800 470 560 470Z" fill="#7b78ad" opacity=".55"/>
+   <path d="M40 470C200 400 300 230 352 140L378 128 400 134 424 126 448 140C500 230 600 400 760 470Z" fill="#35487f"/>
+   <path clip-path="url(#mt)" d="M424 126L470 470 800 470 800 100Z" fill="#26355f"/>
+   <path d="M40 470C200 400 300 230 352 140" fill="none" stroke="#9aaae0" stroke-width="3" opacity=".55"/>
+   <path d="M352 140L378 128 400 134 424 126 448 140C458 158 468 176 478 192L464 186 452 204 438 188 422 210 406 190 390 212 376 192 360 206 346 190 326 198C334 178 344 158 352 140Z" fill="#fff"/>
+   <path clip-path="url(#sn)" d="M424 126L470 300 800 300 800 0Z" fill="#c9d2ec"/>
+   <path d="M0 432C120 402 240 420 330 440 420 455 520 430 620 420 700 412 760 425 800 432L800 470 0 470Z" fill="#27305d"/>
+   <path d="M0 452C150 440 300 458 420 462 560 466 700 450 800 456L800 470 0 470Z" fill="#121933"/>
+   <ellipse cx="131" cy="466" rx="62" ry="5" fill="#0a0f22"/>
+   <g fill="#e5432d"><rect x="98" y="372" width="10" height="94"/><rect x="154" y="372" width="10" height="94"/><rect x="90" y="392" width="82" height="9"/><rect x="128" y="378" width="6" height="14"/><path d="M74 360Q124 370 186 360L182 373Q120 381 78 373Z"/></g>
+   <rect x="86" y="372" width="90" height="7" fill="#b3301f"/>
+   <path d="M131 428C200 420 220 380 262 360S300 300 330 275 360 250 380 236 405 160 412 130" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round" opacity=".85"/>
+   <line x1="412" y1="132" x2="412" y2="92" stroke="#fff" stroke-width="3"/>
+   <path d="M412 92L440 101 412 110Z" fill="#e5432d"/>
+   <g id="st"></g>
+  </svg>
+ </div>
+</header>
+
+<style>
+nav.links{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav.links .w{display:flex;gap:4px;padding-block:6px}
+nav.links a{padding:10px 12px;border-radius:10px;text-decoration:none;white-space:nowrap;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.links a:hover{background:var(--soft)}
+@media(min-width:900px){nav.links{position:sticky;top:0}}
+</style>
+<nav class="links" aria-label="Innhold" style="padding-inline:max(5vw,16px)">
+ <div class="w scroll">
+  <a href="#okt">Dagens økt</a><a href="#nivaa-0">Nivå 0</a><a href="#nivaa-1">Nivå 1</a><a href="#nivaa-2">Nivå 2</a><a href="#nivaa-3">Nivå 3</a><a href="#kana">Kana-trener</a><a href="#hvorfor">Hvorfor det virker</a><a href="#tid">Hvor lang tid</a><a href="#motivasjon">Motivasjon</a><a href="#trygt">Trygt på nett</a><a href="#norge">Japansk i Norge</a><a href="#kilder">Kilder</a>
+ </div>
+</nav>
+
+<style>
+.okg{display:grid;gap:clamp(20px,4vw,48px)}
+@media(min-width:900px){.okg{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+.seg{display:flex;height:64px;border-radius:14px;overflow:hidden;margin:8px 0 14px}
+.seg div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;padding:0 6px;text-align:center;line-height:1.15}
+.seg .s1{background:var(--ai)}.seg .s2{background:#3f5598}.seg .s3{background:#c9351f}.seg .s4{background:#7d4a8c}
+.leg{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.leg li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px}
+.leg b{font-family:"Zen Maru Gothic",sans-serif;font-size:20px}
+.mini{margin-top:18px;padding:16px;border-radius:14px;background:var(--soft)}
+</style>
+<section class="band" id="okt">
+ <div class="w okg">
+  <div>
+   <h2>Dagens økt: ca. 45 minutter</h2>
+   <p>Litt hver dag slår mye én gang i uka. Gjør økta på samme tid hver dag, for eksempel rett etter middag, og helst før kvelden: Helsedirektoratet anbefaler ingen skjerm den siste timen før leggetid, og søvn hjelper hukommelsen.</p>
+   <div class="mini">
+    <b>Travel dag? Ta minimumsøkta.</b>
+    <p style="margin:.3em 0 0">Bare Anki i 10 minutter. Da holder du vanen i gang. Å hoppe over én dag ødelegger ingenting, det er lange pauser som gjør det.</p>
+   </div>
+  </div>
+  <div>
+   <div class="seg" aria-hidden="true"><div class="s1" style="width:27%">Anki</div><div class="s2" style="width:27%">Ny ting</div><div class="s3" style="width:33%">Lytte og lese</div><div class="s4" style="width:13%">Si</div></div>
+   <ul class="leg">
+    <li><b>12 min</b><span><strong>Anki først.</strong> Ta alle repetisjonene, så 5–10 nye kort. Svar i hodet før du snur kortet.</span></li>
+    <li><b>12 min</b><span><strong>Én ny ting.</strong> Et stykke av leksjonen i læreboka: et grammatikkpunkt eller en liten dialog.</span></li>
+    <li><b>15 min</b><span><strong>Lytte eller lese noe lett.</strong> Lydfilene i boka, en Tadoku-bok eller en video du nesten forstår.</span></li>
+    <li><b>6 min</b><span><strong>Si det høyt.</strong> Shadowing: spill av en setning og si den rett etter, med samme rytme og melodi.</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<style>
+.lv{border-top:1px solid var(--line)}
+.lv:nth-of-type(even){background:var(--soft)}
+.lvg{display:grid;gap:clamp(18px,3vw,40px)}
+@media(min-width:900px){.lvg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.lvh{grid-column:1/-1}}
+.lvh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:start}
+.seal{width:clamp(76px,11vw,112px);aspect-ratio:1;border-radius:50%;background:var(--shu);color:#fff;display:grid;place-items:center;font-size:clamp(24px,3.4vw,34px);font-weight:700;letter-spacing:.02em}
+.tag{font-weight:700;color:var(--shu);margin:0 0 .4em}
+.pbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0 6px;max-width:520px}
+.pbar i{display:block;height:100%;width:0;background:var(--shu);transition:width .3s}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 10px;border-radius:12px;cursor:pointer;min-height:44px}
+.steps label:hover{background:light-dark(#e9ecf4,#1d2745)}
+.steps input{width:24px;height:24px;margin:2px 0 0;accent-color:#c9351f;cursor:pointer}
+.steps b{font-weight:600;display:block}
+.steps small{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+.steps input:checked+span b{text-decoration:line-through;text-decoration-color:var(--shu);color:var(--mut)}
+.side ul{margin:0;padding-left:1.2em}
+.side li{margin-bottom:6px}
+.res{list-style:none;padding:0!important}
+.res li{padding:8px 0;border-bottom:1px solid var(--line)}
+.res a{font-weight:600}
+.res span{display:block;font-size:14px;color:var(--mut)}
+</style>
+<div id="nivaaer">
+<section class="band lv" id="nivaa-0">
+ <div class="w lvg">
+  <div class="lvh">
+   <div class="seal jp" aria-hidden="true">かな</div>
+   <div>
+    <p class="tag">Nivå 0 · 2–4 uker</p>
+    <h3>Kana-porten</h3>
+    <p>Mål: lese alle de 92 grunntegnene (46 hiragana og 46 katakana) uten romaji. Dette er porten til alt annet.</p>
+    <div class="pbar"><i></i></div><p class="small" data-c>0 av 7 steg</p>
+   </div>
+  </div>
+  <ol class="steps" id="steps-0">
+   <li><label><input type="checkbox" id="k1"><span><b>Lær hiragana med bildehuskeregler</b><small>Tofugus guide gir hvert tegn et lite bilde. Ta ca. 10 nye tegn om dagen.</small></span></label></li>
+   <li><label><input type="checkbox" id="k2"><span><b>Test deg selv hver dag i kana-treneren</b><small>Prøv å huske svaret før du ser alternativene. Det er selve testingen som gjør at tegnene fester seg.</small></span></label></li>
+   <li><label><input type="checkbox" id="k3"><span><b>Lær tegnene med prikker og de små tegnene</b><small>が, ぱ, きゃ og den lille っ som gir en kort pause.</small></span></label></li>
+   <li><label><input type="checkbox" id="k4"><span><b>Lær katakana på samme måte</b><small>Katakana brukes til lånord og utenlandske navn, som ゲーム (geemu, spill).</small></span></label></li>
+   <li><label><input type="checkbox" id="k5"><span><b>Installer Anki og velg en fast tid for det</b><small>Gratis på PC og Android. Lag en hvis–så-plan: «Når jeg har spist middag, åpner jeg Anki.»</small></span></label></li>
+   <li><label><input type="checkbox" id="k6"><span><b>Les din første Tadoku-bok høyt</b><small>Gratis bøker på «Start»-nivå med bilder og lyd, laget for helt nybegynnere.</small></span></label></li>
+   <li><label><input type="checkbox" id="k7"><span><b>Si farvel til romaji</b><small>Fra nå leser og skriver du bare kana. Romaji bruker du bare til å skrive på tastaturet.</small></span></label></li>
+  </ol>
+  <aside class="side">
+   <h4>Klar når du kan</h4>
+   <ul><li>lese en Tadoku-bok på Start-nivå uten å slå opp tegn</li><li>skrive navnet ditt i katakana</li><li>få over 90 % riktig i kana-treneren med alle rader valgt</li></ul>
+   <h4>Ressurser</h4>
+   <ul class="res">
+    <li><a href="https://www.tofugu.com/japanese/learn-hiragana/">Tofugu: Lær hiragana</a><span>Gratis. Bildehuskeregler og quiz.</span></li>
+    <li><a href="https://www.tofugu.com/japanese/learn-katakana/">Tofugu: Lær katakana</a><span>Gratis. Samme metode.</span></li>
+    <li><a href="https://tadoku.org/japanese/en/free-books-en/">Tadoku gratisbøker</a><span>Lettleste bøker fra Start-nivå, med lyd.</span></li>
+    <li><a href="https://apps.ankiweb.net/">Anki</a><span>Gratis på PC og Android. iPhone-appen koster 24,99 dollar, eller bruk AnkiWeb i nettleseren.</span></li>
+   </ul>
+  </aside>
+ </div>
+</section>
+
+<section class="band lv" id="nivaa-1">
+ <div class="w lvg">
+  <div class="lvh">
+   <div class="seal jp" aria-hidden="true">基礎</div>
+   <div>
+    <p class="tag">Nivå 1 · N5 · A1 · grunnkurs ca. 4–7 måneder</p>
+    <h3>Grunnmuren</h3>
+    <p>Mål: klare enkle samtaler om deg selv, kunne de vanligste setningsmønstrene og rundt 100 kanji. Her bygger du grunnmuren alt annet står på.</p>
+    <div class="pbar"><i></i></div><p class="small" data-c>0 av 9 steg</p>
+   </div>
+  </div>
+  <ol class="steps" id="steps-1">
+   <li><label><input type="checkbox" id="g1"><span><b>Velg én hovedbok og ta én leksjon i uka</b><small>Irodori Starter (gratis PDF og lyd fra Japan Foundation, 18 leksjoner) eller Genki I. Hold deg til én.</small></span></label></li>
+   <li><label><input type="checkbox" id="g2"><span><b>Start Kaishi 1.5k i Anki</b><small>Gratis kortstokk med de 1 500 vanligste nybegynnerordene, med lyd. 5–10 nye ord om dagen er nok.</small></span></label></li>
+   <li><label><input type="checkbox" id="g3"><span><b>Grammatikk: です/ます, partikler og spørsmål</b><small>は, が, を, に, で og spørrepartikkelen か. Les forklaringen, så lag egne eksempler.</small></span></label></li>
+   <li><label><input type="checkbox" id="g4"><span><b>Grammatikk: fortid og «jeg vil» (～たい)</b><small>Nå kan du fortelle hva du gjorde i går og hva du har lyst til.</small></span></label></li>
+   <li><label><input type="checkbox" id="g5"><span><b>De første ~100 kanji, gjennom ord</b><small>Lær kanji i ordene du allerede møter. WaniKani nivå 1–3 er gratis og gir hvert tegn en huskeregel.</small></span></label></li>
+   <li><label><input type="checkbox" id="g6"><span><b>Lytt hver dag</b><small>Lydfilene i boka og Comprehensible Japanese (helt japansk, langsomt, med bilder) når kana sitter.</small></span></label></li>
+   <li><label><input type="checkbox" id="g7"><span><b>Shadowing 5 minutter om dagen</b><small>Bruk dialogene i boka. Si setningen rett etter lydfilen, med samme melodi.</small></span></label></li>
+   <li><label><input type="checkbox" id="g8"><span><b>Skriv tre setninger om dagen din</b><small>En mini-dagbok på japansk. Enkle setninger er helt greit.</small></span></label></li>
+   <li><label><input type="checkbox" id="g9"><span><b>Valgfritt: ta JLPT N5 i desember</b><small>Prøven holdes én gang i året i Kongsvinger. Se «Japansk i Norge».</small></span></label></li>
+  </ol>
+  <aside class="side">
+   <h4>Klar når du kan</h4>
+   <ul><li>presentere deg selv og familien din</li><li>fortelle hva du liker og gjør i fritiden</li><li>forstå og svare på enkle spørsmål om deg selv</li><li>lese Tadoku-bøker på nivå 0–1</li></ul>
+   <h4>Ressurser</h4>
+   <ul class="res">
+    <li><a href="https://www.irodori.jpf.go.jp/en/about.html">Irodori</a><span>Gratis kurs fra Japan Foundation, A1 til B1, mye lytting.</span></li>
+    <li><a href="https://genki3.japantimes.co.jp/en/">Genki I</a><span>Kjøpes. Strukturert lærebok, passer N5.</span></li>
+    <li><a href="https://github.com/donkuri/Kaishi">Kaishi 1.5k</a><span>Gratis Anki-kortstokk, ordnet etter hvor vanlige ordene er.</span></li>
+    <li><a href="https://www.wanikani.com/">WaniKani</a><span>Kanji med huskeregler. Nivå 1–3 gratis, 13 års aldersgrense.</span></li>
+    <li><a href="https://cijapanese.com/">Comprehensible Japanese</a><span>Gratis videoer på lett japansk.</span></li>
+    <li><b>Nihongo på norsk</b><span>Norsk lærebok (Fagbokforlaget 2017), laget for videregående.</span></li>
+   </ul>
+  </aside>
+ </div>
+</section>
+
+<section class="band lv" id="nivaa-2">
+ <div class="w lvg">
+  <div class="lvh">
+   <div class="seal jp" aria-hidden="true">日常</div>
+   <div>
+    <p class="tag">Nivå 2 · N4 · A2</p>
+    <h3>Hverdagsjapansk</h3>
+    <p>Mål: klare deg i hverdagssamtaler, lese enkle historier og kunne rundt 300 kanji og 1 500 ord. Nå begynner du å snakke med mennesker.</p>
+    <div class="pbar"><i></i></div><p class="small" data-c>0 av 9 steg</p>
+   </div>
+  </div>
+  <ol class="steps" id="steps-2">
+   <li><label><input type="checkbox" id="h1"><span><b>Fortsett med neste bok</b><small>Irodori Elementary 1–2 eller Genki II.</small></span></label></li>
+   <li><label><input type="checkbox" id="h2"><span><b>Grammatikk: ordbokform, て-form og ない-form</b><small>De tre formene du trenger for nesten alt videre.</small></span></label></li>
+   <li><label><input type="checkbox" id="h3"><span><b>Grammatikk: beskrivende setninger, ～と, ～から, ～なる</b><small>Nå kan du si hvorfor, hva som skjer når, og hva noe blir til.</small></span></label></li>
+   <li><label><input type="checkbox" id="h4"><span><b>Fullfør Kaishi 1.5k</b><small>Rundt 1 500 ord, omtrent ordmengden som pleier å knyttes til N4.</small></span></label></li>
+   <li><label><input type="checkbox" id="h5"><span><b>Kanji mot ~300, og skriv for hånd innimellom</b><small>10 minutter håndskrift et par ganger i uka. Det gjør det lettere å kjenne igjen tegnene.</small></span></label></li>
+   <li><label><input type="checkbox" id="h6"><span><b>Les Tadoku nivå 1–2 og prøv Satori Reader</b><small>Satori Reader har en gratisdel med historier for viderekomne nybegynnere.</small></span></label></li>
+   <li><label><input type="checkbox" id="h7"><span><b>Se en episode du kjenner med japanske undertekster</b><small>Velg noe du allerede har sett. Skriv ned 5 nye ord og legg dem i Anki.</small></span></label></li>
+   <li><label><input type="checkbox" id="h8"><span><b>Snakk med et menneske hver uke</b><small>Et kurs, eller en italki-lærer som en voksen bestiller og sitter i nærheten under timen.</small></span></label></li>
+   <li><label><input type="checkbox" id="h9"><span><b>Lær tonehøyde (pitch accent) litt etter litt</b><small>Japanske ord har en melodi. Lær den ved siden av, ikke stopp alt annet for den.</small></span></label></li>
+  </ol>
+  <aside class="side">
+   <h4>Klar når du kan</h4>
+   <ul><li>snakke om skole, venner og planer</li><li>gjøre avtaler og handle</li><li>følge en langsom samtale om kjente ting</li><li>lese korte historier med furigana</li></ul>
+   <h4>Ressurser</h4>
+   <ul class="res">
+    <li><a href="https://www.satorireader.com/">Satori Reader</a><span>Gratisplan, ellers 9 dollar i måneden.</span></li>
+    <li><a href="https://tadoku.org/japanese/en/levels-en/">Tadoku-nivåene</a><span>Viser hvilket boknivå som passer.</span></li>
+    <li><a href="https://bunpro.jp/pricing">Bunpro</a><span>Grammatikk med repetisjon. 5 dollar i måneden, 30 dager gratis.</span></li>
+    <li><a href="https://support.italki.com/hc/en-us/articles/6732554220825">italki for foreldre</a><span>Kontoen må eies av en voksen (18+).</span></li>
+    <li><a href="https://www.tofugu.com/reviews/dogen-japanese-phonetics/">Dogen om uttale</a><span>Betalt kurs i tonehøyde (anmeldelse hos Tofugu).</span></li>
+   </ul>
+  </aside>
+ </div>
+</section>
+
+<section class="band lv" id="nivaa-3">
+ <div class="w lvg">
+  <div class="lvh">
+   <div class="seal jp" aria-hidden="true">本物</div>
+   <div>
+    <p class="tag">Nivå 3 · mot N3 · B1</p>
+    <h3>Ekte japansk</h3>
+    <p>Mål: lese lettere manga og enkle nyheter, og holde en samtale om ting du kjenner. Her blir japansk noe du bruker, ikke bare øver på.</p>
+    <div class="pbar"><i></i></div><p class="small" data-c>0 av 7 steg</p>
+   </div>
+  </div>
+  <ol class="steps" id="steps-3">
+   <li><label><input type="checkbox" id="e1"><span><b>Irodori Pre-Intermediate</b><small>Siste nivå av Irodori, mellom A2 og B1.</small></span></label></li>
+   <li><label><input type="checkbox" id="e2"><span><b>Grammatikk: kan-form, betingelser og «ser ut som»</b><small>Potensialform, ～たら/ば/なら, ～とき, ～そう og ～よう.</small></span></label></li>
+   <li><label><input type="checkbox" id="e3"><span><b>Kanji mot ~600</b><small>Fortsett gjennom ord. Ta med lesningene i ordene, ikke pugg lister.</small></span></label></li>
+   <li><label><input type="checkbox" id="e4"><span><b>Les manga med furigana</b><small>Furigana er små kana over kanji som viser uttalen. Velg en serie du liker.</small></span></label></li>
+   <li><label><input type="checkbox" id="e5"><span><b>Les NHK News Web Easy en gang i uka</b><small>Ekte nyheter skrevet på lett japansk, med furigana og lyd.</small></span></label></li>
+   <li><label><input type="checkbox" id="e6"><span><b>Les Tadoku nivå 3</b><small>Lengre historier, opptil flere tusen ord.</small></span></label></li>
+   <li><label><input type="checkbox" id="e7"><span><b>Valgfritt: ta JLPT N4 eller N3</b><small>Fra desember 2025 viser resultatet også CEFR-nivå (A1–B1).</small></span></label></li>
+  </ol>
+  <aside class="side">
+   <h4>Klar når du kan</h4>
+   <ul><li>følge med på enkle nyheter</li><li>lese lettere manga uten å stoppe hele tiden</li><li>holde en samtale om kjente temaer</li></ul>
+   <h4>Ressurser</h4>
+   <ul class="res">
+    <li><a href="https://www3.nhk.or.jp/news/easy/">NHK News Web Easy</a><span>Gratis nyheter på lett japansk.</span></li>
+    <li><a href="https://www.irodori.jpf.go.jp/en/about.html">Irodori Pre-Intermediate</a><span>Gratis, A2/B1.</span></li>
+    <li><a href="https://www.jlpt.jp/e/application/overseas_list.html">JLPT: prøvesteder i utlandet</a><span>Offisiell oversikt, også Norge.</span></li>
+   </ul>
+  </aside>
+ </div>
+</section>
+</div>
+
+<style>
+.kana{background:var(--ai);color:#fff}
+.kana p{color:#dfe4f3}
+.kg{display:grid;gap:clamp(18px,3vw,40px)}
+@media(min-width:900px){.kg{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctl button{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;border:2px solid #4c5f96;background:transparent;color:#fff;font-family:"Zen Maru Gothic",sans-serif;font-size:18px;font-weight:700}
+.ctl button[aria-pressed=true]{background:#fff;color:var(--ai);border-color:#fff}
+.card{background:#fff;color:#141a2e;border-radius:22px;padding:clamp(16px,3vw,28px);display:grid;gap:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:#575f78}
+.glyph{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-size:clamp(96px,18vw,150px);line-height:1;text-align:center;font-weight:500;padding:8px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:56px;border-radius:14px;border:2px solid #d7dbe7;background:#f4f6fb;font-size:22px;font-weight:700;color:#141a2e}
+.opts button:hover{border-color:#1d2b52}
+.opts .ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.opts .no{background:#c9351f;border-color:#c9351f;color:#fff}
+.fb{min-height:1.6em;font-weight:600;text-align:center;margin:0}
+.row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row2 button{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #1d2b52;background:#fff;color:#1d2b52;font-weight:700}
+.row2 .pri{background:#1d2b52;color:#fff}
+.hard{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;letter-spacing:.1em;color:#fff}
+</style>
+<section class="band kana" id="kana">
+ <div class="w kg">
+  <div>
+   <h2>Kana-trener</h2>
+   <p>Selvtesting er den best dokumenterte måten å huske på. Velg radene du har lært. Tegn du bommer på kommer oftere igjen, akkurat som i Anki.</p>
+   <p class="small" style="color:#c3cbe6">Skrift</p>
+   <div class="ctl" id="scr"><button aria-pressed="true" data-s="h" id="sc-h">ひらがな</button><button aria-pressed="false" data-s="k" id="sc-k">カタカナ</button><button aria-pressed="false" data-s="b" id="sc-b">Begge</button></div>
+   <p class="small" style="color:#c3cbe6">Rader</p>
+   <div class="ctl" id="rows"></div>
+   <p class="small" style="color:#c3cbe6;margin-top:18px">Øv mer på</p>
+   <p class="hard" id="hard">–</p>
+   <p class="small" style="color:#c3cbe6">Tast 1–4 for å svare og Enter for neste. Fremgangen lagres bare i denne nettleseren.</p>
+  </div>
+  <div class="card" aria-live="polite">
+   <div class="ch"><span id="stat">Riktig på rad: 0</span><span id="acc">Treff: –</span></div>
+   <div class="glyph" id="glyph" lang="ja">あ</div>
+   <div class="opts" id="opts"></div>
+   <p class="fb" id="fb"></p>
+   <div class="row2"><button id="say" type="button">Hør tegnet</button><button id="nx" class="pri" type="button">Neste</button></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pr{display:grid;gap:clamp(18px,3vw,32px) clamp(24px,4vw,56px)}
+@media(min-width:760px){.pr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pr div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
+.pr .k{font-family:"Zen Maru Gothic",sans-serif;font-size:52px;line-height:1;color:var(--shu);font-weight:700}
+.pr h3{font-size:22px}
+.pr p{margin:0 0 .4em}
+.ev{font-size:14px;color:var(--mut)}
+.skip{margin-top:clamp(24px,4vw,40px);padding:18px;border-radius:14px;background:var(--soft)}
+</style>
+<section class="band" id="hvorfor">
+ <div class="w">
+  <h2>Hvorfor planen ser slik ut</h2>
+  <p>Planen bygger på det forskningen har sterkest støtte for. Seks prinsipper går igjen i alle nivåene.</p>
+  <div class="pr" style="margin-top:24px">
+   <div><span class="k jp" aria-hidden="true">試</span><span><h3>Test deg selv, ikke les om igjen</h3><p>Å hente fram svaret fra hukommelsen fester det langt bedre enn å lese det én gang til. Derfor Anki og kana-treneren.</p><p class="ev">En metaanalyse av 118 artikler fant effekt g = 0,61 for selvtesting (Adesope mfl. 2017). Gjenlesing og markering vurderes som lite nyttig (Dunlosky mfl. 2013).</p></span></div>
+   <div><span class="k jp" aria-hidden="true">間</span><span><h3>Spre repetisjonen utover</h3><p>Det du repeterer med pauser imellom, husker du lenger. Anki regner ut når hvert kort skal komme igjen.</p><p class="ev">Middels til stor effekt i språklæring (Kim og Webb 2022, 48 eksperimenter). Ifølge Ankis manual gir 20 nye kort om dagen rundt 200 repetisjoner om dagen, så 5–10 nye er nok ved siden av skolen.</p></span></div>
+   <div><span class="k jp" aria-hidden="true">頻</span><span><h3>Det vanligste først</h3><p>Noen få ord og tegn dukker opp hele tiden. Lær dem først, så forstår du mye raskt.</p><p class="ev">I nyhetstekst utgjør de 1 000 vanligste kanjiene omtrent 96 % av alle kanji som brukes (hobbydatasett, ikke fagfellevurdert).</p></span></div>
+   <div><span class="k jp" aria-hidden="true">文</span><span><h3>Grammatikk forklart, så brukt</h3><p>Les en kort forklaring, se eksempler og lag egne setninger. Det går raskere enn å vente på at mønsteret skal «sette seg» av seg selv.</p><p class="ev">Tydelig undervisning slår ren eksponering i flere metaanalyser (Norris og Ortega 2000; Goo mfl. 2015).</p></span></div>
+   <div><span class="k jp" aria-hidden="true">耳</span><span><h3>Mye lett input, men ikke bare det</h3><p>Lytt og les mye som du nesten forstår. Kombiner det med Anki og grammatikk.</p><p class="ev">Mengdelesing virker (effekt 0,57), men ungdom fikk mindre ut av den alene enn voksne (d = 0,35 mot 0,70; Jeon og Day).</p></span></div>
+   <div><span class="k jp" aria-hidden="true">口</span><span><h3>Si det høyt og få tilbakemelding</h3><p>Uttale blir bedre med trening, mest når noen gir tilbakemelding. Shadowing er en enkel start.</p><p class="ev">Uttaletrening: d = 0,80–0,89 (Lee, Jang og Plonsky 2015, 86 studier). Støtten for shadowing er lovende, men svakere.</p></span></div>
+  </div>
+  <div class="skip">
+   <b>Og en god nyhet: Lykke er i en fin alder for å starte.</b>
+   <p style="margin:.3em 0 0">Evnen til å lære grammatikk holder seg sterk til rundt 17–18 år (Hartshorne mfl. 2018, nesten 670 000 deltakere), og ungdom lærer godt med tydelige forklaringer og egen øving.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.tid{background:var(--soft)}
+.tl{display:grid;gap:18px;margin:24px 0 10px;max-width:900px}
+.tr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.tr b{font-family:"Zen Maru Gothic",sans-serif;font-size:24px}
+.track{position:relative;height:40px;border-radius:10px;background:var(--line)}
+.track i{position:absolute;top:0;bottom:0;border-radius:10px;background:var(--shu)}
+.track span{position:absolute;top:44px;font-size:14px;color:var(--mut);white-space:nowrap}
+.tr+.tr{margin-top:14px}
+.axis{display:flex;justify-content:space-between;margin-left:84px;max-width:816px;font-size:14px;color:var(--mut)}
+.calc{margin-top:28px;padding:16px;border-radius:14px;background:var(--bg);max-width:900px}
+</style>
+<section class="band tid" id="tid">
+ <div class="w">
+  <h2>Hvor lang tid tar det?</h2>
+  <p>Japansk er et av de tyngste språkene for engelsktalende: US Foreign Service Institute regner ca. 2 200 undervisningstimer til yrkesnivå. Kana tar bare noen uker, men nivåene etter tar år. Det er helt normalt.</p>
+  <div class="tl" aria-label="Anslåtte timer til hvert JLPT-nivå">
+   <div class="tr"><b>N5</b><div class="track"><i style="left:18.1%;width:15.3%"></i><span style="left:18.1%">325–600 t · 0,9–1,6 år</span></div></div>
+   <div class="tr"><b>N4</b><div class="track"><i style="left:31.9%;width:23.6%"></i><span style="left:31.9%">575–1 000 t · 1,6–2,7 år</span></div></div>
+   <div class="tr"><b>N3</b><div class="track"><i style="left:52.8%;width:41.7%"></i><span style="left:40%">950–1 700 t · 2,6–4,7 år</span></div></div>
+  </div>
+  <div class="axis" style="margin-top:34px"><span>0</span><span>600 t</span><span>1 200 t</span><span>1 800 t</span></div>
+  <div class="calc">
+   <b>Slik er årene regnet ut (1 time om dagen):</b>
+   <p style="margin:.4em 0 0">1 t × 365 dager = 365 timer i året. N5: 325 ÷ 365 = 0,9 år og 600 ÷ 365 = 1,6 år. N4: 575 ÷ 365 = 1,6 og 1 000 ÷ 365 = 2,7 år. N3: 950 ÷ 365 = 2,6 og 1 700 ÷ 365 = 4,7 år.</p>
+   <p class="small" style="margin:.6em 0 0">Med 45 minutter om dagen (274 t i året) tar det omtrent en tredjedel lenger. Timetallene er selvrapporterte av studenter i Japan uten kanji-bakgrunn (Japanese Language Education Center, 2010–2015). Det finnes ingen offisielle tall, så se dem som grove anslag. Starter Lykke i januar 2027 med ca. 1 time om dagen, er N5 i desember 2027 mulig, og desember 2028 tryggere.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.mg{display:grid;gap:clamp(20px,4vw,56px)}
+@media(min-width:900px){.mg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.ml{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.ml li{padding-left:18px;border-left:4px solid var(--shu)}
+.ml b{display:block;font-size:17px}
+.adult{padding:clamp(18px,3vw,28px);border-radius:18px;background:var(--ai);color:#fff;align-self:start}
+.adult p,.adult li{color:#dfe4f3}
+.adult ul{padding-left:1.2em;margin:0}
+.adult li{margin-bottom:10px}
+</style>
+<section class="band" id="motivasjon">
+ <div class="w mg">
+  <div>
+   <h2>Slik holder du motivasjonen</h2>
+   <ul class="ml">
+    <li><b>Bruk det du liker</b>Anime, manga, spill eller musikk: koble japansken til det du allerede bryr deg om. Motivasjon som kommer fra egen interesse henger sammen med bedre resultater, svakt men tydelig. Press utenfra gjør det ikke (r = 0,23 mot −0,03; Alamer mfl. 2025).</li>
+    <li><b>Se for deg japansk-Lykke</b>Hvem er du når du kan japansk? Leser manga på originalspråket, reiser til Japan? Et tydelig bilde av deg selv som japansktalende henger sterkt sammen med hvor mye du vil jobbe for det (r = 0,61; Al-Hoorie 2018).</li>
+    <li><b>Lag en hvis–så-plan</b>«Når jeg har spist middag, så tar jeg Anki.» Slike planer øker sjansen for å nå målet betydelig (d = 0,65; Gollwitzer og Sheeran 2006).</li>
+    <li><b>Gi vanen to måneder</b>Det tar i snitt 66 dager før en daglig vane går av seg selv, ikke 21. Én glipp gjør ingenting (Lally mfl.).</li>
+    <li><b>Snill med streaken</b>En brutt rekke kan ta motivasjonen, særlig hvis du skylder på deg selv. Bruk «frys»-dager i appen, og fortsett dagen etter som om ingenting har skjedd.</li>
+    <li><b>Se fremgangen</b>Kryss av stegene her. «Klar når du kan»-listene viser hva du faktisk mestrer.</li>
+   </ul>
+  </div>
+  <aside class="adult">
+   <h3>For de voksne rundt Lykke</h3>
+   <ul>
+    <li><b>Støtt, ikke styr.</b> Interesse, spørsmål og hjelp når hun ber om det virker. Kontroll og masing virker mot sin hensikt, og mer jo eldre barnet er (metaanalyse om leksehjelp).</li>
+    <li><b>Spør hva hun har lært</b>, la henne lære bort et ord eller en hilsen.</li>
+    <li><b>Ta ansvar for kontoer med kontakt</b> med fremmede (se tabellen under).</li>
+    <li><b>Ta skjermtiden med i regnestykket.</b> Helsedirektoratet anbefaler 1,5–3 timer fritidsskjerm om dagen for 13–18-åringer, gjerne mindre, og ingen mobil ved senga.</li>
+   </ul>
+  </aside>
+ </div>
+</section>
+
+<style>
+.trygt{background:var(--soft)}
+.tw{margin-top:18px;max-width:1000px}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:700}
+.g{color:var(--ok);font-weight:700}.r{color:var(--shu);font-weight:700}
+</style>
+<section class="band trygt" id="trygt">
+ <div class="w">
+  <h2>Trygt på nett</h2>
+  <p>Verktøyene for egen øving har ingen chat med fremmede og er trygge. Tjenester der man snakker med andre har aldersgrenser som gjelder Lykke.</p>
+  <div class="tw scroll">
+   <table class="stack">
+    <thead><tr><th>Tjeneste</th><th>Regel</th><th>For Lykke</th></tr></thead>
+    <tbody>
+     <tr><td>Anki</td><td>Ingen fast aldersgrense funnet. Utvikleren råder under 18 til å spørre foreldrene.</td><td class="g">Fint, ingen chat</td></tr>
+     <tr><td>WaniKani</td><td>13 år</td><td class="g">Fint</td></tr>
+     <tr><td>Renshuu</td><td>Ingen grense funnet, men har chat og brukerinnhold</td><td>En voksen bør godkjenne kontoen</td></tr>
+     <tr><td>HelloTalk</td><td>Under 18 bare med foresattes godkjenning, og kan bare finne andre mindreårige</td><td>Bare med foresatte</td></tr>
+     <tr><td>italki</td><td>Kontoeier må være 18+</td><td>En voksen eier kontoen og er i nærheten under timen</td></tr>
+     <tr><td>Tandem</td><td>16 år</td><td class="r">Ikke ennå</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="small" style="margin-top:12px">Regjeringen har foreslått høyere aldersgrenser for sosiale medier i Norge. Det var ikke bekreftet vedtatt da planen ble laget (2026-12-21).</p>
+ </div>
+</section>
+
+<style>
+.ng{display:grid;gap:clamp(18px,3vw,32px);margin-top:20px}
+@media(min-width:760px){.ng{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ng h3{font-size:22px}
+.ng p{margin:0}
+.ng div{padding-top:14px;border-top:3px solid var(--ai)}
+:root[data-theme=dark] .ng div{border-top-color:#4c5f96}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ng div{border-top-color:#4c5f96}}
+</style>
+<section class="band" id="norge">
+ <div class="w">
+  <h2>Japansk i Norge</h2>
+  <div class="ng">
+   <div><h3>JLPT i Kongsvinger</h3><p>Prøven holdes én gang i året, i desember, ved Campus Kongsvinger (tidligere Høgskolesenteret i Kongsvinger). I 2025 var prøven 7. desember, påmeldingen gikk fra ca. midten av august til 21. september, og N5 kostet 625 kroner. Datoer og priser for 2027 var ikke publisert, så sjekk på nytt i august.</p></div>
+   <div><h3>Japansk på videregående</h3><p>Japansk finnes ikke på ungdomsskolen, men som fremmedspråk på noen få videregående skoler: Oslo Handelsgymnasium (med kveldsklasser for elever fra andre skoler), Amalie Skram vgs i Bergen og en nettklasse i Vestland. Sjekk dette før vgs-søknaden.</p></div>
+   <div><h3>Privatisteksamen</h3><p>Opplysningene spriker: Udir skriver at det ikke finnes en vanlig privatistordning i fremmedspråk I+II, mens Japan Foundation oppga 10 privatister i 2021–22. Spør eksamenskontoret i fylket.</p></div>
+   <div><h3>Mer å være med på</h3><p>Den japanske ambassaden har en talekonkurranse og skolebesøk i Oslo-området. Folkeuniversitetet i Oslo og seks folkehøgskoler har japanskkurs. Norske lærebøker: <i>Nihongo på norsk</i> og <i>Naru hodo 1・2</i> (Fagbokforlaget).</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.kil{background:var(--ai);color:#dfe4f3;font-size:15px}
+.kil h2{color:#fff}
+.kil ul{columns:2 320px;column-gap:40px;padding-left:1.1em;margin:0}
+.kil li{break-inside:avoid;margin-bottom:8px}
+.kil a{color:#fff}
+</style>
+<footer class="band kil" id="kilder">
+ <div class="w">
+  <h2>Kilder</h2>
+  <ul>
+   <li>Dunlosky mfl. 2013: læringsteknikker (Psychological Science in the Public Interest)</li>
+   <li>Adesope, Trevisan og Sundararajan 2017: metaanalyse av selvtesting</li>
+   <li>Kim og Webb 2022: metaanalyse av spredt repetisjon i språklæring</li>
+   <li><a href="https://docs.ankiweb.net/deck-options.html">Anki-manualen: innstillinger for kortstokker</a></li>
+   <li>Norris og Ortega 2000; Goo mfl. 2015: tydelig grammatikkundervisning</li>
+   <li>Jeon og Day: metaanalyse av mengdelesing</li>
+   <li>Lee, Jang og Plonsky 2015: metaanalyse av uttaletrening</li>
+   <li>Hartshorne, Tenenbaum og Pinker 2018: alder og grammatikklæring</li>
+   <li>Al-Hoorie 2018; Alamer mfl. 2025: motivasjon</li>
+   <li>Lally mfl. 2010: vanedannelse. Gollwitzer og Sheeran 2006: hvis–så-planer</li>
+   <li>Silverman og Barasch 2023: streaks</li>
+   <li><a href="https://www.helsedirektoratet.no/faglige-rad/skjermbruk-blant-barn-unge-og-foresatte/barn-og-unge/ungdom-13-18-ar-bor-begrense-skjermbruk">Helsedirektoratet: skjermbruk for ungdom 13–18 år</a></li>
+   <li><a href="https://tofugu.com/japanese/learn-hiragana/">Tofugu: Learn hiragana</a> og <a href="https://www.tofugu.com/japanese/romaji/">om romaji</a></li>
+   <li><a href="https://tofugu.com/japanese/best-kanji-learning-programs">Tofugu: kanji-programmer</a></li>
+   <li><a href="https://tadoku.org/japanese/en/levels-en/">NPO Tadoku: nivåer og grammatikk</a></li>
+   <li><a href="https://www.irodori.jpf.go.jp/en/about.html">Japan Foundation: Irodori</a></li>
+   <li><a href="https://www.jpf.go.jp/e/project/japanese/teach/tsushin/news/202601.html">Japan Foundation: JLPT og CEFR</a></li>
+   <li><a href="https://www.jpf.go.jp/j/project/japanese/survey/area/country/2023/norway.pdf">Japan Foundation: japansk i Norge (2023)</a></li>
+   <li><a href="https://cotoacademy.com/study-hours-needed-pass-jlpt-comparison-levels/">Studietimer per JLPT-nivå (oversikt med JLEC-tallene)</a></li>
+   <li><a href="https://hik.no/the-japanese-language-proficiency-test-jlpt-2024/">JLPT i Kongsvinger</a></li>
+   <li><a href="https://www.udir.no/lk20/fagkoder/fsp6176?lang=eng">Udir: fagkode FSP6176 Japansk I+II</a></li>
+   <li><a href="https://www.no.emb-japan.go.jp/itpr_nb/kultur_og_utdanning.html">Japans ambassade: kultur og utdanning</a></li>
+   <li><a href="https://support.italki.com/hc/en-us/articles/6732554220825">italki: for foreldre</a>, <a href="https://www.hellotalk.com/terms-of-service">HelloTalk: vilkår</a>, <a href="https://tandem.net/faq">Tandem: FAQ</a>, <a href="https://www.wanikani.com/terms">WaniKani: vilkår</a></li>
+   <li><a href="https://forums.ankiweb.net/t/terms-of-use-and-legal-age/9507">Anki-forumet: alder og vilkår</a></li>
+  </ul>
+  <p class="small" style="color:#b9c3e2;margin-top:20px">Laget 2026-12-21. Priser og datoer kan endre seg.</p>
+ </div>
+</footer>
+
+<script>
+{
+const KEY='lykke-japansk-v1';
+const st={done:{},miss:{},seen:0,right:0};
+const LV=[
+ {id:'nivaa-0',x:131,y:428,name:'Kana-porten',side:1},
+ {id:'nivaa-1',x:262,y:360,name:'N5 Grunnmuren',side:1},
+ {id:'nivaa-2',x:330,y:275,name:'N4 Hverdag',side:1},
+ {id:'nivaa-3',x:380,y:236,name:'N3 Ekte japansk',side:-1}
+];
+const NS='http://www.w3.org/2000/svg';
+const boxes=[...document.querySelectorAll('.steps input[type=checkbox]')];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object'){Object.assign(st.done,s.done||{});Object.assign(st.miss,s.miss||{});st.seen=s.seen|0;st.right=s.right|0}}catch(e){}}
+
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+
+function drawMap(stats){
+ const g=document.getElementById('st');
+ g.textContent='';
+ LV.forEach((l,i)=>{
+  const s=stats[i];
+  const a=el('a',{href:'#'+l.id},g);
+  const done=s.d===s.n;
+  el('circle',{cx:l.x,cy:l.y,r:27,fill:'none',stroke:'#fff','stroke-opacity':.35,'stroke-width':6},a);
+  const c=2*Math.PI*27;
+  el('circle',{cx:l.x,cy:l.y,r:27,fill:'none',stroke:'#ff7560','stroke-width':6,'stroke-linecap':'round','stroke-dasharray':(c*s.d/s.n)+' '+c,transform:`rotate(-90 ${l.x} ${l.y})`},a);
+  el('circle',{cx:l.x,cy:l.y,r:19,fill:done?'#e5432d':'#1d2b52',stroke:'#fff','stroke-width':2},a);
+  const n=el('text',{x:l.x,y:l.y+7,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'#fff'},a);
+  n.textContent=done?'✓':i;
+  const pill=el('rect',{rx:26,ry:26,height:52,fill:'#fff',stroke:'#1d2b52','stroke-width':2},a);
+  const t=el('text',{'font-size':30,'font-weight':700,fill:'#141a2e',y:l.y+10},a);
+  t.textContent=l.name+'  '+s.d+'/'+s.n;
+  let w=200;try{w=t.getComputedTextLength()+36}catch(e){}
+  const px=l.side>0?l.x+36:l.x-36-w;
+  pill.setAttribute('x',px);pill.setAttribute('y',l.y-26);pill.setAttribute('width',w);
+  t.setAttribute('x',px+18);
+ });
+}
+
+function update(){
+ const stats=[];let tot=0,dn=0,next=null;
+ document.querySelectorAll('.lv').forEach(sec=>{
+  const bs=[...sec.querySelectorAll('.steps input')];
+  const d=bs.filter(b=>b.checked).length;
+  stats.push({d,n:bs.length});tot+=bs.length;dn+=d;
+  sec.querySelector('.pbar i').style.width=(100*d/bs.length)+'%';
+  sec.querySelector('[data-c]').textContent=d+' av '+bs.length+' steg';
+  if(!next){const b=bs.find(x=>!x.checked);if(b)next={b,sec}}
+ });
+ const pct=Math.round(100*dn/tot);
+ document.getElementById('pct').textContent=pct+' %';
+ document.getElementById('cnt').textContent='av reisen er gjort · '+dn+' av '+tot+' steg';
+ const nx=document.getElementById('next');
+ if(next){nx.href='#'+next.sec.id;nx.querySelector('b').textContent=next.b.parentElement.querySelector('b').textContent;nx.querySelector('small').textContent='Neste steg · '+next.sec.querySelector('.tag').textContent.split(' · ')[0]}
+ else{nx.href='#nivaa-3';nx.querySelector('b').textContent='Du har nådd toppen. おめでとう!';nx.querySelector('small').textContent='Alle steg er gjort'}
+ drawMap(stats);
+}
+
+boxes.forEach(b=>b.addEventListener('change',()=>{if(b.checked)st.done[b.id]=1;else delete st.done[b.id];save();update()}));
+
+/* Kana-trener */
+const R=[['a','あいうえお','アイウエオ','a i u e o'],['k','かきくけこ','カキクケコ','ka ki ku ke ko'],['s','さしすせそ','サシスセソ','sa shi su se so'],['t','たちつてと','タチツテト','ta chi tsu te to'],['n','なにぬねの','ナニヌネノ','na ni nu ne no'],['h','はひふへほ','ハヒフヘホ','ha hi fu he ho'],['m','まみむめも','マミムメモ','ma mi mu me mo'],['y','やゆよ','ヤユヨ','ya yu yo'],['r','らりるれろ','ラリルレロ','ra ri ru re ro'],['w','わをん','ワヲン','wa wo n']];
+const ALL=[];
+R.forEach(([row,h,k,rm])=>{const rs=rm.split(' ');[...h].forEach((c,i)=>ALL.push({c,r:rs[i],row,s:'h'}));[...k].forEach((c,i)=>ALL.push({c,r:rs[i],row,s:'k'}))});
+let script='h',rows=new Set(['a','k','s']),cur=null,last='',answered=false,streak=0;
+
+const rowBox=document.getElementById('rows');
+rowBox.innerHTML=R.map(([row,h])=>`<button type="button" id="row-${row}" data-r="${row}" aria-pressed="${rows.has(row)}" lang="ja">${h[0]}</button>`).join('');
+rowBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.r;if(rows.has(r)){if(rows.size>1)rows.delete(r)}else rows.add(r);[...rowBox.children].forEach(x=>x.setAttribute('aria-pressed',rows.has(x.dataset.r)));ask()});
+document.getElementById('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;script=b.dataset.s;[...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',x===b));rowBox.querySelectorAll('button').forEach(x=>{const rr=R.find(q=>q[0]===x.dataset.r);x.textContent=script==='k'?rr[2][0]:rr[1][0]});ask()});
+
+function pool(){return ALL.filter(x=>rows.has(x.row)&&(script==='b'||x.s===script))}
+function pick(p){
+ let tot=0;const ws=p.map(x=>{const w=x.c===last&&p.length>1?0:1+3*(st.miss[x.c]||0);tot+=w;return w});
+ let r=Math.random()*tot;for(let i=0;i<p.length;i++){r-=ws[i];if(r<=0)return p[i]}return p[p.length-1];
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const opts=document.getElementById('opts'),fb=document.getElementById('fb');
+function ask(){
+ const p=pool();cur=pick(p);last=cur.c;answered=false;
+ document.getElementById('glyph').textContent=cur.c;
+ const src=[...new Set((p.length>=6?p:ALL.filter(x=>x.s===cur.s)).map(x=>x.r))].filter(r=>r!==cur.r);
+ const ch=shuffle([cur.r,...shuffle(src).slice(0,3)]);
+ opts.innerHTML=ch.map((r,i)=>`<button type="button" data-r="${r}" aria-label="Alternativ ${i+1}: ${r}">${r}</button>`).join('');
+ fb.textContent='';
+}
+function answer(btn){
+ if(answered||!btn)return;answered=true;
+ const ok=btn.dataset.r===cur.r;st.seen++;
+ if(ok){st.right++;streak++;st.miss[cur.c]=Math.max(0,(st.miss[cur.c]||0)-1);if(!st.miss[cur.c])delete st.miss[cur.c];btn.classList.add('ok');fb.textContent='Riktig! '+cur.c+' = '+cur.r;setTimeout(()=>{if(answered)ask()},650)}
+ else{streak=0;st.miss[cur.c]=(st.miss[cur.c]||0)+1;btn.classList.add('no');opts.querySelector(`[data-r="${cur.r}"]`)?.classList.add('ok');fb.textContent=cur.c+' er '+cur.r+'. Trykk Neste.';document.getElementById('nx').focus()}
+ save();stats();
+}
+function stats(){
+ document.getElementById('stat').textContent='Riktig på rad: '+streak;
+ document.getElementById('acc').textContent=st.seen?('Treff: '+Math.round(100*st.right/st.seen)+' % av '+st.seen):'Treff: –';
+ const h=Object.entries(st.miss).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]).join(' ');
+ document.getElementById('hard').textContent=h||'–';
+}
+opts.addEventListener('click',e=>answer(e.target.closest('button')));
+document.getElementById('nx').addEventListener('click',ask);
+addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select'))return;
+ const sec=document.getElementById('kana').getBoundingClientRect();
+ if(sec.bottom<0||sec.top>innerHeight)return;
+ if(/^[1-4]$/.test(e.key)){answer(opts.children[+e.key-1]);e.preventDefault()}
+ else if(e.key==='Enter'&&answered&&!e.target.matches('button')){ask();e.preventDefault()}
+});
+
+const say=document.getElementById('say');
+if(!('speechSynthesis' in window))say.hidden=true;
+say.addEventListener('click',()=>{
+ try{
+  const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));
+  if(!v&&speechSynthesis.getVoices().length){fb.textContent='Fant ingen japansk stemme på denne enheten.';return}
+  const u=new SpeechSynthesisUtterance(cur.c);u.lang='ja-JP';if(v)u.voice=v;u.rate=.8;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+ }catch(e){fb.textContent='Lyd er ikke tilgjengelig her.'}
+});
+
+function start(){
+ load();
+ boxes.forEach(b=>b.checked=!!st.done[b.id]);
+ update();ask();stats();
+}
+start();
+}
+</script>
+</body>
+</html>
