@@ -1,5 +1,5 @@
 /* Enkel service worker: appen virker uten nett etter første besøk. API-kall går alltid til nettet. */
-const CACHE = 'poker-v2-20261220171532';
+const CACHE = 'poker-v2-20261221120000';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/sofia-sans-400.woff2', 'fonts/sofia-sans-500.woff2', 'fonts/sofia-sans-600.woff2', 'fonts/sofia-sans-700.woff2',
   'fonts/sofia-sans-xc-600.woff2', 'fonts/sofia-sans-xc-700.woff2', 'fonts/sofia-sans-xc-800.woff2'];

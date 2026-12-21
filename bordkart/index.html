@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bordkart</title>
+<meta name="description" content="Sett opp rom og bord, registrer deltakere, plasser dem ved bordene og skriv ut bordkart, navnelister, bordkort og kjøkkenliste. Virker på PC, nettbrett og mobil, og lagres bare på enheten din.">
+<meta name="theme-color" content="#f3f0e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f54'/%3E%3Ccircle cx='16' cy='16' r='6.2' fill='%23f3f0e8'/%3E%3Cg fill='%2397d8b8'%3E%3Ccircle cx='16' cy='5.8' r='2.3'/%3E%3Ccircle cx='16' cy='26.2' r='2.3'/%3E%3Ccircle cx='5.8' cy='16' r='2.3'/%3E%3Ccircle cx='26.2' cy='16' r='2.3'/%3E%3Ccircle cx='8.8' cy='8.8' r='2.3'/%3E%3Ccircle cx='23.2' cy='23.2' r='2.3'/%3E%3Ccircle cx='23.2' cy='8.8' r='2.3'/%3E%3Ccircle cx='8.8' cy='23.2' r='2.3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style id="pageCSS">@page{size:210mm 297mm;margin:0}</style>
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin.woff2) format("woff2")}
+/* Plan: lys papirfarge (dominant), blekk (tekst), dyp grønn (aksent). Bordene er treplater, stolene får gruppens farge.
+   Alle mål i rommet lagres i cm. Rommet vises i meter. */
+:root{color-scheme:light;
+  --paper:#f3f0e8;--panel:#fbfaf6;--card:#fff;--ink:#1d2321;--mute:#58625e;--soft:#8a918d;--line:#d9d3c6;--line2:#ebe6db;
+  --acc:#1f6f54;--accSoft:#dcefe5;--warn:#a86412;--warnBg:#fdf1dd;--bad:#b83228;--badBg:#fbe4e1;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;font-variation-settings:"wdth" 100}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.tn{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--mute)}
+.mt{margin-top:10px}.mt2{margin-top:18px}
+
+/* ---------- topp ---------- */
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:calc(8px + var(--sat)) calc(14px + var(--sar)) 8px calc(14px + var(--sal));background:var(--panel);border-bottom:1px solid var(--line)}
+.crumb{color:var(--mute);text-decoration:none;font-size:14px;white-space:nowrap}
+.crumb:hover{color:var(--ink);text-decoration:underline}
+.brand{margin:0;font:800 30px/1 Archivo,sans-serif;font-variation-settings:"wdth" 62;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.brand span{color:var(--acc)}
+.ev{display:flex;gap:8px;flex:1 1 280px;max-width:520px}
+.ev input{height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 10px}
+#evName{flex:1;font-weight:600}
+#evDate{width:150px;flex:none}
+.tabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:7px;border:0;background:none;padding:7px 12px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mute);white-space:nowrap}
+.tab svg{width:18px;height:18px;flex:none}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.tab .n{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;margin-left:auto}
+.ib{height:38px;min-width:38px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-weight:600;font-size:14px}
+.ib:hover:not(:disabled){border-color:var(--ink)}
+.ib:disabled{opacity:.38;cursor:default}
+.ib svg{width:18px;height:18px;flex:none}
+
+/* ---------- paneler ---------- */
+.side{background:var(--panel)}
+.pane{padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+details.box > summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;margin:-2px 0;min-height:28px}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px)}
+details.box[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.box[open] > summary{margin-bottom:10px}
+h2{margin:0;font-size:20px}
+h3{margin:0 0 8px;font-size:16px}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.lbl{font-size:14px;color:var(--mute);margin:0 0 4px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px}
+label.f .opt{font-size:12px;color:var(--soft)}
+label.f > input,label.f > select,label.f > textarea,.inp{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px;color:var(--ink);font-size:16px}
+textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 10px;min-height:120px;resize:vertical;font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center;line-height:1.2}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.danger{color:var(--bad)}
+.btn.danger:hover{border-color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 11px;font-size:14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns.col{flex-direction:column}
+.btns.col .btn{justify-content:flex-start}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:6px;font-weight:600;font-size:14px;color:var(--mute);min-height:38px}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chkl{display:flex;align-items:flex-start;gap:9px;font-size:15px;margin:10px 0;cursor:pointer}
+.chkl input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--acc);flex:none}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.preset{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;line-height:1.2;text-align:center}
+.preset:hover{border-color:var(--acc);background:var(--accSoft)}
+.preset svg{width:52px;height:40px}
+.preset small{color:var(--mute);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:17px;border:1px solid var(--line);background:#fff;font-size:14px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .muted{font-size:12px}
+.chip[aria-pressed=true] .muted{color:#cfd6d2}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.selbox{border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+.selhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.selhead b{font-size:17px}
+.x{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border:0;background:none;border-radius:8px;color:var(--mute);padding:0}
+.x svg{width:18px;height:18px}
+.x:hover{background:var(--paper);color:var(--bad)}
+.warnlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.warnlist li{padding:7px 10px;border-radius:8px;font-size:14px;background:var(--warnBg);color:#6b4209}
+.warnlist li.bad{background:var(--badBg);color:#7f1d14}
+.warnlist button{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-align:left;font-size:inherit}
+.sides{display:grid;grid-template-columns:52px 1fr 52px;grid-template-rows:34px 50px 34px;gap:4px;margin:2px 0 10px}
+.sides .mini{grid-area:2/2;background:#efe3cc;border:2px solid #6d5a3d;border-radius:4px}
+.sides button{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;font-weight:600;padding:0 4px;color:var(--mute)}
+.sides button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sides .s0{grid-area:1/2}.sides .s1{grid-area:2/3}.sides .s2{grid-area:3/2}.sides .s3{grid-area:2/1}
+.step{display:flex;align-items:center;gap:6px}
+.step .inp{width:72px;text-align:center}
+.rot{align-items:center}
+.rotv{min-width:44px;text-align:center;font-weight:700}
+.stat{font-size:15px}
+.bar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.radios{display:flex;flex-direction:column;gap:6px}
+.rad{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.rad input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.rad span{display:flex;flex-direction:column}
+.rad small{color:var(--mute);font-size:13px}
+.rad:has(input:checked){border-color:var(--acc);background:var(--accSoft)}
+.plist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.plist .gh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:8px 2px 0;display:flex;align-items:center;gap:6px}
+.prow{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:9px;border:1px solid var(--line2);background:#fff;min-height:46px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.prow:hover{border-color:var(--line)}
+.prow.on{border-color:var(--acc);background:var(--accSoft)}
+.prow input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.prow .nm{flex:1;font-weight:600;line-height:1.25}
+.prow .meta{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.tag{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--paper);color:var(--mute);white-space:nowrap}
+.tag.diet{background:#fff1d6;color:#7a4a00}
+.tag.acc{background:#e3ecfb;color:#24427a}
+.tcard ol{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:3px}
+.tcard li{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 4px 2px 8px;border-radius:8px;background:var(--paper)}
+.tcard li.on{background:var(--accSoft);box-shadow:inset 0 0 0 1px var(--acc)}
+.tcard .no{width:20px;text-align:right;color:var(--mute);font-size:13px;flex:none}
+.tcard .nmb{flex:1;text-align:left;border:0;background:none;padding:6px 0;font-weight:600;font-size:15px}
+.tcard li.free .nmb{font-weight:400;color:var(--mute)}
+.tcard li.free.can .nmb{color:var(--acc);font-weight:600}
+.rules{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}
+.rules li{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 4px 4px 10px;background:var(--paper);border-radius:8px}
+.rules li span{flex:1}
+.rules .tg{color:var(--acc)}.rules .ap{color:var(--bad)}
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc{display:flex;gap:12px;align-items:center;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.doc svg{width:26px;height:26px;flex:none;color:var(--mute)}
+.doc span{display:flex;flex-direction:column}
+.doc small{color:var(--mute);font-size:13px;line-height:1.3}
+.doc[aria-pressed=true]{border-color:var(--acc);background:var(--accSoft)}
+.doc[aria-pressed=true] svg{color:var(--acc)}
+.optrow{margin-bottom:10px}
+
+/* ---------- kart ---------- */
+.main{position:relative}
+.mapwrap{display:flex;flex-direction:column;background:#e6e2d8}
+.maptop{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--paper)}
+.roomtabs{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none;padding:1px}
+.roomtabs::-webkit-scrollbar{display:none}
+.rt{white-space:nowrap;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;flex:none}
+.rt[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rt.add{color:var(--acc);border-style:dashed}
+.zoom{display:flex;gap:4px;flex:none}
+.zoom .ib{height:36px;min-width:36px;padding:0 7px}
+.mapstage{position:relative;flex:1;min-height:0;display:flex}
+#map{flex:1;display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+#map.dragging{cursor:grabbing}
+.mapstatus{position:absolute;left:10px;bottom:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.mapstatus > *{pointer-events:auto;background:rgba(251,250,246,.95);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px;line-height:1.3}
+.mapstatus .w{background:var(--warnBg);color:#6b4209;border-color:#ecd3a5}
+.mapstatus .b{background:var(--badBg);color:#7f1d14;border-color:#efc1ba}
+.mapstatus .g{color:var(--acc)}
+.selbanner{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:7px 8px 7px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px}
+.selbanner span{flex:1 1 200px}
+.selbanner .btn{min-height:32px;background:transparent;color:#fff;border-color:rgba(255,255,255,.45);font-size:13px;padding:0 10px}
+.emptyhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.08);font-size:15px}
+.emptyhint p{margin:0 0 10px}
+.mapwrap.full{position:fixed!important;inset:0!important;height:auto!important;max-height:none!important;z-index:60;padding-top:var(--sat);padding-bottom:var(--sab)}
+.bnav{display:none;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--panel);border-top:1px solid var(--line);padding:4px calc(4px + var(--sar)) calc(4px + var(--sab)) calc(4px + var(--sal))}
+.ghost{position:fixed;z-index:200;pointer-events:none;background:var(--ink);color:#fff;padding:6px 10px;border-radius:8px;font-weight:600;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:translate(12px,12px);white-space:nowrap}
+
+/* ---------- deltakerliste ---------- */
+.gv{padding:16px 20px 40px;max-width:1120px}
+.gvhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.gvhead .inp{flex:1 1 220px;width:auto}
+.gvhead select.inp{flex:0 1 200px}
+.gt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.gt th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.gt th button{border:0;background:none;padding:0;font-weight:600;color:inherit}
+.gt th button[aria-pressed=true]{color:var(--ink);text-decoration:underline}
+.gt td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+.gt tr:last-child td{border-bottom:0}
+.gt tr.gr{cursor:pointer}
+.gt tr.gr:hover td{background:#f7f5ef}
+.gt .nmc{font-weight:600}
+.gt .unp{color:var(--warn);font-size:14px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center}
+.empty p{margin:0 auto 14px;max-width:36em;color:var(--mute)}
+
+/* ---------- forhåndsvisning ---------- */
+.pv{padding:18px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pvbar{width:100%;max-width:900px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.pvbar .w{background:var(--warnBg);color:#6b4209;padding:7px 10px;border-radius:8px}
+.pz{flex:none}
+.page{background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.14);overflow:hidden;position:relative;font-family:Archivo,Arial,sans-serif;font-variation-settings:"wdth" 100;line-height:1.3}
+.pin{height:100%;display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:.6mm solid #111;padding-bottom:2.4mm;margin-bottom:4mm;flex:none}
+.ph h1{margin:0;font:800 9mm/1 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 70}
+.ph p{margin:1.2mm 0 0;font-size:3.6mm;color:#444}
+.ph .r{font-size:3.3mm;color:#444;text-align:right;white-space:nowrap}
+.ph.big{height:26mm}
+.ph.big h1{font-size:13mm}
+.ph.sm{height:8mm;font-size:3.4mm;border-bottom-width:.3mm;padding-bottom:1.5mm;align-items:center}
+.mapbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.mapbox svg{display:block;max-width:100%;max-height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:1.5mm 5mm;font-size:3.2mm;padding-top:2.5mm;border-top:.3mm solid #ccc;align-items:center;flex:none}
+.legend i{display:inline-block;width:3.3mm;height:3.3mm;border-radius:50%;vertical-align:-.6mm;margin-right:1.3mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.3)}
+.legend .lr{margin-left:auto;color:#444}
+.amap{display:flex;gap:5mm;justify-content:center;align-items:center;margin-bottom:5mm;flex:none;overflow:hidden}
+.amap1{display:flex;flex-direction:column;align-items:center;gap:1mm}
+.amt{font-size:3.4mm;font-weight:700}
+.acols{display:grid;gap:0 7mm;align-items:start}
+.ah{display:flex;align-items:flex-end;font-weight:800;font-size:1.2em;color:#1f6f54;border-bottom:.3mm solid #bbb;padding-bottom:.4mm;line-height:1}
+.ln{display:flex;align-items:center;gap:1.6mm;white-space:nowrap;overflow:hidden}
+.ln .nm{overflow:hidden;text-overflow:ellipsis}
+.ln .dt{flex:1;border-bottom:.35mm dotted #999;min-width:3mm;transform:translateY(.8mm)}
+.ln .tb{font-weight:700;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.tcols{display:grid;gap:0 8mm;align-items:start}
+.tblk{border:.3mm solid #999;border-radius:1.5mm;padding:2mm 3mm;margin-bottom:5mm;overflow:hidden}
+.tblk .tbh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.3mm solid #ccc;padding-bottom:1mm;margin-bottom:1mm;height:7mm}
+.tblk .tbh b{font-size:4.6mm}
+.tblk .tbh span{font-size:3mm;color:#555}
+.tblk ol,.tside ol{list-style:none;margin:0;padding:0}
+.tblk li{display:flex;gap:2mm;align-items:center;font-size:3.5mm;height:5.4mm;white-space:nowrap}
+.tblk .sn,.tside .sn{color:#888;width:5mm;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.tblk .nm{overflow:hidden;text-overflow:ellipsis}
+.tblk .di{margin-left:auto;font-size:2.8mm;color:#8a5200;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.tside{display:flex;flex-direction:column;height:100%}
+.tside .k{font-size:6mm;color:#555}
+.tside .t1{font:800 34mm/1 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 70;margin:2mm 0 8mm}
+.tside li{display:flex;gap:4mm;font-size:8mm;line-height:1.5;border-bottom:.3mm solid #e2e2e2}
+.tside .foot{margin-top:auto;font-size:3.5mm;color:#777}
+.cards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:100%}
+.card{display:flex;flex-direction:column;border:.25mm dashed #aaa;position:relative}
+.card .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm 7mm;overflow:hidden}
+.card .half.up{transform:rotate(180deg)}
+.card .fold{border-top:.25mm dotted #bbb;height:0}
+.card .cf{font-weight:800;line-height:1.05;font-variation-settings:"wdth" 80;max-width:100%}
+.card .cl{font-size:5mm;margin-top:1.2mm;color:#333}
+.card .cs{font-size:3.4mm;margin-top:3mm;color:#1f6f54;font-weight:700;letter-spacing:.03em}
+.sign{display:flex;flex-direction:column;height:100%}
+.sign .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:6mm}
+.sign .half.up{transform:rotate(180deg)}
+.sign .fold{border-top:.3mm dashed #bbb}
+.sign .sk{font-size:9mm;letter-spacing:.3em;text-transform:uppercase;color:#555}
+.sign .sn1{font-weight:800;line-height:.9;font-variation-settings:"wdth" 70}
+.sign .sr1{font-size:6mm;color:#666;margin-top:3mm}
+.ktab{width:100%;border-collapse:collapse;font-size:3.4mm}
+.ktab th{text-align:left;border-bottom:.4mm solid #111;padding:1.2mm 1.5mm;font-size:3.1mm}
+.ktab td{border-bottom:.25mm solid #ddd;padding:1.2mm 1.5mm;vertical-align:top}
+.ktab .b{font-weight:700;white-space:nowrap}
+.ksum{display:flex;flex-wrap:wrap;gap:2mm 6mm;font-size:3.6mm;margin-bottom:5mm;padding:3mm 4mm;background:#f3f3f3;border-radius:1.5mm}
+.ksum b{font-size:4.2mm}
+
+/* ---------- dialog, kiosk, toast ---------- */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--ink);background:var(--panel)}
+dialog::backdrop{background:rgba(20,24,22,.45)}
+.dlg-in{padding:16px 18px 18px}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.dlg-foot .sp{margin-right:auto}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.pal button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.pprev{font-size:14px;margin-top:10px}
+.pprev table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.pprev th,.pprev td{text-align:left;border-bottom:1px solid var(--line2);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.evlist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.evlist li{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.evlist li.cur{border-color:var(--acc);background:var(--accSoft)}
+.evlist li > div{flex:1;display:flex;flex-direction:column}
+.evlist small{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(22px + var(--sab));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:300;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.kiosk{position:fixed;inset:0;z-index:150;background:var(--paper);overflow:auto;padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab))}
+.kin{max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
+.kev{text-align:center;color:var(--mute);font-size:18px;margin:12px 0 0}
+.kin h1{text-align:center;margin:4px 0 22px;font:800 clamp(44px,9vw,84px)/.95 Archivo,sans-serif;font-variation-settings:"wdth" 64;text-transform:uppercase}
+.kin h1 span{color:var(--acc)}
+#kq{height:68px;font-size:28px;border:2px solid var(--ink);border-radius:14px;padding:0 20px;background:#fff;width:100%}
+.kres{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.kr{flex:1 1 220px;min-height:64px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 16px;text-align:left}
+.kr small{font-size:15px;font-weight:400;color:var(--mute)}
+.kr[aria-pressed=true]{border-color:var(--acc);background:var(--accSoft)}
+.khint{text-align:center;color:var(--mute);font-size:19px;width:100%}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.kcard .kn{font-size:24px;font-weight:600}
+.kcard .kt{font:800 clamp(64px,16vw,120px)/1 Archivo,sans-serif;font-variation-settings:"wdth" 64;color:var(--acc);margin:6px 0}
+.kcard .ko{font-size:18px;color:var(--mute)}
+.kcard svg{width:100%;max-height:46vh;margin-top:12px}
+.kclose{position:fixed;top:calc(12px + var(--sat));right:14px;z-index:2}
+
+#printRoot{display:none}
+
+/* ---------- oppsett: bred skjerm ---------- */
+@media (min-width:760px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  .app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+  .side{overflow-y:auto;border-right:1px solid var(--line);overscroll-behavior:contain}
+  .main{min-height:0;overflow:hidden}
+  .mapwrap{position:absolute;inset:0}
+  .view{position:absolute;inset:0;overflow:auto}
+}
+@media (min-width:1300px){.app{grid-template-columns:390px minmax(0,1fr)}}
+@media (min-width:760px) and (max-width:1279.98px){.acts .ib .t{display:none}.ev{flex-basis:200px}#evDate{width:140px}}
+@media (min-width:760px) and (max-width:1099.98px){
+  .top .tabs{display:none}
+  .bnav{display:grid;flex:none}
+  .bnav .tab{flex-direction:row;gap:8px;font-size:14px;padding:9px 6px}
+}
+/* ---------- oppsett: mobil ---------- */
+@media (max-width:759.98px){
+  .top .tabs{display:none}
+  .brand{font-size:26px}
+  .ev{flex-basis:100%;max-width:none;order:5}
+  #evDate{width:140px}
+  .acts .ib .t{display:none}
+  body{padding-bottom:calc(66px + var(--sab))}
+  .app{display:flex;flex-direction:column}
+  body[data-view=rom] .main,body[data-view=plassering] .main{order:-1;position:sticky;top:0;z-index:6}
+  .mapwrap{height:52vh;height:52svh;min-height:280px;max-height:600px;border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  .pane{padding:12px 12px 22px;scroll-margin-top:calc(52svh + 8px)}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid}
+  .bnav .tab{flex-direction:column;gap:1px;font-size:12px;padding:6px 2px;justify-content:center}
+  .bnav .tab svg{width:22px;height:22px}
+  .gv{padding:12px}
+  .gt thead{display:none}
+  .gt,.gt tbody,.gt tr,.gt td{display:block}
+  .gt tr{padding:8px 12px;border-bottom:1px solid var(--line2)}
+  .gt td{border:0;padding:0;font-size:14px;color:var(--mute)}
+  .gt td.nmc{font-size:16px;color:var(--ink)}
+  .gt td:empty{display:none}
+  .toast{bottom:calc(80px + var(--sab))}
+  .pv{padding:12px 8px}
+}
+body:not([data-view=rom]):not([data-view=plassering]) #mapWrap{display:none}
+body:not([data-view=deltakere]) #guestView{display:none}
+body:not([data-view=utskrift]) #previewView{display:none}
+
+@media print{
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important;display:block!important;padding:0!important}
+  body > :not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .page{box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  #printRoot .page:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-view="rom">
+<header class="top">
+  <a class="crumb" href="../">← Verktøy</a>
+  <h1 class="brand">Bord<span>kart</span></h1>
+  <div class="ev">
+    <label class="sr" for="evName">Navn på arrangementet</label>
+    <input id="evName" placeholder="Navn på arrangementet" autocomplete="off" enterkeyhint="done">
+    <label class="sr" for="evDate">Dato</label>
+    <input id="evDate" type="date">
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Steg" id="tabsTop"></nav>
+  <div class="acts">
+    <button class="ib" id="bUndo" data-act="undo" aria-label="Angre" title="Angre (Ctrl+Z)"></button>
+    <button class="ib" id="bRedo" data-act="redo" aria-label="Gjør om" title="Gjør om (Ctrl+Y)"></button>
+    <button class="ib" id="bMenu" data-act="menu" aria-label="Arrangementer og filer" title="Arrangementer og filer"></button>
+  </div>
+</header>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="pane" id="p-rom"></div>
+    <div class="pane" id="p-deltakere" hidden></div>
+    <div class="pane" id="p-plassering" hidden></div>
+    <div class="pane" id="p-utskrift" hidden></div>
+  </aside>
+  <main class="main" id="main">
+    <div class="mapwrap" id="mapWrap">
+      <div class="maptop">
+        <div class="roomtabs" id="roomTabs"></div>
+        <div class="zoom">
+          <button class="ib" data-act="zoomOut" aria-label="Zoom ut" id="bZo"></button>
+          <button class="ib" data-act="zoomFit" aria-label="Vis hele rommet" title="Vis hele rommet" id="bZf"></button>
+          <button class="ib" data-act="zoomIn" aria-label="Zoom inn" id="bZi"></button>
+          <button class="ib" data-act="mapFull" aria-label="Stort kart" title="Stort kart" id="bFull"></button>
+        </div>
+      </div>
+      <div class="mapstage">
+        <svg id="map" role="img" aria-label="Kart over rommet med bord"><g id="world"></g></svg>
+        <div class="selbanner" id="selBanner" hidden></div>
+        <div class="emptyhint" id="emptyHint" hidden></div>
+        <div class="mapstatus" id="mapStatus"></div>
+      </div>
+    </div>
+    <div class="view" id="guestView"></div>
+    <div class="view" id="previewView"></div>
+  </main>
+</div>
+<nav class="bnav" id="tabsBottom" aria-label="Steg"></nav>
+<datalist id="dlGroups"></datalist>
+<datalist id="dlDiets"></datalist>
+<dialog id="dlg"></dialog>
+<div class="kiosk" id="kiosk" hidden>
+  <button class="btn sm kclose" data-act="kioskClose">Lukk skjermen</button>
+  <div class="kin">
+    <p class="kev" id="kEv"></p>
+    <h1>Finn <span>plassen din</span></h1>
+    <label class="sr" for="kq">Skriv navnet ditt</label>
+    <input id="kq" type="search" placeholder="Skriv navnet ditt" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+    <div class="kres" id="kres"></div>
+    <div id="kshow"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ghost" id="ghost" hidden></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="printRoot"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Hjelpere ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 8) + (Date.now() % 1e7).toString(36);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const num = (v, d = NaN) => { const n = parseFloat(String(v ?? '').replace(/[\s\u00a0]/g, '').replace(',', '.')); return Number.isFinite(n) ? n : d; };
+const fmt = (n, d = 1) => Number(n).toLocaleString('nb-NO', {maximumFractionDigits: d});
+const r1 = n => Math.round(n * 10) / 10;
+const coll = new Intl.Collator('nb', {sensitivity: 'base', numeric: true});
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const isPhone = () => matchMedia('(max-width: 759.98px)').matches;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const slug = s => (norm(String(s || '').replace(/æ/gi, 'ae').replace(/ø/gi, 'o').replace(/å/gi, 'a')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'arrangement').slice(0, 50);
+
+const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  rom: ic('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9.5" r="2.4"/><circle cx="15.5" cy="15" r="2.4"/><path d="M15 3v3.5"/>'),
+  folk: ic('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.6 14.6c2.3.3 3.9 2 4.4 4.6"/>'),
+  plass: ic('<circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="3.6" r="1.5"/><circle cx="12" cy="20.4" r="1.5"/><circle cx="3.6" cy="12" r="1.5"/><circle cx="20.4" cy="12" r="1.5"/>'),
+  print: ic('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
+  undo: ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+  redo: ic('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
+  menu: ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  minus: ic('<path d="M5 12h14"/>'),
+  fit: ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  full: ic('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
+  dl: ic('<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'),
+  paste: ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6"/>'),
+  save: ic('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>'),
+  file: ic('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),
+  img: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>'),
+  trash: ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>'),
+  search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'),
+  map: ic('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'),
+  list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>'),
+  tlist: ic('<circle cx="8" cy="9" r="4"/><path d="M15 6h6M15 10h6M3 18h18M3 21h12"/>'),
+  card: ic('<path d="M3 9h18l-2 11H5z"/><path d="M3 9 6 4h12l3 5"/><path d="M8 15h8"/>'),
+  sign: ic('<path d="M4 20 9 5h6l5 15"/><path d="M10 13h4"/>'),
+  chef: ic('<path d="M7 14a4 4 0 1 1 2-7.5 4 4 0 0 1 6 0A4 4 0 1 1 17 14v6H7z"/><path d="M7 17h10"/>'),
+  screen: ic('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>')
+};
+
+/* ================= Konstanter ================= */
+const CHAIR_R = 22;      // stol, radius i cm
+const CHAIR_OFF = 32;    // stolsenter fra bordkant
+const CHAIR_ZONE = 55;   // plassen stolene tar fra bordkanten, med stolen trukket ut
+const ACC = '#1f6f54';
+const MAXS = 6;          // maks zoom (px per cm)
+const PALETTE = ['#2b6cb0', '#c53030', '#d69e2e', '#2f855a', '#805ad5', '#dd6b20', '#0f8b8d', '#b83280', '#5a6b7b', '#8b5e34', '#6b8e23', '#e05780'];
+const NOGROUP = '#a3a8a4';
+const PRESETS = {
+  r150: {label: 'Rundt Ø150', shape: 'round', w: 150, h: 150},
+  r180: {label: 'Rundt Ø180', shape: 'round', w: 180, h: 180},
+  r120: {label: 'Rundt Ø120', shape: 'round', w: 120, h: 120},
+  rect: {label: 'Rektangulært 180×90', shape: 'rect', w: 180, h: 90, sides: [1, 1, 1, 1]},
+  lang: {label: 'Langbord 600×90', shape: 'rect', w: 600, h: 90, sides: [1, 0, 1, 0]},
+  sq: {label: 'Kvadratisk 90×90', shape: 'rect', w: 90, h: 90, sides: [1, 1, 1, 1]},
+  head: {label: 'Hovedbord, én side', shape: 'rect', w: 400, h: 80, sides: [1, 0, 0, 0]}
+};
+const ELEMS = {
+  stage: {label: 'Scene', w: 600, h: 300, fill: '#3d4147', ink: '#fff'},
+  dance: {label: 'Dansegulv', w: 600, h: 500, fill: 'P:c', ink: '#2b2b2b', rx: 0, halo: true},
+  bar: {label: 'Bar', w: 400, h: 80, fill: '#8a5a36', ink: '#fff'},
+  buffet: {label: 'Buffet', w: 500, h: 90, fill: '#d8b46a', ink: '#2b2111'},
+  door: {label: 'Inngang', w: 180, h: 30, fill: '#2c7a54', ink: '#fff', rx: 3},
+  exit: {label: 'Nødutgang', w: 120, h: 30, fill: '#159447', ink: '#fff', rx: 3},
+  sound: {label: 'Lyd/DJ', w: 200, h: 100, fill: '#4b4f63', ink: '#fff'},
+  coat: {label: 'Garderobe', w: 300, h: 120, fill: '#a79c8a', ink: '#fff'},
+  pillar: {label: 'Søyle', w: 50, h: 50, fill: '#6b6f72', ink: '#fff', nolabel: true, rx: 3},
+  block: {label: 'Ikke i bruk', w: 300, h: 300, fill: 'P:h', ink: '#444', halo: true, rx: 0},
+  text: {label: 'Tekst', w: 300, h: 60, fill: 'none', ink: '#1d2321'}
+};
+const DEF_SETTINGS = {spacing: 60, aisle: 60, snap: 10};
+const DEF_PRINT = {doc: 'kart', paper: 'A4', orient: 'auto', names: 'full', rooms: 'all', title: 'Finn plassen din', sort: 'last', size: 'normal', unplaced: false, alfaMap: true, tlayout: 'kompakt', cardTable: true, cardGroup: false, signRoom: true};
+const DEF_AUTO = {mode: 'together', keep: true, scope: 'all'};
+
+/* ================= Tilstand og lagring ================= */
+function newRoom(name = 'Sal 1') { return {id: uid(), name, w: 1200, h: 2000, max: null}; }
+function newEvent(name = '') {
+  return {v: 1, id: uid(), name, date: '', rooms: [newRoom()], tables: [], elements: [], guests: [], rules: [], groupColors: {},
+    settings: {...DEF_SETTINGS}, print: {...DEF_PRINT}, auto: {...DEF_AUTO}};
+}
+const arr = a => Array.isArray(a) ? a : [];
+const str = s => (s == null ? '' : String(s));
+function fixState(o) {
+  const e = newEvent();
+  if (!o || typeof o !== 'object') return e;
+  const s = Object.assign(e, o);
+  s.rooms = arr(o.rooms).filter(r => r && r.id).map(r => ({id: str(r.id), name: str(r.name) || 'Sal', w: clamp(num(r.w, 1200), 100, 50000), h: clamp(num(r.h, 2000), 100, 50000), max: Number.isFinite(num(r.max)) ? num(r.max) : null}));
+  if (!s.rooms.length) s.rooms = [newRoom()];
+  const rid = new Set(s.rooms.map(r => r.id));
+  s.tables = arr(o.tables).filter(t => t && t.id && rid.has(t.room)).map(t => ({id: str(t.id), room: t.room, num: Math.round(num(t.num, 1)), name: str(t.name), shape: t.shape === 'rect' ? 'rect' : 'round',
+    w: clamp(num(t.w, 150), 30, 5000), h: clamp(num(t.h, 150), 30, 5000), x: num(t.x, 0), y: num(t.y, 0), rot: num(t.rot, 0),
+    sides: [0, 1, 2, 3].map(i => (arr(t.sides)[i] ? 1 : 0)), fixed: Number.isFinite(num(t.fixed)) ? clamp(Math.round(num(t.fixed)), 0, 200) : null, note: str(t.note)}));
+  s.elements = arr(o.elements).filter(x => x && x.id && rid.has(x.room) && ELEMS[x.kind]).map(x => ({id: str(x.id), room: x.room, kind: x.kind, label: x.label == null ? null : str(x.label), x: num(x.x, 0), y: num(x.y, 0), w: clamp(num(x.w, 100), 10, 50000), h: clamp(num(x.h, 100), 10, 50000), rot: num(x.rot, 0)}));
+  s.guests = arr(o.guests).filter(g => g && g.id).map(g => ({id: str(g.id), first: str(g.first), last: str(g.last), group: str(g.group).trim(), diet: str(g.diet), note: str(g.note), access: !!g.access, t: g.t || null, s: Number.isFinite(num(g.s)) ? num(g.s) : null}));
+  s.rules = arr(o.rules).filter(r => r && r.a && r.b).map(r => ({id: str(r.id || uid()), a: r.a, b: r.b, type: r.type === 'apart' ? 'apart' : 'together'}));
+  s.groupColors = (o.groupColors && typeof o.groupColors === 'object') ? o.groupColors : {};
+  s.settings = {...DEF_SETTINGS, ...(o.settings || {})};
+  s.print = {...DEF_PRINT, ...(o.print || {})};
+  if (s.print.names === true) s.print.names = 'full';
+  if (s.print.names === false) s.print.names = 'none';
+  s.auto = {...DEF_AUTO, ...(o.auto || {})};
+  s.name = str(o.name); s.date = str(o.date);
+  return s;
+}
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+const K_INDEX = 'bordkart:index', K_CUR = 'bordkart:current', kEv = id => 'bordkart:ev:' + id;
+let S = null;
+const UI = {tab: 'rom', room: null, sel: null, gsel: [], card: null, plq: '', plgroup: '', plAll: false, gq: '', gfilter: 'all', gsort: 'last',
+  open: {}, lastGroup: '', ruleType: 'together', issues: null,
+  qt: {preset: 'r150', count: '', gap: 90, margin: 60, replace: true, stagger: false}};
+let saveWarned = false;
+function saveNow() {
+  if (!S) return;
+  const ok = LS.set(kEv(S.id), S);
+  const idx = LS.get(K_INDEX, []).filter(e => e && e.id !== S.id);
+  idx.unshift({id: S.id, name: S.name, date: S.date, n: S.guests.length, t: Date.now()});
+  LS.set(K_INDEX, idx);
+  LS.set(K_CUR, S.id);
+  if (!ok && !saveWarned) { saveWarned = true; toast('Kunne ikke lagre i nettleseren. Bruk «Lagre som fil» for å ta vare på planen.', 6000); }
+}
+let saveTimer = 0;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+
+/* Angre / gjør om */
+let past = [], future = [], snap = '';
+function resetHistory() { past = []; future = []; snap = JSON.stringify(S); }
+function commit() {
+  ensureGroupColors();
+  const now = JSON.stringify(S);
+  if (now !== snap) { past.push(snap); if (past.length > 100) past.shift(); future = []; snap = now; save(); }
+  scheduleRender();
+}
+function restore(json) { S = fixState(JSON.parse(json)); snap = JSON.stringify(S); afterLoad(); save(); scheduleRender(); }
+function undo() { if (!past.length) return toast('Ingenting å angre'); future.push(JSON.stringify(S)); restore(past.pop()); toast('Angret'); }
+function redo() { if (!future.length) return; past.push(JSON.stringify(S)); restore(future.pop()); }
+function afterLoad() {
+  if (!S.rooms.some(r => r.id === UI.room)) UI.room = S.rooms[0].id;
+  if (UI.sel && !S.tables.some(t => t.id === UI.sel.id) && !S.elements.some(e => e.id === UI.sel.id)) UI.sel = null;
+  if (UI.card && !S.tables.some(t => t.id === UI.card)) UI.card = null;
+  UI.gsel = UI.gsel.filter(id => S.guests.some(g => g.id === id));
+}
+
+/* ================= Oppslag ================= */
+const curRoom = () => S.rooms.find(r => r.id === UI.room) || S.rooms[0];
+const roomById = id => S.rooms.find(r => r.id === id);
+const tablesIn = rid => S.tables.filter(t => t.room === rid);
+const elementsIn = rid => S.elements.filter(e => e.room === rid);
+const tableById = id => S.tables.find(t => t.id === id);
+const guestById = id => S.guests.find(g => g.id === id);
+const tName = t => t.name || `Bord ${t.num}`;
+const roomIndex = rid => S.rooms.findIndex(r => r.id === rid);
+const tableOrder = (a, b) => roomIndex(a.room) - roomIndex(b.room) || a.num - b.num || coll.compare(tName(a), tName(b));
+const sortedTables = () => S.tables.slice().sort(tableOrder);
+const roomsWithTables = () => S.rooms.filter(r => S.tables.some(t => t.room === r.id));
+const fullName = g => [g.first, g.last].filter(Boolean).join(' ') || 'Uten navn';
+const shortName = g => g.first ? g.first + (g.last ? ' ' + g.last[0] + '.' : '') : (g.last || '?');
+const initials = g => (((g.first || '').trim()[0] || '') + ((g.last || '').trim()[0] || '')).toUpperCase() || '?';
+const sortKey = (g, by) => by === 'first' ? `${g.first} ${g.last}` : `${g.last || g.first} ${g.first}`;
+const nextNum = () => S.tables.reduce((m, t) => Math.max(m, t.num), 0) + 1;
+const snapV = v => { const s = S.settings.snap; return s ? Math.round(v / s) * s : Math.round(v); };
+function tableTag(t, withRoom) { const n = tName(t), amb = S.tables.some(u => u !== t && u.room !== t.room && tName(u) === n); return (withRoom || amb) && roomsWithTables().length > 1 ? `${n} · ${roomById(t.room)?.name || ''}` : n; }
+function splitName(s) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (!s) return {first: '', last: ''};
+  if (s.includes(',')) { const [l, ...f] = s.split(','); return {first: f.join(' ').trim(), last: l.trim()}; }
+  const p = s.split(' ');
+  if (p.length === 1) return {first: p[0], last: ''};
+  return {first: p.slice(0, -1).join(' '), last: p[p.length - 1]};
+}
+function groupList() {
+  const m = new Map();
+  for (const g of S.guests) if (g.group) m.set(g.group, (m.get(g.group) || 0) + 1);
+  return [...m.entries()].map(([name, n]) => ({name, n})).sort((a, b) => coll.compare(a.name, b.name));
+}
+function ensureGroupColors() {
+  const used = new Set(Object.values(S.groupColors));
+  for (const g of S.guests) {
+    if (!g.group || g.group in S.groupColors) continue;
+    let i = 0; while (used.has(i) && i < PALETTE.length) i++;
+    if (i >= PALETTE.length) i = Object.keys(S.groupColors).length % PALETTE.length;
+    S.groupColors[g.group] = i; used.add(i);
+  }
+}
+function groupColor(name) {
+  if (!name) return NOGROUP;
+  const i = S.groupColors[name];
+  if (i != null) return PALETTE[i % PALETTE.length];
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+function inkOn(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1a1a1a' : '#fff';
+}
+
+/* ================= Geometri ================= */
+const sideLens = t => [t.w, t.h, t.w, t.h]; // topp, høyre, bunn, venstre
+function autoCount(t) {
+  const sp = S.settings.spacing;
+  if (t.shape === 'round') return Math.max(0, Math.floor(Math.PI * t.w / sp + 0.2));
+  return sideLens(t).reduce((s, L, i) => s + (t.sides[i] ? Math.max(0, Math.floor(L / sp + 0.05)) : 0), 0);
+}
+function sideCounts(t) {
+  if (t.shape === 'round') return [t.fixed ?? autoCount(t)];
+  const sp = S.settings.spacing;
+  if (t.fixed == null) return sideLens(t).map((L, i) => (t.sides[i] ? Math.max(0, Math.floor(L / sp + 0.05)) : 0));
+  const lens = sideLens(t).map((L, i) => (t.sides[i] ? L : 0));
+  const tot = lens.reduce((a, b) => a + b, 0);
+  if (!tot) return [0, 0, 0, 0];
+  const raw = lens.map(L => t.fixed * L / tot), base = raw.map(Math.floor);
+  let rem = t.fixed - base.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - base[i], i]).filter(([, i]) => lens[i] > 0).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; rem > 0; k++, rem--) base[order[k % order.length][1]]++;
+  return base;
+}
+const seatCount = t => sideCounts(t).reduce((a, b) => a + b, 0);
+function seatLocal(t) {
+  const out = [];
+  if (t.shape === 'round') {
+    const n = seatCount(t), R = t.w / 2 + CHAIR_OFF;
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; out.push({x: R * Math.cos(a), y: R * Math.sin(a), a}); }
+    return out;
+  }
+  const [cT, cR, cB, cL] = sideCounts(t), hw = t.w / 2, hh = t.h / 2, o = CHAIR_OFF;
+  for (let i = 0; i < cT; i++) out.push({x: -hw + (i + .5) * t.w / cT, y: -hh - o, a: -Math.PI / 2});
+  for (let i = 0; i < cR; i++) out.push({x: hw + o, y: -hh + (i + .5) * t.h / cR, a: 0});
+  for (let i = 0; i < cB; i++) out.push({x: hw - (i + .5) * t.w / cB, y: hh + o, a: Math.PI / 2});
+  for (let i = 0; i < cL; i++) out.push({x: -hw - o, y: hh - (i + .5) * t.h / cL, a: Math.PI});
+  return out;
+}
+function rotP(o, p) { const r = (o.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return {x: o.x + p.x * c - p.y * s, y: o.y + p.x * s + p.y * c}; }
+function seatWorld(t) { const r = t.rot * Math.PI / 180; return seatLocal(t).map(p => ({...rotP(t, p), a: p.a + r})); }
+function circlePoly(cx, cy, R, n = 28) { const p = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; p.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); } return p; }
+function footprint(t, pad = CHAIR_ZONE, extra = 0) {
+  if (t.shape === 'round') return circlePoly(t.x, t.y, t.w / 2 + (seatCount(t) ? pad : 0) + extra);
+  const c = sideCounts(t), hw = t.w / 2, hh = t.h / 2;
+  const eT = (c[0] ? pad : 0) + extra, eR = (c[1] ? pad : 0) + extra, eB = (c[2] ? pad : 0) + extra, eL = (c[3] ? pad : 0) + extra;
+  return [[-hw - eL, -hh - eT], [hw + eR, -hh - eT], [hw + eR, hh + eB], [-hw - eL, hh + eB]].map(([x, y]) => { const p = rotP(t, {x, y}); return [p.x, p.y]; });
+}
+function elemPoly(e, extra = 0) {
+  const hw = e.w / 2 + extra, hh = e.h / 2 + extra;
+  return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => { const p = rotP(e, {x, y}); return [p.x, p.y]; });
+}
+function polyIntersect(A, B) {
+  for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length], nx = y2 - y1, ny = x1 - x2;
+    let a1 = Infinity, a2 = -Infinity, b1 = Infinity, b2 = -Infinity;
+    for (const [x, y] of A) { const d = nx * x + ny * y; if (d < a1) a1 = d; if (d > a2) a2 = d; }
+    for (const [x, y] of B) { const d = nx * x + ny * y; if (d < b1) b1 = d; if (d > b2) b2 = d; }
+    if (a2 < b1 - 1e-6 || b2 < a1 - 1e-6) return false;
+  }
+  return true;
+}
+function segDist(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy; const t = L ? clamp(((px - x1) * dx + (py - y1) * dy) / L, 0, 1) : 0; return Math.hypot(px - x1 - t * dx, py - y1 - t * dy); }
+function polyDist(A, B) {
+  if (polyIntersect(A, B)) return 0;
+  let m = Infinity;
+  for (const [P, Q] of [[A, B], [B, A]]) for (const [x, y] of P) for (let i = 0; i < Q.length; i++) { const [x1, y1] = Q[i], [x2, y2] = Q[(i + 1) % Q.length]; const d = segDist(x, y, x1, y1, x2, y2); if (d < m) m = d; }
+  return m;
+}
+function pointInPoly(x, y, P) { let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside; } return inside; }
+function polyR(P, cx, cy) { return P.reduce((m, [x, y]) => Math.max(m, Math.hypot(x - cx, y - cy)), 0); }
+
+/* ================= Plasser ================= */
+function seatMap() {
+  const m = new Map();
+  for (const t of S.tables) m.set(t.id, new Array(seatCount(t)).fill(null));
+  for (const g of S.guests) {
+    if (g.t == null) continue;
+    const a = m.get(g.t);
+    if (a && g.s >= 0 && g.s < a.length && !a[g.s]) a[g.s] = g; else { g.t = null; g.s = null; }
+  }
+  return m;
+}
+const placedCount = () => { seatMap(); return S.guests.filter(g => g.t).length; };
+function unseat(g) { g.t = null; g.s = null; }
+function placeAt(t, s, g) {
+  const occ = seatMap().get(t.id)[s];
+  if (occ && occ.id === g.id) return;
+  const prev = g.t != null ? {t: g.t, s: g.s} : null;
+  if (occ) { if (prev) { occ.t = prev.t; occ.s = prev.s; } else unseat(occ); }
+  g.t = t.id; g.s = s;
+}
+function placeMany(t, start, guests) {
+  const a = seatMap().get(t.id), n = a.length, moving = new Set(guests.map(g => g.id)), free = [];
+  for (let j = 0; j < n; j++) { const i = ((start || 0) + j) % n; if (!a[i] || moving.has(a[i].id)) free.push(i); }
+  const assign = guests.slice(0, free.length), taken = new Set(free.slice(0, assign.length));
+  guests.slice(assign.length).forEach(g => { if (g.t === t.id && taken.has(g.s)) unseat(g); });
+  assign.forEach((g, k) => { g.t = t.id; g.s = free[k]; });
+  return guests.length - assign.length;
+}
+function withSeatCheck(fn) {
+  const before = placedCount(); fn(); const after = placedCount();
+  if (after < before) toast(`${plural(before - after, 'deltaker', 'deltakere')} mistet plassen og står nå under «Uten plass».`, 4500);
+}
+
+/* Automatisk plassering */
+function autoPlace() {
+  const {mode, keep, scope} = S.auto;
+  const tables = S.tables.filter(t => scope === 'all' || S.rooms.length < 2 || t.room === UI.room).sort(tableOrder);
+  if (!tables.length) return toast('Legg til bord først');
+  const tset = new Set(tables.map(t => t.id));
+  if (!keep) S.guests.forEach(g => { if (tset.has(g.t)) unseat(g); });
+  const sm = seatMap();
+  const pool = S.guests.filter(g => g.t == null);
+  if (!pool.length) { commit(); return toast('Alle deltakerne har allerede plass'); }
+  const byId = new Map(S.guests.map(g => [g.id, g]));
+  const parent = new Map(); pool.forEach(g => parent.set(g.id, g.id));
+  const find = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  const pend = [];
+  for (const r of S.rules) {
+    if (r.type !== 'together') continue;
+    const a = byId.get(r.a), b = byId.get(r.b); if (!a || !b) continue;
+    if (parent.has(a.id) && parent.has(b.id)) parent.set(find(a.id), find(b.id));
+    else if (parent.has(a.id) && tset.has(b.t)) pend.push([a.id, b.t]);
+    else if (parent.has(b.id) && tset.has(a.t)) pend.push([b.id, a.t]);
+  }
+  const unitsMap = new Map();
+  for (const g of pool) { const r = find(g.id); if (!unitsMap.has(r)) unitsMap.set(r, []); unitsMap.get(r).push(g); }
+  const anchor = new Map(pend.map(([gid, tid]) => [find(gid), tid]));
+  const apart = new Map();
+  for (const r of S.rules) if (r.type === 'apart') { for (const [x, y] of [[r.a, r.b], [r.b, r.a]]) { if (!apart.has(x)) apart.set(x, new Set()); apart.get(x).add(y); } }
+  const occ = new Map(tables.map(t => [t.id, sm.get(t.id)]));
+  const free = t => occ.get(t.id).filter(x => !x).length;
+  const members = t => occ.get(t.id).filter(Boolean);
+  const conflict = (u, t) => { const ids = new Set(members(t).map(g => g.id)); return u.some(g => { const ap = apart.get(g.id); return ap && [...ap].some(x => ids.has(x)); }); };
+  const fits = (u, t) => free(t) >= u.length && !conflict(u, t);
+  const put = (u, t) => { const a = occ.get(t.id); let i = 0; for (const g of u) { while (a[i]) i++; a[i] = g; g.t = t.id; g.s = i; } };
+  const ugroup = u => { const c = new Map(); u.forEach(g => c.set(g.group || '', (c.get(g.group || '') || 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0]; };
+  const same = (t, gname) => members(t).filter(x => (x.group || '') === gname).length;
+  const failed = [];
+  let units = [...unitsMap.entries()].map(([root, u]) => { u.root = root; return u; });
+  for (const u of units) { const tid = anchor.get(u.root); const t = tid && tables.find(x => x.id === tid); if (t && fits(u, t)) { put(u, t); u.done = true; } }
+  units = units.filter(u => !u.done);
+  if (mode === 'together') {
+    const groups = new Map();
+    for (const u of units) { const k = ugroup(u); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(u); }
+    const total = us => us.reduce((s, u) => s + u.length, 0);
+    const order = [...groups.entries()].sort((a, b) => (a[0] === '' ? 1 : 0) - (b[0] === '' ? 1 : 0) || total(b[1]) - total(a[1]));
+    for (const [gname, us] of order) {
+      us.sort((a, b) => b.length - a.length);
+      let rest = us;
+      if (gname) {
+        const tot = total(us);
+        const cands = tables.filter(t => free(t) >= tot && us.every(u => !conflict(u, t)));
+        if (cands.length) {
+          cands.sort((a, b) => (same(b, gname) > 0) - (same(a, gname) > 0) || free(a) - free(b) || tableOrder(a, b));
+          rest = [];
+          for (const u of us) { if (fits(u, cands[0])) put(u, cands[0]); else rest.push(u); }
+        }
+      }
+      for (const u of rest) {
+        const c = tables.filter(t => fits(u, t));
+        if (!c.length) { failed.push(...u); continue; }
+        if (gname) c.sort((a, b) => same(b, gname) - same(a, gname) || free(b) - free(a) || tableOrder(a, b));
+        else c.sort((a, b) => (members(b).length > 0) - (members(a).length > 0) || free(a) - free(b) || tableOrder(a, b));
+        put(u, c[0]);
+      }
+    }
+  } else if (mode === 'mix') {
+    const needed = units.reduce((s, u) => s + u.length, 0) + tables.reduce((s, t) => s + members(t).length, 0);
+    let cap = 0; const active = [];
+    for (const t of tables) if (cap < needed || members(t).length) { active.push(t); cap += occ.get(t.id).length; }
+    const buckets = new Map();
+    for (const u of units) { const k = ugroup(u); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(u); }
+    const bl = [...buckets.values()].sort((a, b) => b.length - a.length), seq = [];
+    while (bl.some(b => b.length)) for (const b of bl) if (b.length) seq.push(b.shift());
+    for (const u of seq) {
+      const gname = ugroup(u);
+      let c = active.filter(t => fits(u, t)); if (!c.length) c = tables.filter(t => fits(u, t));
+      if (!c.length) { failed.push(...u); continue; }
+      c.sort((a, b) => (gname ? same(a, gname) - same(b, gname) : 0) || members(a).length / occ.get(a.id).length - members(b).length / occ.get(b.id).length || tableOrder(a, b));
+      put(u, c[0]);
+    }
+  } else {
+    const pos = new Map(S.guests.map((g, i) => [g.id, i]));
+    units.sort((a, b) => pos.get(a[0].id) - pos.get(b[0].id));
+    for (const u of units) { const t = tables.find(t => fits(u, t)); if (t) put(u, t); else failed.push(...u); }
+  }
+  UI.gsel = [];
+  commit();
+  const placed = pool.length - failed.length;
+  if (failed.length) toast(`Plasserte ${placed}. ${plural(failed.length, 'deltaker', 'deltakere')} fikk ikke plass${pool.length > tables.reduce((s, t) => s + occ.get(t.id).length, 0) ? ' – det er for få plasser' : ' på grunn av reglene'}.`, 5000);
+  else toast(`Plasserte ${plural(placed, 'deltaker', 'deltakere')}`);
+}
+
+/* ================= Bord og elementer ================= */
+function mkTable(p, room) { return {id: uid(), room, num: 0, name: '', shape: p.shape, w: p.w, h: p.h, x: 0, y: 0, rot: 0, sides: (p.sides || [1, 1, 1, 1]).slice(), fixed: null, note: ''}; }
+function obstacles(room, skipId, extra = 0) {
+  return [...elementsIn(room.id).filter(e => e.kind !== 'text' && e.id !== skipId).map(e => elemPoly(e, extra)),
+    ...tablesIn(room.id).filter(t => t.id !== skipId).map(t => footprint(t, CHAIR_ZONE, extra))];
+}
+function viewCenter(room) {
+  const v = view(), {w, h} = mapSize();
+  if (!w) return {x: room.w / 2, y: room.h / 2};
+  return {x: clamp((w / 2 - v.tx) / v.s, 0, room.w), y: clamp((h / 2 - v.ty) / v.s, 0, room.h)};
+}
+function placeFree(o, room, polyFn) {
+  const c = viewCenter(room), obst = obstacles(room, o.id, 20);
+  for (let ring = 0; ring < 50; ring++) {
+    const steps = Math.max(1, ring * 6);
+    for (let k = 0; k < steps; k++) {
+      const a = k / steps * 2 * Math.PI;
+      o.x = snapV(c.x + Math.cos(a) * ring * 45); o.y = snapV(c.y + Math.sin(a) * ring * 45);
+      const fp = polyFn(o);
+      if (fp.every(([x, y]) => x >= 0 && y >= 0 && x <= room.w && y <= room.h) && !obst.some(p => polyIntersect(fp, p))) return;
+    }
+  }
+  o.x = snapV(c.x); o.y = snapV(c.y);
+}
+function addTable(key) {
+  const room = curRoom(), t = mkTable(PRESETS[key], room.id);
+  t.num = nextNum();
+  placeFree(t, room, x => footprint(x));
+  S.tables.push(t);
+  UI.sel = {type: 'table', id: t.id};
+  commit();
+}
+function addElement(kind) {
+  const room = curRoom(), d = ELEMS[kind];
+  const e = {id: uid(), room: room.id, kind, label: null, x: 0, y: 0, w: d.w, h: d.h, rot: 0};
+  if (kind === 'door' || kind === 'exit') { e.x = snapV(room.w / 2); e.y = room.h - e.h / 2; }
+  else placeFree(e, room, x => elemPoly(x));
+  S.elements.push(e);
+  UI.sel = {type: 'el', id: e.id};
+  commit();
+}
+function quickLayout(room, q) {
+  const p = PRESETS[q.preset]; if (!p) return {n: 0};
+  const gap = Math.max(0, num(q.gap, 90)), margin = Math.max(0, num(q.margin, 60));
+  const want = Math.floor(num(q.count, Infinity));
+  if (q.replace) S.tables = S.tables.filter(t => t.room !== room.id);
+  const tm = mkTable(p, room.id);
+  const fp = footprint(tm), xs = fp.map(a => a[0]), ys = fp.map(a => a[1]);
+  const minx = Math.min(...xs), miny = Math.min(...ys), fw = Math.max(...xs) - minx, fh = Math.max(...ys) - miny;
+  const aw = room.w - 2 * margin, ah = room.h - 2 * margin;
+  if (aw < fw || ah < fh) return {n: 0, why: 'Rommet er for lite for denne bordtypen.'};
+  const stag = q.stagger && p.shape === 'round';
+  const px = fw + gap, py = stag ? px * Math.sqrt(3) / 2 : fh + gap;
+  const cols = Math.floor((aw - fw) / px) + 1, rows = Math.floor((ah - fh) / py) + 1;
+  const shiftFits = (cols - 1) * px + fw + px / 2 <= aw;
+  const usedW = (cols - 1) * px + fw + (stag && rows > 1 && shiftFits ? px / 2 : 0);
+  const x0 = margin + (aw - usedW) / 2, y0 = margin + (ah - ((rows - 1) * py + fh)) / 2;
+  const obst = obstacles(room, null, gap / 2), cells = [];
+  for (let r = 0; r < rows; r++) {
+    const odd = stag && r % 2 === 1, shift = odd && shiftFits ? px / 2 : odd ? px / 2 : 0;
+    const nc = odd && !shiftFits ? cols - 1 : cols;
+    for (let c = 0; c < nc; c++) {
+      tm.x = x0 + shift + c * px - minx; tm.y = y0 + r * py - miny;
+      const f = footprint(tm);
+      if (f.some(([x, y]) => x < -1 || y < -1 || x > room.w + 1 || y > room.h + 1)) continue;
+      if (obst.some(o => polyIntersect(f, o))) continue;
+      cells.push({x: tm.x, y: tm.y});
+    }
+  }
+  const take = cells.slice(0, Number.isFinite(want) ? Math.max(0, want) : cells.length);
+  let n = nextNum();
+  for (const c of take) { const t = mkTable(p, room.id); t.x = snapV(c.x); t.y = snapV(c.y); t.num = n++; S.tables.push(t); }
+  return {n: take.length, short: Number.isFinite(want) && want > cells.length ? want - cells.length : 0, seats: take.length * seatCount(tm)};
+}
+function renumber() {
+  let n = 1;
+  for (const r of S.rooms) {
+    const ts = tablesIn(r.id).sort((a, b) => a.y - b.y), rows = [];
+    for (const t of ts) { const row = rows[rows.length - 1]; if (row && t.y - row[0].y < 120) row.push(t); else rows.push([t]); }
+    rows.forEach(row => row.sort((a, b) => a.x - b.x).forEach(t => { t.num = n++; }));
+  }
+}
+function selItem() {
+  if (!UI.sel) return null;
+  if (UI.sel.type === 'table') { const o = tableById(UI.sel.id); return o ? {kind: 'table', o} : null; }
+  const o = S.elements.find(e => e.id === UI.sel.id); return o ? {kind: 'el', o} : null;
+}
+function delSel() {
+  const it = selItem(); if (!it) return;
+  if (it.kind === 'table') {
+    const n = seatMap().get(it.o.id).filter(Boolean).length;
+    if (n && !confirm(`${tName(it.o)} har ${plural(n, 'deltaker', 'deltakere')}. Slette bordet likevel? De mister plassen.`)) return;
+    S.tables = S.tables.filter(t => t.id !== it.o.id);
+  } else S.elements = S.elements.filter(e => e.id !== it.o.id);
+  UI.sel = null; commit();
+}
+function dupSel() {
+  const it = selItem(); if (!it) return;
+  const room = curRoom(), c = {...JSON.parse(JSON.stringify(it.o)), id: uid()};
+  if (it.kind === 'table') { c.num = nextNum(); c.name = ''; placeFree(c, room, x => footprint(x)); S.tables.push(c); UI.sel = {type: 'table', id: c.id}; }
+  else { placeFree(c, room, x => elemPoly(x)); S.elements.push(c); UI.sel = {type: 'el', id: c.id}; }
+  commit();
+}
+
+/* ================= Kontroll av rommet ================= */
+function computeIssues(room) {
+  const ts = tablesIn(room.id), flags = new Map(), list = [];
+  const add = (lvl, msg, ids) => { list.push({lvl, msg, id: ids[0]}); ids.forEach(id => { if (flags.get(id) !== 'bad') flags.set(id, lvl); }); };
+  const top = ts.map(t => footprint(t, 0)), fp = ts.map(t => footprint(t)), rad = fp.map((p, i) => polyR(p, ts[i].x, ts[i].y));
+  const aisle = S.settings.aisle;
+  const obst = elementsIn(room.id).filter(e => e.kind !== 'text');
+  for (let i = 0; i < ts.length; i++) {
+    const t = ts[i];
+    if (top[i].some(([x, y]) => x < -0.5 || y < -0.5 || x > room.w + .5 || y > room.h + .5)) add('bad', `${tName(t)} står utenfor veggene`, [t.id]);
+    else if (fp[i].some(([x, y]) => x < -1 || y < -1 || x > room.w + 1 || y > room.h + 1)) add('warn', `${tName(t)}: stolene går inn i veggen`, [t.id]);
+    for (let j = i + 1; j < ts.length; j++) {
+      const u = ts[j];
+      if (Math.hypot(t.x - u.x, t.y - u.y) - rad[i] - rad[j] > aisle) continue;
+      if (polyIntersect(top[i], top[j])) { add('bad', `${tName(t)} og ${tName(u)} overlapper`, [t.id, u.id]); continue; }
+      const d = polyDist(fp[i], fp[j]);
+      if (d < aisle) add('warn', d <= 0 ? `For trangt mellom ${tName(t)} og ${tName(u)}: stolene kommer borti hverandre` : `Smal gang mellom ${tName(t)} og ${tName(u)} (${Math.round(d)} cm)`, [t.id, u.id]);
+    }
+    for (const e of obst) if (polyIntersect(fp[i], elemPoly(e))) add('warn', `${tName(t)} står for nær ${(e.label || ELEMS[e.kind].label).toLowerCase()}`, [t.id]);
+  }
+  if (room.max) {
+    const seats = ts.reduce((s, t) => s + seatCount(t), 0), sm = seatMap(), pl = ts.reduce((s, t) => s + sm.get(t.id).filter(Boolean).length, 0);
+    if (pl > room.max) list.unshift({lvl: 'bad', msg: `${pl} deltakere er plassert, men maks antall personer i ${room.name} er ${room.max}`});
+    else if (seats > room.max) list.unshift({lvl: 'warn', msg: `${room.name} har ${seats} plasser, men maks antall personer er ${room.max}`});
+  }
+  return {list, flags, bad: list.some(x => x.lvl === 'bad')};
+}
+
+/* ================= Tegning (SVG) ================= */
+const defsSvg = pid => `<defs><pattern id="${pid}h" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#efece6"/><path d="M0 0V24" stroke="#a39d92" stroke-width="5"/></pattern><pattern id="${pid}c" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#f2efe8"/><rect width="50" height="50" fill="#d9d3c6"/><rect x="50" y="50" width="50" height="50" fill="#d9d3c6"/></pattern></defs>`;
+const normDeg = d => { d = ((d % 180) + 180) % 180; return d > 90 ? d - 180 : d; };
+function rayPolyT(sx, sy, ux, uy, P) {
+  let tmin = Infinity;
+  for (let i = 0; i < P.length; i++) {
+    const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length], ex = x2 - x1, ey = y2 - y1, den = ux * ey - uy * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((x1 - sx) * ey - (y1 - sy) * ex) / den, s = ((x1 - sx) * uy - (y1 - sy) * ux) / den;
+    if (t > 0 && s >= 0 && s <= 1 && t < tmin) tmin = t;
+  }
+  return tmin;
+}
+/* Hvor langt et navn kan gå ut fra stolen før det treffer vegg, scene eller nabobordet (som deler gangen) */
+function nameSpaces(room) {
+  const ts = tablesIn(room.id), polys = ts.map(t => footprint(t, CHAIR_OFF + CHAIR_R));
+  const els = elementsIn(room.id).filter(e => !['text', 'dance', 'door', 'exit', 'block'].includes(e.kind)).map(e => elemPoly(e));
+  const res = new Map();
+  ts.forEach((t, ti) => res.set(t.id, seatWorld(t).map(p => {
+    const ux = Math.cos(p.a), uy = Math.sin(p.a), sx = p.x + ux * (CHAIR_R + 3), sy = p.y + uy * (CHAIR_R + 3);
+    let d = 600;
+    if (ux > 1e-6) d = Math.min(d, (room.w - sx) / ux); else if (ux < -1e-6) d = Math.min(d, -sx / ux);
+    if (uy > 1e-6) d = Math.min(d, (room.h - sy) / uy); else if (uy < -1e-6) d = Math.min(d, -sy / uy);
+    for (const P of els) d = Math.min(d, rayPolyT(sx, sy, ux, uy, P));
+    polys.forEach((P, j) => { if (j !== ti) d = Math.min(d, rayPolyT(sx, sy, ux, uy, P) / 2); });
+    return Math.max(0, d - 4);
+  })));
+  return res;
+}
+/* Velger fullt navn, «Fornavn E.» eller bare fornavn, og krymper skrifta litt om nødvendig */
+function fitName(g, mode, avail, fs) {
+  const cw = .54, cands = mode === 'short' ? [shortName(g), g.first || g.last] : [fullName(g), shortName(g), g.first || g.last];
+  for (let i = 0; i < cands.length; i++) {
+    const s = cands[i], need = Math.max(1, s.length) * cw * fs;
+    if (need <= avail) return {s, fs, cut: i > 0};
+    if (need * .78 <= avail) return {s, fs: avail / (Math.max(1, s.length) * cw), cut: i > 0};
+  }
+  return {s: '', fs, cut: true, hidden: true};
+}
+
+function tableMarkup(t, occ, o) {
+  const pts = seatLocal(t), n = pts.length, rr = t.rot * Math.PI / 180, cs = Math.cos(rr), sn = Math.sin(rr);
+  const rot = p => ({x: p.x * cs - p.y * sn, y: p.x * sn + p.y * cs});
+  const flag = o.issues && o.issues.flags.get(t.id);
+  const isSel = o.screen && ((UI.tab === 'rom' && UI.sel && UI.sel.id === t.id) || (UI.tab === 'plassering' && UI.card === t.id));
+  const hl = o.highlight === t.id, faded = o.highlight && !hl;
+  let a = '', b = '';
+  if (isSel || hl) {
+    const pad = CHAIR_OFF + CHAIR_R + 10, sw = hl ? 10 : 4, da = hl ? '' : ' stroke-dasharray="14 9"';
+    a += t.shape === 'round'
+      ? `<circle r="${t.w / 2 + pad}" fill="${ACC}" fill-opacity=".12" stroke="${ACC}" stroke-width="${sw}"${da}/>`
+      : `<rect x="${-t.w / 2 - pad}" y="${-t.h / 2 - pad}" width="${t.w + 2 * pad}" height="${t.h + 2 * pad}" rx="${pad * .6}" fill="${ACC}" fill-opacity=".12" stroke="${ACC}" stroke-width="${sw}"${da}/>`;
+  }
+  pts.forEach((p, i) => {
+    const g = occ[i];
+    if (g && !o.mini) {
+      a += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${CHAIR_R}" fill="${groupColor(g.group)}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>`;
+      if (o.screen && UI.gsel.includes(g.id)) a += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${CHAIR_R + 9}" fill="none" stroke="${ACC}" stroke-width="7"/>`;
+    } else if (g) a += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${CHAIR_R}" fill="#b9b2a3"/>`;
+    else a += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${CHAIR_R - 1}" fill="#fff" stroke="#8d8676" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  });
+  const stroke = flag === 'bad' ? '#c0392b' : flag === 'warn' ? '#d08a1e' : '#6d5a3d', sw = flag ? 8 : 3;
+  a += t.shape === 'round'
+    ? `<circle r="${t.w / 2}" fill="#efe3cc" stroke="${stroke}" stroke-width="${sw}"/>`
+    : `<rect x="${-t.w / 2}" y="${-t.h / 2}" width="${t.w}" height="${t.h}" rx="5" fill="#efe3cc" stroke="${stroke}" stroke-width="${sw}"/>`;
+  if (!o.mini) pts.forEach((p, i) => {
+    const g = occ[i], q = rot(p);
+    if (g) b += `<text x="${r1(q.x)}" y="${r1(q.y)}" font-size="${r1(CHAIR_R * .8)}" font-weight="700" fill="${inkOn(groupColor(g.group))}" text-anchor="middle" dominant-baseline="central">${esc(initials(g))}</text>`;
+    else b += `<text x="${r1(q.x)}" y="${r1(q.y)}" font-size="${r1(CHAIR_R * .72)}" fill="#8d8676" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
+  });
+  if (o.names && o.names !== 'none' && !o.mini) {
+    const fs0 = o.nameFs || 13, sp = o.space && o.space.get(t.id);
+    pts.forEach((p, i) => {
+      const g = occ[i]; if (!g) return;
+      const f = fitName(g, o.names, sp ? sp[i] : 400, fs0);
+      if (o.stats) { o.stats.n++; if (f.hidden) o.stats.hidden++; else if (f.cut) o.stats.cut++; }
+      if (f.hidden) return;
+      const fs = f.fs, off = CHAIR_R + 3, q = rot({x: p.x + Math.cos(p.a) * off, y: p.y + Math.sin(p.a) * off});
+      const ang = p.a + rr, c = Math.cos(ang), s = Math.sin(ang), flip = c < -0.01 || (Math.abs(c) <= 0.01 && s > 0);
+      const deg = ang * 180 / Math.PI + (flip ? 180 : 0);
+      b += `<text transform="translate(${r1(q.x)} ${r1(q.y)}) rotate(${r1(deg)})" font-size="${r1(fs)}" fill="#1d2321" text-anchor="${flip ? 'end' : 'start'}" dominant-baseline="central">${esc(f.s)}</text>`;
+    });
+  }
+  const label = t.name || String(t.num);
+  const labRot = t.shape === 'round' ? 0 : normDeg(t.w >= t.h ? t.rot : t.rot + 90);
+  const along = t.shape === 'round' ? t.w * .82 : Math.max(t.w, t.h) * .9, across = t.shape === 'round' ? t.w : Math.min(t.w, t.h);
+  let fs = Math.min(o.labelFs || 48, across * (t.shape === 'round' ? .42 : .62), along / Math.max(1.4, label.length * .6));
+  fs = Math.max(fs, 9);
+  const showCnt = o.screen && !o.mini && n > 0;
+  const cnt = occ.filter(Boolean).length;
+  b += `<g transform="rotate(${labRot})"><text y="${r1(showCnt ? -fs * .2 : 0)}" font-size="${r1(fs)}" font-weight="800" fill="#3b2f1f" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>`;
+  if (showCnt) b += `<text y="${r1(fs * .55)}" font-size="${r1(Math.max(fs * .42, 9))}" font-weight="600" fill="${cnt >= n ? ACC : '#7a6a50'}" text-anchor="middle" dominant-baseline="central">${cnt}/${n}</text>`;
+  b += '</g>';
+  return `<g data-tid="${t.id}" transform="translate(${r1(t.x)} ${r1(t.y)})"${faded ? ' opacity=".4"' : ''}><g transform="rotate(${t.rot})">${a}</g>${b}</g>`;
+}
+function elemMarkup(e, o) {
+  const d = ELEMS[e.kind] || ELEMS.text, lbl = e.label ?? d.label;
+  const sel = o.screen && UI.tab === 'rom' && UI.sel && UI.sel.id === e.id;
+  const fill = d.fill.startsWith('P:') ? `url(#${o.pid}${d.fill.slice(2)})` : d.fill;
+  let s = '';
+  if (e.kind !== 'text') s += `<rect x="${-e.w / 2}" y="${-e.h / 2}" width="${e.w}" height="${e.h}" rx="${d.rx ?? 6}" fill="${fill}" stroke="rgba(0,0,0,.3)" stroke-width="3"/>`;
+  if (sel) s += `<rect x="${-e.w / 2 - 8}" y="${-e.h / 2 - 8}" width="${e.w + 16}" height="${e.h + 16}" rx="10" fill="${e.kind === 'text' ? ACC : 'none'}" fill-opacity=".08" stroke="${ACC}" stroke-width="5" stroke-dasharray="14 9"/>`;
+  if (lbl && !d.nolabel) {
+    const vertical = e.h > e.w * 1.6 && e.kind !== 'text';
+    const L = vertical ? e.h : e.w, H = vertical ? e.w : e.h;
+    const fs = Math.max(8, Math.min(H * .5, 46, L * .9 / (Math.max(2, lbl.length) * .58)));
+    const rr = ((e.rot || 0) % 360 + 360) % 360;
+    let tr = vertical ? -90 : 0;
+    const abs = ((rr + tr) % 360 + 360) % 360;
+    if (abs > 90 && abs <= 270) tr += 180;
+    const halo = d.halo ? ` stroke="#fff" stroke-width="${r1(fs * .28)}" stroke-linejoin="round" paint-order="stroke"` : '';
+    s += `<text transform="rotate(${tr})" font-size="${r1(fs)}" font-weight="700" fill="${d.ink}" text-anchor="middle" dominant-baseline="central"${halo}>${esc(lbl)}</text>`;
+  }
+  return `<g data-eid="${e.id}" transform="translate(${r1(e.x)} ${r1(e.y)}) rotate(${e.rot || 0})">${s}</g>`;
+}
+function roomMarkup(room, o) {
+  const W = room.w, H = room.h;
+  let m = `<rect x="0" y="0" width="${W}" height="${H}" fill="${o.screen ? '#fffdf8' : '#fff'}"/>`;
+  if (!o.mini) {
+    let gp = '';
+    for (let x = 100; x < W; x += 100) gp += `M${x} 0V${H}`;
+    for (let y = 100; y < H; y += 100) gp += `M0 ${y}H${W}`;
+    m += o.screen ? `<path d="${gp}" stroke="#e9e3d6" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"/>` : `<path d="${gp}" stroke="#efefef" stroke-width="2" fill="none"/>`;
+  }
+  for (const e of elementsIn(room.id)) m += elemMarkup(e, o);
+  if (o.names && o.names !== 'none' && !o.mini && !o.space) o.space = nameSpaces(room);
+  const sm = seatMap();
+  for (const t of tablesIn(room.id)) m += tableMarkup(t, sm.get(t.id) || [], o);
+  m += `<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#1d2321" stroke-width="${o.mini ? 14 : 10}"/>`;
+  return m;
+}
+
+/* ================= Kartvisning ================= */
+let mapEl, worldG;
+const V = {};
+function mapSize() { const r = mapEl.getBoundingClientRect(); return {w: r.width, h: r.height}; }
+function fitView(rid) {
+  const room = roomById(rid) || curRoom(), {w, h} = mapSize();
+  if (!w || !h) return;
+  const pad = isPhone() ? 14 : 28, bottom = 34;
+  const s = Math.min((w - 2 * pad) / room.w, (h - 2 * pad - bottom) / room.h);
+  V[room.id] = {s, tx: (w - room.w * s) / 2, ty: (h - bottom - room.h * s) / 2, auto: true, fit: s};
+}
+function view() { if (!V[UI.room]) fitView(UI.room); return V[UI.room] || {s: .2, tx: 0, ty: 0, fit: .2}; }
+function applyView() { const v = view(); worldG.setAttribute('transform', `translate(${r1(v.tx)} ${r1(v.ty)}) scale(${v.s})`); }
+function toWorld(cx, cy) { const r = mapEl.getBoundingClientRect(), v = view(); return {x: (cx - r.left - v.tx) / v.s, y: (cy - r.top - v.ty) / v.s}; }
+const minScale = () => (view().fit || .05) * .35;
+function zoomAt(cx, cy, f) {
+  const r = mapEl.getBoundingClientRect(), v = view(), px = cx - r.left, py = cy - r.top;
+  const ns = clamp(v.s * f, minScale(), MAXS);
+  v.tx = px - (px - v.tx) * ns / v.s; v.ty = py - (py - v.ty) * ns / v.s; v.s = ns; v.auto = false;
+  applyView();
+}
+function renderMap() {
+  const room = curRoom();
+  renderRoomTabs();
+  if (!V[room.id] || V[room.id].auto) fitView(room.id);
+  const iss = computeIssues(room); UI.issues = iss;
+  worldG.innerHTML = roomMarkup(room, {screen: true, issues: iss, pid: 'm', names: UI.tab === 'plassering' ? 'full' : 'none'});
+  applyView();
+  const ts = tablesIn(room.id), sm = seatMap();
+  const seats = ts.reduce((s, t) => s + seatCount(t), 0), placed = ts.reduce((s, t) => s + sm.get(t.id).filter(Boolean).length, 0);
+  let h = `<span class="tn">${fmt(room.w / 100)} × ${fmt(room.h / 100)} m · ${plural(ts.length, 'bord', 'bord')} · ${plural(seats, 'plass', 'plasser')}${S.guests.length ? ` · ${placed} plassert` : ''}</span>`;
+  if (room.max) h += `<span class="tn ${seats > room.max ? 'w' : ''}">Maks ${room.max} pers.</span>`;
+  if (UI.tab === 'rom' && ts.length) h += iss.list.length ? `<button class="${iss.bad ? 'b' : 'w'}" data-act="showIssues">${plural(iss.list.length, 'varsel', 'varsler')}</button>` : '<span class="g">Ingen varsler</span>';
+  $('#mapStatus').innerHTML = h;
+  const empty = UI.tab === 'rom' && !ts.length && !elementsIn(room.id).length;
+  const eh = $('#emptyHint'); eh.hidden = !empty;
+  if (empty) eh.innerHTML = `<p><b>Tomt rom.</b> Sett størrelsen på rommet og legg til bord ${isPhone() ? 'under' : 'til venstre'}. «Hurtigoppsett» fyller rommet med bord.</p><button class="btn sm" data-act="example">Prøv med eksempel</button>`;
+  const bn = $('#selBanner'), gs = selGuests();
+  bn.hidden = !(UI.tab === 'plassering' && gs.length);
+  if (!bn.hidden) {
+    const one = gs.length === 1 ? gs[0] : null;
+    bn.innerHTML = `<span><b>${one ? esc(fullName(one)) : gs.length + ' personer'}</b> valgt. Trykk på ${one ? 'en plass eller et bord' : 'et bord'}.</span>${gs.some(g => g.t) ? '<button class="btn" data-act="unseatSel">Fjern fra plass</button>' : ''}<button class="btn" data-act="clearSel">Avbryt</button>`;
+  }
+}
+function renderRoomTabs() {
+  const show = S.rooms.length > 1 || UI.tab === 'rom';
+  $('#roomTabs').innerHTML = show ? S.rooms.map(r => `<button class="rt" data-act="room" data-id="${r.id}" aria-pressed="${r.id === UI.room}">${esc(r.name)}</button>`).join('') + (UI.tab === 'rom' ? '<button class="rt add" data-act="roomAdd">+ Rom</button>' : '') : '';
+}
+
+/* Peker: panorering, zoom, dra og trykk */
+const PT = new Map(); let G0 = null;
+function hitTest(w, ptype) {
+  const v = view(), tol = (ptype === 'touch' ? 16 : ptype === 'pen' ? 10 : 6) / v.s;
+  const ts = tablesIn(UI.room);
+  if (UI.tab === 'plassering') {
+    let best = null, bd = Infinity; const sm = seatMap();
+    for (const t of ts) seatWorld(t).forEach((p, i) => { const d = Math.hypot(p.x - w.x, p.y - w.y); if (d < bd) { bd = d; best = {type: 'seat', t, o: t, s: i, g: sm.get(t.id)[i]}; } });
+    if (best && bd <= Math.max(CHAIR_R * 1.1, Math.min(tol, CHAIR_R * 1.7))) return best;
+  }
+  for (let i = ts.length - 1; i >= 0; i--) if (pointInPoly(w.x, w.y, footprint(ts[i], CHAIR_OFF + CHAIR_R, Math.min(tol, 40)))) return {type: 'table', t: ts[i], o: ts[i]};
+  const es = elementsIn(UI.room);
+  for (let i = es.length - 1; i >= 0; i--) if (pointInPoly(w.x, w.y, elemPoly(es[i], Math.min(tol, 30)))) return {type: 'el', o: es[i]};
+  return null;
+}
+function onDown(e) {
+  if (e.button && e.button !== 0) return;
+  try { mapEl.setPointerCapture(e.pointerId); } catch {}
+  PT.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (PT.size === 2) {
+    if (G0 && G0.drag === 'item' && G0.moved) { Object.assign(G0.obj, G0.orig); renderMap(); }
+    hideGhost();
+    const [a, b] = [...PT.values()];
+    G0 = {type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, v0: {...view()}};
+    return;
+  }
+  if (PT.size > 2) return;
+  const w = toWorld(e.clientX, e.clientY), hit = hitTest(w, e.pointerType);
+  G0 = {type: 'press', id: e.pointerId, sx: e.clientX, sy: e.clientY, w, hit, ptype: e.pointerType, moved: false, v0: {...view()}};
+  if (UI.tab === 'rom' && hit && (hit.type === 'table' || hit.type === 'el')) {
+    const isSel = UI.sel && UI.sel.id === hit.o.id;
+    if (e.pointerType === 'mouse' || isSel) { G0.drag = 'item'; G0.obj = hit.o; G0.orig = {x: hit.o.x, y: hit.o.y}; G0.off = {x: w.x - hit.o.x, y: w.y - hit.o.y}; }
+  }
+  if (UI.tab === 'plassering' && hit && hit.type === 'seat' && hit.g && e.pointerType === 'mouse') G0.drag = 'guest';
+}
+function onMove(e) {
+  if (!PT.has(e.pointerId)) return;
+  PT.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (!G0) return;
+  if (G0.type === 'pinch') {
+    if (PT.size < 2) return;
+    const [a, b] = [...PT.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+    const r = mapEl.getBoundingClientRect(), v = view(), v0 = G0.v0;
+    const wx = (G0.m0.x - r.left - v0.tx) / v0.s, wy = (G0.m0.y - r.top - v0.ty) / v0.s;
+    const ns = clamp(v0.s * d / G0.d0, minScale(), MAXS);
+    v.s = ns; v.tx = m.x - r.left - wx * ns; v.ty = m.y - r.top - wy * ns; v.auto = false;
+    applyView(); return;
+  }
+  if (e.pointerId !== G0.id) return;
+  const dx = e.clientX - G0.sx, dy = e.clientY - G0.sy;
+  if (!G0.moved && Math.hypot(dx, dy) < (G0.ptype === 'mouse' ? 4 : 9)) return;
+  G0.moved = true;
+  mapEl.classList.add('dragging');
+  if (G0.drag === 'item') {
+    const w = toWorld(e.clientX, e.clientY), o = G0.obj, room = curRoom();
+    o.x = clamp(snapV(w.x - G0.off.x), -300, room.w + 300); o.y = clamp(snapV(w.y - G0.off.y), -300, room.h + 300);
+    const g = worldG.querySelector(`[data-tid="${o.id}"],[data-eid="${o.id}"]`);
+    if (g) g.setAttribute('transform', g.dataset.eid ? `translate(${o.x} ${o.y}) rotate(${o.rot || 0})` : `translate(${o.x} ${o.y})`);
+    return;
+  }
+  if (G0.drag === 'guest') { showGhost(fullName(G0.hit.g), e.clientX, e.clientY); return; }
+  const v = view(); v.tx = G0.v0.tx + dx; v.ty = G0.v0.ty + dy; v.auto = false; applyView();
+}
+function onUp(e) {
+  PT.delete(e.pointerId);
+  mapEl.classList.remove('dragging');
+  if (!G0) return;
+  if (G0.type === 'pinch') { if (!PT.size) G0 = null; return; }
+  if (e.pointerId !== G0.id) return;
+  const g = G0; G0 = null;
+  if (g.drag === 'item' && g.moved) { if (g.obj.x !== g.orig.x || g.obj.y !== g.orig.y) { UI.sel = {type: g.hit.type, id: g.obj.id}; commit(); } else renderMap(); return; }
+  if (g.drag === 'guest' && g.moved) { hideGhost(); dropGuests([g.hit.g], e.clientX, e.clientY); return; }
+  if (!g.moved) onTap(g.hit);
+}
+function onCancel(e) {
+  PT.delete(e.pointerId);
+  if (G0 && G0.drag === 'item' && G0.moved) { Object.assign(G0.obj, G0.orig); scheduleRender(); }
+  hideGhost(); G0 = null; mapEl.classList.remove('dragging');
+}
+function onWheel(e) {
+  e.preventDefault();
+  const m = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * m, dy = e.deltaY * m;
+  const wheel = e.deltaMode !== 0 || (!e.deltaX && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50);
+  if (e.ctrlKey || e.metaKey || wheel) zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? .012 : .0018)));
+  else { const v = view(); v.tx -= dx; v.ty -= dy; v.auto = false; applyView(); }
+}
+function onTap(hit) {
+  if (UI.tab === 'rom') {
+    UI.sel = hit && (hit.type === 'table' || hit.type === 'el') ? {type: hit.type, id: hit.o.id} : null;
+    scheduleRender();
+    if (UI.sel) revealPanel();
+    return;
+  }
+  if (UI.tab !== 'plassering') return;
+  const gs = selGuests();
+  if (!hit || hit.type === 'el') { UI.gsel = []; UI.card = null; scheduleRender(); return; }
+  if (hit.type === 'seat') {
+    if (gs.length) {
+      if (gs.length === 1) placeAt(hit.t, hit.s, gs[0]);
+      else { const left = placeMany(hit.t, hit.s, gs); if (left) toast(`Bordet ble fullt. ${plural(left, 'person', 'personer')} fikk ikke plass.`); }
+      UI.gsel = []; UI.card = hit.t.id; commit(); return;
+    }
+    if (hit.g) { UI.gsel = [hit.g.id]; UI.card = hit.t.id; scheduleRender(); revealPanel(); return; }
+    UI.card = hit.t.id; scheduleRender(); revealPanel(); return;
+  }
+  if (hit.type === 'table') {
+    if (gs.length) {
+      const left = placeMany(hit.t, null, gs);
+      UI.gsel = []; UI.card = hit.t.id; commit();
+      toast(left ? `Bordet ble fullt. ${plural(left, 'person', 'personer')} fikk ikke plass.` : `Plassert ved ${tName(hit.t)}`);
+      return;
+    }
+    UI.card = hit.t.id; scheduleRender(); revealPanel();
+  }
+}
+function revealPanel() {
+  if (!isPhone()) return;
+  requestAnimationFrame(() => {
+    const side = $('#side'), mh = $('#mapWrap').offsetHeight;
+    const y = side.getBoundingClientRect().top + scrollY - mh - 4;
+    if (scrollY > y + 4) scrollTo({top: Math.max(0, y), behavior: 'smooth'});
+  });
+}
+const selGuests = () => UI.gsel.map(guestById).filter(Boolean);
+function dropGuests(guests, cx, cy) {
+  const el = document.elementFromPoint(cx, cy);
+  if (el && mapEl.contains(el)) {
+    const hit = hitTest(toWorld(cx, cy), 'mouse');
+    if (hit && hit.type === 'seat') { if (guests.length === 1) placeAt(hit.t, hit.s, guests[0]); else placeMany(hit.t, hit.s, guests); UI.card = hit.t.id; UI.gsel = []; commit(); return; }
+    if (hit && hit.type === 'table') { const left = placeMany(hit.t, null, guests); UI.card = hit.t.id; UI.gsel = []; commit(); if (left) toast(`Bordet ble fullt. ${plural(left, 'person', 'personer')} fikk ikke plass.`); return; }
+    return;
+  }
+  if (el && $('#side').contains(el)) { guests.forEach(unseat); UI.gsel = []; commit(); }
+}
+function showGhost(text, x, y) { const g = $('#ghost'); g.hidden = false; g.textContent = text; g.style.left = x + 'px'; g.style.top = y + 'px'; }
+function hideGhost() { $('#ghost').hidden = true; }
+
+/* Dra fra lista (mus) */
+let LD = null, suppressClick = false;
+function listDown(e) {
+  const row = e.target.closest('.prow'); if (!row || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input')) return;
+  LD = {id: row.dataset.gid, sx: e.clientX, sy: e.clientY, moved: false};
+}
+function listMove(e) {
+  if (!LD) return;
+  if (!LD.moved && Math.hypot(e.clientX - LD.sx, e.clientY - LD.sy) < 6) return;
+  LD.moved = true;
+  const ids = UI.gsel.includes(LD.id) ? UI.gsel : [LD.id];
+  showGhost(ids.length > 1 ? `${ids.length} personer` : fullName(guestById(LD.id)), e.clientX, e.clientY);
+}
+function listUp(e) {
+  if (!LD) return;
+  const d = LD; LD = null;
+  if (!d.moved) return;
+  hideGhost(); suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+  const ids = UI.gsel.includes(d.id) ? UI.gsel : [d.id];
+  dropGuests(ids.map(guestById).filter(Boolean), e.clientX, e.clientY);
+}
+
+/* ================= Rendering ================= */
+/* Tegn ikke panelet på nytt mens en knapp holdes nede, ellers forsvinner klikket (felt endres ved blur rett før klikket) */
+let rq = 0, ptrDown = false, pendingR = false;
+addEventListener('pointerdown', () => { ptrDown = true; }, true);
+const ptrEnd = () => { ptrDown = false; if (pendingR) { pendingR = false; setTimeout(scheduleRender, 0); } };
+addEventListener('pointerup', ptrEnd, true);
+addEventListener('pointercancel', ptrEnd, true);
+addEventListener('blur', ptrEnd);
+function scheduleRender() {
+  if (ptrDown && !G0) { if (!pendingR) { pendingR = true; setTimeout(() => { if (pendingR) ptrEnd(); }, 1500); } return; }
+  if (rq) return;
+  rq = requestAnimationFrame(() => { rq = 0; renderAll(); });
+}
+function preserveFocus(fn) {
+  const a = document.activeElement, id = a && a.id; let st = null, en = null;
+  try { st = a.selectionStart; en = a.selectionEnd; } catch {}
+  const side = $('#side'), sc = side.scrollTop;
+  fn();
+  if (id && document.activeElement !== a) { const b = document.getElementById(id); if (b && b !== a) { b.focus({preventScroll: true}); try { if (st != null) b.setSelectionRange(st, en); } catch {} } }
+  side.scrollTop = sc;
+}
+function renderAll() {
+  afterLoad();
+  preserveFocus(() => { renderHeader(); renderSide(); renderMain(); });
+}
+const TABS = [['rom', 'Rom og bord', I.rom], ['deltakere', 'Deltakere', I.folk], ['plassering', 'Plassering', I.plass], ['utskrift', 'Utskrift', I.print]];
+function renderHeader() {
+  const n = $('#evName'); if (document.activeElement !== n) n.value = S.name;
+  const d = $('#evDate'); if (document.activeElement !== d) d.value = S.date || '';
+  const badge = k => k === 'deltakere' && S.guests.length ? ` <span class="n">${S.guests.length}</span>` : '';
+  const html = TABS.map(([k, l, i]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${UI.tab === k}">${i}<span class="t">${l}</span>${badge(k)}</button>`).join('');
+  $('#tabsTop').innerHTML = html;
+  $('#tabsBottom').innerHTML = TABS.map(([k, l, i]) => `<button class="tab" data-tab="${k}" aria-selected="${UI.tab === k}">${i}<span>${k === 'rom' ? 'Rom' : l}</span></button>`).join('');
+  $('#bUndo').disabled = !past.length; $('#bRedo').disabled = !future.length;
+  document.body.dataset.view = UI.tab;
+  document.title = (S.name ? S.name + ' – ' : '') + 'Bordkart';
+  $('#dlGroups').innerHTML = groupList().map(g => `<option value="${esc(g.name)}">`).join('');
+  const diets = new Set(['Vegetar', 'Vegan', 'Glutenfri', 'Laktosefri', 'Nøtteallergi', 'Skalldyrallergi', 'Pescetarianer', 'Uten svinekjøtt']);
+  S.guests.forEach(g => g.diet && diets.add(g.diet));
+  $('#dlDiets').innerHTML = [...diets].map(x => `<option value="${esc(x)}">`).join('');
+}
+function renderSide() {
+  for (const [k] of TABS) $('#p-' + k).hidden = k !== UI.tab;
+  ({rom: renderRom, deltakere: renderDelt, plassering: renderPlass, utskrift: renderUtskr})[UI.tab]();
+}
+function renderMain() {
+  if (UI.tab === 'rom' || UI.tab === 'plassering') renderMap();
+  else if (UI.tab === 'deltakere') renderGuests();
+  else renderPreview();
+}
+const det = (key, title, body, open = true) => `<details class="box" data-d="${key}" ${(UI.open[key] ?? open) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
+const seg = (act, key, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="${act}" data-k="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
+
+/* ---------- Panel: Rom og bord ---------- */
+function presetIcon(p) {
+  const t = mkTable(p, ''), pts = seatLocal(t);
+  const ex = Math.max(t.w, t.h) / 2 + CHAIR_OFF + CHAIR_R + 4, ey = (t.shape === 'round' ? ex : t.h / 2 + CHAIR_OFF + CHAIR_R + 4);
+  const vb = `${-ex} ${-Math.max(ey, ex * .55)} ${2 * ex} ${2 * Math.max(ey, ex * .55)}`;
+  const top = t.shape === 'round' ? `<circle r="${t.w / 2}" fill="#efe3cc" stroke="#6d5a3d" stroke-width="${ex / 20}"/>` : `<rect x="${-t.w / 2}" y="${-t.h / 2}" width="${t.w}" height="${t.h}" fill="#efe3cc" stroke="#6d5a3d" stroke-width="${ex / 20}"/>`;
+  return `<svg viewBox="${vb}" aria-hidden="true">${pts.map(q => `<circle cx="${q.x}" cy="${q.y}" r="${CHAIR_R}" fill="${ACC}" opacity=".75"/>`).join('')}${top}</svg>`;
+}
+function renderRom() {
+  const room = curRoom(), it = selItem(), iss = UI.issues || computeIssues(room);
+  let h = '';
+  if (it) h += it.kind === 'table' ? tableProps(it.o) : elemProps(it.o);
+  if (iss.list.length) h += `<div class="box" id="issuesBox"><h3>Kontroll av rommet</h3><ul class="warnlist">${iss.list.map(x => `<li class="${x.lvl}">${x.id ? `<button data-act="selTable" data-id="${x.id}">${esc(x.msg)}</button>` : esc(x.msg)}</li>`).join('')}</ul><p class="hint">Gangen bak stolene skal være minst ${S.settings.aisle} cm. Dette kan endres under Innstillinger.</p></div>`;
+  h += det('room', 'Rommet', `
+    <label class="f">Navn<input id="rmName" value="${esc(room.name)}" data-ch="roomName" autocomplete="off"></label>
+    <div class="row2"><label class="f">Bredde (m)<input id="rmW" inputmode="decimal" value="${fmt(room.w / 100, 2)}" data-ch="roomW"></label><label class="f">Lengde (m)<input id="rmH" inputmode="decimal" value="${fmt(room.h / 100, 2)}" data-ch="roomH"></label></div>
+    <label class="f">Maks antall personer <span class="opt">Valgfritt. Står i branndokumentasjonen eller hos utleier.</span><input id="rmMax" inputmode="numeric" value="${room.max ?? ''}" placeholder="Ikke satt" data-ch="roomMax"></label>
+    <div class="btns"><button class="btn sm" data-act="roomAdd">+ Nytt rom</button><button class="btn sm" data-act="roomDup">Lag kopi</button>${S.rooms.length > 1 ? '<button class="btn sm danger" data-act="roomDel">Slett rommet</button>' : ''}</div>`);
+  h += det('add', 'Legg til bord', `<div class="presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="preset" data-act="addTable" data-k="${k}">${presetIcon(p)}<span>${esc(p.label)}</span><small>${plural(autoCount(mkTable(p, '')), 'plass', 'plasser')}</small></button>`).join('')}</div><p class="hint">Bordet legges midt i kartet. Dra det dit du vil ha det. Størrelse, form og antall plasser kan endres etterpå.</p>`);
+  const q = UI.qt, qp = PRESETS[q.preset], qs = autoCount(mkTable(qp, ''));
+  const need = S.guests.length && qs ? `<p class="hint">${S.guests.length} deltakere trenger ${Math.ceil(S.guests.length / qs)} slike bord à ${qs} plasser.</p>` : '';
+  h += det('quick', 'Hurtigoppsett', `
+    <p class="hint" style="margin:0 0 10px">Fyller rommet med like bord i rader og går rundt scene, bar og andre elementer.</p>
+    <label class="f">Bordtype<select id="qPreset" data-ui="preset">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}" ${k === q.preset ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label>
+    <div class="row2"><label class="f">Antall bord<input id="qCount" inputmode="numeric" placeholder="Så mange som får plass" value="${esc(q.count)}" data-ui="count"></label><label class="f">Gang mellom bordene (cm)<input id="qGap" inputmode="numeric" value="${esc(q.gap)}" data-ui="gap"></label></div>
+    <label class="f">Avstand til veggene (cm)<input id="qMargin" inputmode="numeric" value="${esc(q.margin)}" data-ui="margin"></label>
+    ${qp.shape === 'round' ? `<label class="chkl"><input type="checkbox" id="qStag" ${q.stagger ? 'checked' : ''} data-ui="stagger"> Forskjøvne rader (får ofte plass til flere runde bord)</label>` : ''}
+    <label class="chkl"><input type="checkbox" id="qRep" ${q.replace ? 'checked' : ''} data-ui="replace"> Fjern bordene som står i rommet nå</label>
+    ${need}<button class="btn pri full mt" data-act="quick">Sett opp bord</button>`, false);
+  h += det('els', 'Scene, bar og annet', `<div class="chips">${Object.entries(ELEMS).map(([k, d]) => `<button class="chip" data-act="addEl" data-k="${k}"><span class="dot" style="background:${d.fill.startsWith('P:') ? (k === 'dance' ? '#d9d3c6' : '#a39d92') : d.fill === 'none' ? '#fff' : d.fill}"></span>${esc(d.label)}</button>`).join('')}</div><p class="hint">Inngang og nødutgang legges ved veggen nederst. Trykk på et element for å endre størrelse, tekst og retning.</p>`, false);
+  const sp = S.settings.spacing, spOpts = [[50, '50 cm – tett'], [55, '55 cm'], [60, '60 cm – vanlig'], [65, '65 cm'], [70, '70 cm – romslig']];
+  if (!spOpts.some(([v]) => v === sp)) spOpts.push([sp, sp + ' cm']);
+  h += det('set', 'Innstillinger', `
+    <label class="f">Plass per person ved bordet<select id="sSpacing" data-ch="spacing">${spOpts.map(([v, l]) => `<option value="${v}" ${v === sp ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Minste gang bak stolene (cm)<input id="sAisle" inputmode="numeric" value="${S.settings.aisle}" data-ch="aisle"></label>
+    <label class="f">Fest til rutenett<select id="sSnap" data-ch="snap">${[[0, 'Av'], [5, '5 cm'], [10, '10 cm'], [25, '25 cm'], [50, '50 cm']].map(([v, l]) => `<option value="${v}" ${v === S.settings.snap ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <button class="btn sm" data-act="renumber">Nummerer bordene på nytt</button>
+    <p class="hint">Antall plasser regnes ut fra bordets omkrets eller sider. Gangen brukes til å varsle om bord som står for tett. Regn med bredere ganger der det skal serveres. Nummereringen går rad for rad, fra venstre mot høyre.</p>`, false);
+  $('#p-rom').innerHTML = h;
+}
+function rotBtns(act, v) { return `<div class="btns rot"><button class="btn sm" data-act="${act}" data-d="-15" aria-label="Roter 15 grader mot klokka">↺ 15°</button><span class="rotv tn">${fmt(((v % 360) + 360) % 360, 0)}°</span><button class="btn sm" data-act="${act}" data-d="15" aria-label="Roter 15 grader med klokka">↻ 15°</button><button class="btn sm" data-act="${act}" data-d="90">90°</button></div>`; }
+function tableProps(t) {
+  const n = seatCount(t), sc = sideCounts(t), round = t.shape === 'round', occ = seatMap().get(t.id).filter(Boolean).length;
+  const sideNames = ['Langside', 'Ende', 'Langside', 'Ende'];
+  return `<div class="box selbox">
+    <div class="selhead"><div><b>${esc(tName(t))}</b> <span class="muted">${plural(n, 'plass', 'plasser')}${occ ? `, ${occ} i bruk` : ''}</span></div><button class="x" data-act="deselect" aria-label="Lukk">${I.x}</button></div>
+    <div class="row2"><label class="f">Nummer<input id="tNum" inputmode="numeric" value="${t.num}" data-ch="tNum"></label><label class="f">Eget navn<input id="tName" value="${esc(t.name)}" placeholder="Bord ${t.num}" data-ch="tName" autocomplete="off"></label></div>
+    <p class="lbl">Form</p>${seg('tShape', 'shape', t.shape, [['round', 'Rundt'], ['rect', 'Rektangulært']])}
+    ${round ? `<label class="f mt">Diameter (cm)<input id="tW" inputmode="numeric" value="${t.w}" data-ch="tW"></label>`
+      : `<div class="row2 mt"><label class="f">Lengde (cm)<input id="tW" inputmode="numeric" value="${t.w}" data-ch="tW"></label><label class="f">Bredde (cm)<input id="tH" inputmode="numeric" value="${t.h}" data-ch="tH"></label></div>
+      <p class="lbl">Stoler langs sidene</p><div class="sides">${[0, 1, 2, 3].map(i => `<button class="s${i}" data-act="tSide" data-i="${i}" aria-pressed="${!!t.sides[i]}" aria-label="${sideNames[i]} ${i < 2 ? 1 : 2}: ${t.sides[i] ? sc[i] + ' stoler' : 'av'}">${t.sides[i] ? sc[i] : 'Av'}</button>`).join('')}<div class="mini"></div></div>`}
+    <p class="lbl">Antall plasser</p>${seg('tSeats', 'seats', t.fixed == null ? 'auto' : 'fixed', [['auto', `Automatisk${t.fixed == null ? '' : ' (' + autoCount(t) + ')'}`], ['fixed', 'Fast antall']])}
+    ${t.fixed != null ? `<div class="step mt"><button class="ib" data-act="tStep" data-d="-1" aria-label="Én plass færre">${I.minus}</button><input id="tFix" class="inp" inputmode="numeric" value="${t.fixed}" data-ch="tFix" aria-label="Antall plasser"><button class="ib" data-act="tStep" data-d="1" aria-label="Én plass mer">${I.plus}</button></div>` : `<p class="hint">${n} plasser ut fra størrelsen og ${S.settings.spacing} cm per person.</p>`}
+    <p class="lbl mt">Retning</p>${rotBtns('tRot', t.rot)}
+    <label class="f mt">Notat<input id="tNote" value="${esc(t.note || '')}" data-ch="tNote" placeholder="Valgfritt, f.eks. nær scenen" autocomplete="off"></label>
+    <div class="btns"><button class="btn sm" data-act="dup">Lag kopi</button><button class="btn sm danger" data-act="del">Slett bordet</button></div>
+    ${isPhone() ? '' : '<p class="hint">Piltastene flytter bordet, R roterer og Delete sletter.</p>'}</div>`;
+}
+function elemProps(e) {
+  const d = ELEMS[e.kind];
+  return `<div class="box selbox">
+    <div class="selhead"><b>${esc(d.label)}</b><button class="x" data-act="deselect" aria-label="Lukk">${I.x}</button></div>
+    ${d.nolabel ? '' : `<label class="f">Tekst<input id="eLabel" value="${esc(e.label ?? d.label)}" data-ch="eLabel" autocomplete="off"></label>`}
+    <div class="row2"><label class="f">Bredde (cm)<input id="eW" inputmode="numeric" value="${e.w}" data-ch="eW"></label><label class="f">Dybde (cm)<input id="eH" inputmode="numeric" value="${e.h}" data-ch="eH"></label></div>
+    <p class="lbl">Retning</p>${rotBtns('eRot', e.rot || 0)}
+    <div class="btns mt"><button class="btn sm" data-act="dup">Lag kopi</button><button class="btn sm danger" data-act="del">Slett</button></div></div>`;
+}
+
+/* ---------- Panel: Deltakere ---------- */
+function guestOptions(sel) { return S.guests.slice().sort((a, b) => coll.compare(sortKey(a, 'first'), sortKey(b, 'first'))).map(g => `<option value="${g.id}" ${g.id === sel ? 'selected' : ''}>${esc(fullName(g))}${g.group ? ' (' + esc(g.group) + ')' : ''}</option>`).join(''); }
+function renderDelt() {
+  const groups = groupList();
+  let h = `<form class="box" id="addForm" autocomplete="off"><h3>Legg til deltaker</h3>
+    <label class="f">Navn<input id="aName" placeholder="Fornavn Etternavn" enterkeyhint="done" autocapitalize="words"></label>
+    <div class="row2"><label class="f">Gruppe<input id="aGroup" list="dlGroups" placeholder="Avdeling, familie …" value="${esc(UI.lastGroup)}"></label><label class="f">Kost/allergi<input id="aDiet" list="dlDiets" placeholder="Valgfritt"></label></div>
+    <button class="btn pri full" type="submit">${I.plus} Legg til</button></form>`;
+  h += `<div class="box"><h3>Fra Excel</h3><div class="btns col"><button class="btn" data-act="paste">${I.paste} Lim inn fra Excel</button><button class="btn" data-act="csv" ${S.guests.length ? '' : 'disabled'}>${I.dl} Last ned lista til Excel</button></div><p class="hint">Kopier kolonnene med navn (og gjerne gruppe, kost og bord) i Excel og lim dem inn.</p></div>`;
+  h += `<div class="box"><h3>Grupper</h3>${groups.length ? `<div class="chips">${groups.map(g => `<button class="chip" data-act="groupEdit" data-g="${esc(g.name)}"><span class="dot" style="background:${groupColor(g.name)}"></span>${esc(g.name)} <span class="muted tn">${g.n}</span></button>`).join('')}</div><p class="hint">Gruppen gir farge på stolene og brukes av automatisk plassering. Trykk på en gruppe for å endre navn eller farge.</p>` : '<p class="hint" style="margin:0">Skriv inn gruppe på deltakerne, for eksempel avdeling, firma eller familie. Da får de egen farge i kartet og kan plasseres samlet.</p>'}</div>`;
+  const rl = S.rules.map(r => { const a = guestById(r.a), b = guestById(r.b); if (!a || !b) return ''; return `<li><span>${esc(fullName(a))} ${r.type === 'together' ? '<b class="tg">skal sitte med</b>' : '<b class="ap">ikke ved samme bord som</b>'} ${esc(fullName(b))}</span><button class="x" data-act="ruleDel" data-id="${r.id}" aria-label="Slett regelen">${I.x}</button></li>`; }).join('');
+  h += det('rules', `Regler for plassering${S.rules.length ? ` <span class="muted">(${S.rules.length})</span>` : ''}`, S.guests.length < 2 ? '<p class="hint" style="margin:0">Legg inn minst to deltakere først.</p>' : `
+    ${rl ? `<ul class="rules">${rl}</ul>` : '<p class="hint" style="margin:0 0 10px">For eksempel par som skal sitte sammen, eller to som bør sitte ved hvert sitt bord. Automatisk plassering følger reglene.</p>'}
+    <label class="f">Person<select id="rA" class="inp">${guestOptions()}</select></label>
+    ${seg('ruleType', 'rt', UI.ruleType, [['together', 'Skal sitte med'], ['apart', 'Ikke ved samme bord']])}
+    <label class="f mt">Person<select id="rB" class="inp">${guestOptions(S.guests.length > 1 ? S.guests.slice().sort((a, b) => coll.compare(sortKey(a, 'first'), sortKey(b, 'first')))[1].id : '')}</select></label>
+    <button class="btn sm" data-act="ruleAdd">Legg til regel</button>`, false);
+  if (S.guests.length) h += `<div class="box"><button class="btn sm danger" data-act="delAll">${I.trash} Slett alle deltakerne</button></div>`;
+  $('#p-deltakere').innerHTML = h;
+}
+function gMatch(g, q) { if (!q) return true; const hay = norm([g.first, g.last, g.group, g.diet, g.note].join(' ')); return q.split(/\s+/).every(t => hay.includes(t)); }
+function renderGuests() {
+  const q = norm(UI.gq), sm = seatMap();
+  let list = S.guests.filter(g => gMatch(g, q) && (UI.gfilter === 'all' || (UI.gfilter === 'unplaced' && !g.t) || (UI.gfilter === 'placed' && g.t) || (UI.gfilter === 'diet' && g.diet) || (UI.gfilter === 'access' && g.access)));
+  const ts = new Map(S.tables.map(t => [t.id, t]));
+  const by = UI.gsort;
+  list.sort((a, b) => by === 'group' ? coll.compare(a.group || '\uffff', b.group || '\uffff') || coll.compare(sortKey(a, 'last'), sortKey(b, 'last'))
+    : by === 'table' ? ((a.t ? 0 : 1) - (b.t ? 0 : 1)) || (a.t && b.t ? tableOrder(ts.get(a.t), ts.get(b.t)) || a.s - b.s : 0) || coll.compare(sortKey(a, 'last'), sortKey(b, 'last'))
+    : coll.compare(sortKey(a, by), sortKey(b, by)));
+  const th = (k, l) => `<th><button data-act="gsort" data-v="${k}" aria-pressed="${by === k}">${l}</button></th>`;
+  let h = `<div class="gv"><div class="gvhead"><input id="gq" class="inp" type="search" placeholder="Søk etter navn, gruppe, kost …" value="${esc(UI.gq)}" data-ui="gq" aria-label="Søk i deltakerne">
+    <select id="gf" class="inp" data-ui="gfilter" aria-label="Vis">${[['all', 'Alle'], ['unplaced', 'Uten plass'], ['placed', 'Med plass'], ['diet', 'Med kost/allergi'], ['access', 'Trenger tilrettelegging']].map(([v, l]) => `<option value="${v}" ${UI.gfilter === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="muted tn">${list.length === S.guests.length ? plural(S.guests.length, 'deltaker', 'deltakere') : `${list.length} av ${S.guests.length}`}</span></div>`;
+  if (!S.guests.length) h += `<div class="empty"><h2>Ingen deltakere ennå</h2><p>Legg dem inn én og én, eller lim inn hele lista fra Excel. Navn, gruppe og kost/allergi blir med.</p><div class="btns" style="justify-content:center"><button class="btn pri" data-act="paste">${I.paste} Lim inn fra Excel</button><button class="btn" data-act="example">Prøv med eksempel</button></div></div>`;
+  else if (!list.length) h += '<div class="empty"><p>Ingen treff.</p></div>';
+  else h += `<table class="gt"><thead><tr>${th('last', 'Navn')}${th('group', 'Gruppe')}${th('table', 'Bord')}<th>Kost/allergi</th><th>Notat</th></tr></thead><tbody>${list.map(g => {
+    const t = g.t && ts.get(g.t);
+    return `<tr class="gr" data-act="gEdit" data-id="${g.id}" tabindex="0"><td class="nmc">${esc(g.last ? `${g.last}, ${g.first}` : g.first)}${g.access ? ' <span class="tag acc">Tilrettelegging</span>' : ''}</td><td>${g.group ? `<span class="dot" style="background:${groupColor(g.group)}"></span> ${esc(g.group)}` : ''}</td><td>${t ? `${esc(tableTag(t, true))}, plass ${g.s + 1}` : '<span class="unp">Uten plass</span>'}</td><td>${g.diet ? `<span class="tag diet">${esc(g.diet)}</span>` : ''}</td><td>${esc(g.note)}</td></tr>`;
+  }).join('')}</tbody></table><p class="hint">Trykk på en deltaker for å endre navn, gruppe, kost, notat eller bord.</p>`;
+  h += '</div>';
+  $('#guestView').innerHTML = h;
+}
+
+/* ---------- Panel: Plassering ---------- */
+function renderPlass() {
+  const sm = seatMap(), G = S.guests, placed = G.filter(g => g.t).length, seats = S.tables.reduce((s, t) => s + seatCount(t), 0);
+  let h = `<div class="box"><div class="stat"><b class="tn">${placed}</b> av <b class="tn">${G.length}</b> deltakere har plass</div><div class="bar"><i style="width:${G.length ? placed / G.length * 100 : 0}%"></i></div>
+    <p class="hint">${plural(seats, 'plass', 'plasser')} totalt, ${Math.max(0, seats - placed)} ledige.${G.length > seats ? ` <b style="color:var(--bad)">Det mangler ${G.length - seats} plasser.</b>` : ''}</p></div>`;
+  const ct = UI.card && tableById(UI.card);
+  if (ct && ct.room === UI.room) h += tableCard(ct, sm.get(ct.id));
+  if (!S.tables.length) h += `<div class="box"><p class="hint" style="margin:0">Det er ingen bord ennå. Legg til bord under «Rom og bord».</p><button class="btn sm mt" data-tab="rom">Gå til Rom og bord</button></div>`;
+  if (!G.length) h += `<div class="box"><p class="hint" style="margin:0">Det er ingen deltakere ennå.</p><button class="btn sm mt" data-tab="deltakere">Legg inn deltakere</button></div>`;
+  const A = S.auto;
+  if (G.length && S.tables.length) h += det('auto', 'Automatisk plassering', `<div class="radios">
+    ${[['together', 'Hold grupper samlet', 'Avdelinger, familier og venner sitter sammen.'], ['mix', 'Bland gruppene', 'Sprer gruppene på flere bord, så folk blir kjent.'], ['none', 'Fyll bord for bord', 'I samme rekkefølge som deltakerlista.']]
+      .map(([v, t, d]) => `<label class="rad"><input type="radio" name="am" value="${v}" data-ch="autoMode" ${A.mode === v ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>
+    <label class="chkl"><input type="checkbox" id="aKeep" data-ch="autoKeep" ${A.keep ? 'checked' : ''}> Behold plassene som allerede er satt</label>
+    ${S.rooms.length > 1 ? `<label class="f">Bruk bordene i<select id="aScope" data-ch="autoScope"><option value="all" ${A.scope === 'all' ? 'selected' : ''}>Alle rom</option><option value="room" ${A.scope === 'room' ? 'selected' : ''}>Bare ${esc(curRoom().name)}</option></select></label>` : ''}
+    <p class="hint" style="margin:0 0 10px">${S.rules.length ? `Følger ${plural(S.rules.length, 'regel', 'regler')} for hvem som skal sitte sammen.` : 'Regler for hvem som skal sitte sammen, legges inn under Deltakere.'}</p>
+    <div class="btns"><button class="btn pri" data-act="auto">Plasser automatisk</button>${placed ? '<button class="btn danger" data-act="clearAll">Fjern alle plassene</button>' : ''}</div>`);
+  if (G.length) {
+    const q = norm(UI.plq);
+    const list = G.filter(g => (UI.plAll || !g.t) && (!UI.plgroup || (g.group || '') === UI.plgroup) && gMatch(g, q))
+      .sort((a, b) => coll.compare(a.group || '\uffff', b.group || '\uffff') || coll.compare(sortKey(a, 'last'), sortKey(b, 'last')));
+    const unp = G.filter(g => !g.t).length;
+    const groups = groupList().map(gr => ({...gr, u: G.filter(g => g.group === gr.name && (UI.plAll || !g.t)).length})).filter(gr => gr.u);
+    const ts = new Map(S.tables.map(t => [t.id, t]));
+    let last = null, rows = '';
+    for (const g of list) {
+      if ((g.group || '') !== last) { last = g.group || ''; rows += `<li class="gh"><span class="dot" style="background:${groupColor(last)}"></span>${esc(last || 'Uten gruppe')}</li>`; }
+      const on = UI.gsel.includes(g.id), t = g.t && ts.get(g.t);
+      rows += `<li class="prow ${on ? 'on' : ''}" data-act="gpick" data-id="${g.id}" data-gid="${g.id}"><input type="checkbox" data-act="gtoggle" data-id="${g.id}" ${on ? 'checked' : ''} aria-label="Velg ${esc(fullName(g))}"><span class="nm">${esc(fullName(g))}<span class="meta">${t ? esc(tableTag(t)) + ', plass ' + (g.s + 1) : ''}${t && g.diet ? ' · ' : ''}${g.diet ? esc(g.diet) : ''}</span></span>${g.access ? '<span class="tag acc">Tilr.</span>' : ''}</li>`;
+    }
+    h += `<div class="box"><div class="selhead" style="margin-bottom:8px"><b>${UI.plAll ? 'Alle deltakere' : `Uten plass (${unp})`}</b><label class="chkl" style="margin:0;font-size:14px"><input type="checkbox" id="plAll" data-ui="plAll" ${UI.plAll ? 'checked' : ''}> Vis alle</label></div>
+      <input id="plq" class="inp" type="search" placeholder="Søk" value="${esc(UI.plq)}" data-ui="plq" aria-label="Søk i deltakerne">
+      ${groups.length > 1 ? `<div class="chips mt"><button class="chip" data-act="plgroup" data-g="" aria-pressed="${!UI.plgroup}">Alle</button>${groups.map(gr => `<button class="chip" data-act="plgroup" data-g="${esc(gr.name)}" aria-pressed="${UI.plgroup === gr.name}"><span class="dot" style="background:${groupColor(gr.name)}"></span>${esc(gr.name)} <span class="muted tn">${gr.u}</span></button>`).join('')}</div>` : ''}
+      ${list.length ? `<div class="btns mt"><button class="btn sm" data-act="selVisible">Velg alle ${list.length}</button>${UI.gsel.length ? `<button class="btn sm" data-act="clearSel">Fjern valget (${UI.gsel.length})</button>` : ''}</div>` : ''}
+      ${list.length ? `<ul class="plist">${rows}</ul>` : `<p class="hint">${unp || UI.plAll ? 'Ingen treff.' : 'Alle har fått plass.'}</p>`}
+      <p class="hint">Trykk på et navn og så på et bord eller en plass i kartet. Kryss av flere for å plassere dem samlet.${isPhone() ? '' : ' Med mus kan du også dra navnet inn i kartet, eller dra en person fra en plass til en annen.'}</p></div>`;
+  }
+  h += `<div class="box"><button class="btn full" data-act="kiosk">${I.screen} «Finn plassen din»-skjerm</button><p class="hint">Fullskjerm for en iPad ved inngangen. Gjestene skriver navnet sitt og ser bordet sitt.</p></div>`;
+  $('#p-plassering').innerHTML = h;
+}
+function tableCard(t, a) {
+  const gs = UI.gsel.length;
+  return `<div class="box selbox tcard"><div class="selhead"><div><b>${esc(tName(t))}</b> <span class="muted">${a.filter(Boolean).length} av ${a.length} plasser${t.note ? ' · ' + esc(t.note) : ''}</span></div><button class="x" data-act="cardClose" aria-label="Lukk">${I.x}</button></div>
+    <ol>${a.map((g, i) => g
+      ? `<li class="${UI.gsel.includes(g.id) ? 'on' : ''}"><span class="no">${i + 1}</span><span class="dot" style="background:${groupColor(g.group)}"></span><button class="nmb" data-act="gpick" data-id="${g.id}">${esc(fullName(g))}${g.diet ? ` <span class="tag diet">${esc(g.diet)}</span>` : ''}</button><button class="x" data-act="unseat" data-id="${g.id}" aria-label="Fjern ${esc(fullName(g))} fra plassen">${I.x}</button></li>`
+      : `<li class="free ${gs ? 'can' : ''}"><span class="no">${i + 1}</span><button class="nmb" data-act="seatHere" data-t="${t.id}" data-s="${i}" ${gs ? '' : 'disabled'}>${gs ? 'Sett valgt person her' : 'Ledig'}</button></li>`).join('')}</ol>
+    <div class="btns">${gs > 1 ? `<button class="btn sm pri" data-act="fillTable" data-t="${t.id}">Sett de ${gs} valgte her</button>` : ''}${a.some(Boolean) ? `<button class="btn sm danger" data-act="clearTable" data-t="${t.id}">Tøm bordet</button>` : ''}</div></div>`;
+}
+
+/* ---------- Panel: Utskrift ---------- */
+const DOCS = [
+  ['kart', 'Bordkart', 'Kart over rommet med bord og navn. Til veggen eller personalet.', I.map],
+  ['alfa', 'Finn plassen din', 'Alfabetisk navneliste med bord. Til inngangen.', I.list],
+  ['bord', 'Bordlister', 'Hvem som sitter ved hvert bord.', I.tlist],
+  ['kort', 'Bordkort', 'Navnekort til å brette og sette ved plassene.', I.card],
+  ['skilt', 'Bordnummer', 'Skilt med nummer til hvert bord.', I.sign],
+  ['kjokken', 'Kjøkkenliste', 'Antall gjester og spesialkost per bord.', I.chef]
+];
+function renderUtskr() {
+  const P = S.print;
+  let h = `<div class="box"><h3>Hva vil du skrive ut?</h3><div class="docs">${DOCS.map(([k, t, d, i]) => `<button class="doc" data-act="pset" data-k="doc" data-v="${k}" aria-pressed="${P.doc === k}">${i}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div>`;
+  h += `<div class="box"><h3>Valg</h3>${docOptions(P)}</div>`;
+  h += `<div class="box"><button class="btn pri full" data-act="print">${I.print} Skriv ut eller lagre som PDF</button>${P.doc === 'kart' ? `<button class="btn full mt" data-act="png">${I.img} Last ned bordkartet som bilde</button>` : ''}<p class="hint">Vil du ha en PDF, velger du «Lagre som PDF» som skriver. Slå av topptekst og bunntekst i utskriftsvinduet.</p></div>`;
+  h += `<div class="box"><h3>Del og eksporter</h3><div class="btns col"><button class="btn" data-act="csv" ${S.guests.length ? '' : 'disabled'}>${I.dl} Deltakerliste med bord til Excel</button><button class="btn" data-act="saveFile">${I.save} Lagre arrangementet som fil</button><button class="btn" data-act="kiosk">${I.screen} «Finn plassen din»-skjerm</button></div><p class="hint">Fila kan åpnes i Bordkart på en annen PC, iPad eller mobil, så andre kan jobbe videre.</p></div>`;
+  $('#p-utskrift').innerHTML = h;
+}
+function docOptions(P) {
+  const lab = t => `<p class="lbl">${t}</p>`;
+  const paper = `<div class="optrow">${lab('Papir')}${seg('pset', 'paper', P.paper, [['A4', 'A4'], ['A3', 'A3']])}</div>`;
+  const chk = (k, l) => `<label class="chkl"><input type="checkbox" id="pc_${k}" data-pc="${k}" ${P[k] ? 'checked' : ''}> ${l}</label>`;
+  switch (P.doc) {
+    case 'kart': return `${paper}<div class="optrow">${lab('Retning')}${seg('pset', 'orient', P.orient, [['auto', 'Auto'], ['port', 'Stående'], ['land', 'Liggende']])}</div>
+      ${S.rooms.length > 1 ? `<div class="optrow">${lab('Rom')}${seg('pset', 'rooms', P.rooms, [['all', 'Alle rom'], ['cur', esc(curRoom().name)]])}</div>` : ''}
+      <div class="optrow">${lab('Navn ved plassene')}${seg('pset', 'names', P.names, [['full', 'Fullt navn'], ['short', 'Fornavn'], ['none', 'Ingen']])}</div>`;
+    case 'alfa': return `<label class="f">Overskrift<input id="pTitle" value="${esc(P.title)}" data-pc="title" autocomplete="off"></label>
+      <div class="optrow">${lab('Sorter etter')}${seg('pset', 'sort', P.sort, [['last', 'Etternavn'], ['first', 'Fornavn']])}</div>
+      <div class="optrow">${lab('Skriftstørrelse')}${seg('pset', 'size', P.size, [['normal', 'Vanlig'], ['big', 'Stor']])}</div>
+      ${paper}<div class="optrow">${lab('Retning')}${seg('pset', 'orient', P.orient === 'land' ? 'land' : 'port', [['port', 'Stående'], ['land', 'Liggende']])}</div>${chk('alfaMap', 'Vis kart med bordnumrene øverst')}${chk('unplaced', 'Ta med deltakere uten plass')}`;
+    case 'bord': return `<div class="optrow">${lab('Oppsett')}${seg('pset', 'tlayout', P.tlayout, [['kompakt', 'Flere bord per side'], ['side', 'Ett bord per side']])}</div>${paper}<p class="hint">Flere per side passer for personalet. Ett per side kan settes på bordet.</p>`;
+    case 'kort': return `${chk('cardTable', 'Vis bordnummer')}${chk('cardGroup', 'Vis gruppe')}${chk('unplaced', 'Ta med deltakere uten plass')}<p class="hint">Fire kort per A4-ark, sortert bord for bord. Klipp langs den stiplede linja og brett på midten.</p>`;
+    case 'skilt': return `${S.rooms.length > 1 ? chk('signRoom', 'Vis navnet på rommet') : ''}<p class="hint">Ett skilt per A4-ark. Brett på midten, så står det som et telt med nummeret på begge sider.</p>`;
+    case 'kjokken': return `${paper}<p class="hint">Viser antall gjester per bord og hvem som har spesialkost eller allergi.</p>`;
+  }
+  return '';
+}
+
+/* ================= Dokumenter for utskrift ================= */
+const PAPER = {A4: [210, 297], A3: [297, 420]};
+const pageDims = (paper, orient) => { let [w, h] = PAPER[paper] || PAPER.A4; if (orient === 'land') [w, h] = [h, w]; return {w, h}; };
+const page = (d, inner) => `<section class="page" style="width:${d.w}mm;height:${d.h - .5}mm">${inner}</section>`;
+const evSub = () => [S.name, S.date].filter(Boolean).join(' · ');
+let PFX = 'v'; // egne id-er for mønstre i forhåndsvisning og utskrift, ellers viser utskriften tomme mønstre
+function buildDoc(P, pfx = 'v') {
+  PFX = pfx;
+  switch (P.doc) {
+    case 'alfa': return docAlfa(P);
+    case 'bord': return docBord(P);
+    case 'kort': return docKort(P);
+    case 'skilt': return docSkilt(P);
+    case 'kjokken': return docKjokken(P);
+    default: return docKart(P);
+  }
+}
+function docKart(P) {
+  let rooms = P.rooms === 'cur' ? [curRoom()] : S.rooms.filter(r => tablesIn(r.id).length || elementsIn(r.id).length);
+  if (!rooms.length) rooms = [curRoom()];
+  const orient = P.orient === 'auto' ? (rooms.filter(r => r.w >= r.h).length >= rooms.length / 2 ? 'land' : 'port') : P.orient;
+  const d = pageDims(P.paper, orient), sm = seatMap(), stats = {n: 0, cut: 0, hidden: 0};
+  const pages = rooms.map(room => {
+    const M = 10, headH = 18, legH = 12, pad = 30;
+    const aw = d.w - 2 * M, ah = d.h - 2 * M - headH - legH;
+    const k = Math.min(aw / (room.w + 2 * pad), ah / (room.h + 2 * pad));
+    const o = {print: true, names: P.names, pid: PFX + 'p' + room.id, nameFs: clamp(2.1 / k, 6, 24), labelFs: clamp(5 / k, 16, 90), stats};
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${room.w + 2 * pad} ${room.h + 2 * pad}" width="${r1((room.w + 2 * pad) * k)}mm" height="${r1((room.h + 2 * pad) * k)}mm" font-family="Archivo, Arial, sans-serif">${defsSvg(o.pid)}${roomMarkup(room, o)}</svg>`;
+    const ts = tablesIn(room.id), seats = ts.reduce((s, t) => s + seatCount(t), 0);
+    const here = ts.flatMap(t => sm.get(t.id).filter(Boolean));
+    const gc = new Map(); here.forEach(g => gc.set(g.group || '', (gc.get(g.group || '') || 0) + 1));
+    const leg = [...gc.entries()].sort((a, b) => coll.compare(a[0] || '\uffff', b[0] || '\uffff')).map(([g, n]) => `<span><i style="background:${groupColor(g)}"></i>${esc(g || 'Uten gruppe')} (${n})</span>`).join('');
+    return page(d, `<div class="pin" style="padding:${M}mm"><div class="ph" style="height:${headH - 4}mm"><div><h1>${esc(room.name)}</h1><p>${esc(evSub() || 'Bordkart')}</p></div><div class="r">${fmt(room.w / 100)} × ${fmt(room.h / 100)} m<br>${plural(ts.length, 'bord', 'bord')} · ${plural(seats, 'plass', 'plasser')} · ${here.length} plassert</div></div>
+      <div class="mapbox">${svg}</div><div class="legend">${leg}<span><i style="background:#fff;box-shadow:inset 0 0 0 .3mm #8d8676"></i>Ledig plass</span>${room.max ? `<span class="lr">Maks ${room.max} personer i rommet</span>` : ''}</div></div>`);
+  });
+  const notes = [];
+  if (stats.n && stats.hidden / stats.n > .1) notes.push(`${stats.hidden} av ${stats.n} navn får ikke plass i kartet med denne papirstørrelsen. Velg A3, «Fornavn» eller «Liggende», eller heng opp «Finn plassen din», som har kart over bordnumrene.`);
+  else if (stats.n && (stats.cut + stats.hidden) / stats.n > .25) notes.push('Mange navn er forkortet for å få plass. Med A3 får du plass til flere fulle navn.');
+  return {pages, dims: d, notes};
+}
+function mapStrip(rooms, wmm, hmm, pidp) {
+  const each = (wmm - (rooms.length - 1) * 5) / rooms.length;
+  return rooms.map(room => {
+    const pad = 30, k = Math.min(each / (room.w + 2 * pad), (hmm - (rooms.length > 1 ? 6 : 0)) / (room.h + 2 * pad));
+    const o = {print: true, names: 'none', mini: true, pid: pidp + room.id, labelFs: clamp(4.6 / k, 18, 140)};
+    return `<div class="amap1">${rooms.length > 1 ? `<div class="amt">${esc(room.name)}</div>` : ''}<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${room.w + 2 * pad} ${room.h + 2 * pad}" width="${r1((room.w + 2 * pad) * k)}mm" height="${r1((room.h + 2 * pad) * k)}mm" font-family="Archivo, Arial, sans-serif">${defsSvg(o.pid)}${roomMarkup(room, o)}</svg></div>`;
+  }).join('');
+}
+function docAlfa(P) {
+  const d = pageDims(P.paper, P.orient === 'land' ? 'land' : 'port');
+  const big = P.size === 'big', fsPt = big ? 15 : 10.5, lh = big ? 8.6 : 6.1, hh = lh * 1.45;
+  const cols = Math.max(1, Math.floor((d.w - 24 + 7) / (big ? 90 : 62)));
+  const ts = new Map(S.tables.map(t => [t.id, t]));
+  const gs = S.guests.filter(g => g.t || P.unplaced).sort((a, b) => coll.compare(sortKey(a, P.sort), sortKey(b, P.sort)));
+  const M = 12, headN = 12, mapRooms = P.alfaMap ? roomsWithTables() : [];
+  const mapH = mapRooms.length ? Math.round((d.h - 2 * M) * (d.w > d.h ? .44 : .36)) : 0;
+  const head1 = 30 + (mapH ? mapH + 5 : 0);
+  const pages = [], notes = [];
+  const unp = S.guests.filter(g => !g.t).length;
+  if (unp && !P.unplaced) notes.push(`${plural(unp, 'deltaker', 'deltakere')} uten plass er ikke med på lista.`);
+  let cur = null, col = 0, used = 0, colH = 0, lastCh = null;
+  const newPage = () => { cur = {cols: Array.from({length: cols}, () => '')}; pages.push(cur); col = 0; used = 0; colH = d.h - 2 * M - (pages.length === 1 ? head1 : headN); };
+  const ensure = need => { if (!cur) newPage(); if (used + need > colH + .01) { col++; used = 0; if (col >= cols) newPage(); } };
+  for (const g of gs) {
+    const key = sortKey(g, P.sort).trim(), ch = (key[0] || '#').toLocaleUpperCase('nb');
+    if (ch !== lastCh) { ensure(hh + lh); cur.cols[col] += `<div class="ah" style="height:${hh}mm">${esc(ch)}</div>`; used += hh; lastCh = ch; }
+    ensure(lh);
+    const t = g.t && ts.get(g.t);
+    const nm = P.sort === 'first' ? `<b>${esc(g.first)}</b> ${esc(g.last)}` : (g.last ? `<b>${esc(g.last)}</b>, ${esc(g.first)}` : `<b>${esc(g.first)}</b>`);
+    cur.cols[col] += `<div class="ln" style="height:${lh}mm"><span class="nm">${nm}</span><span class="dt"></span><span class="tb">${t ? esc(tableTag(t)) : '–'}</span></div>`;
+    used += lh;
+  }
+  if (!pages.length) newPage();
+  const html = pages.map((p, i) => page(d, `<div class="pin" style="padding:${M}mm;font-size:${fsPt}pt">${i === 0
+    ? `<div class="ph big"><div><h1>${esc(P.title || 'Finn plassen din')}</h1><p>${esc(evSub())}</p></div><div class="r">${pages.length > 1 ? `Side 1 av ${pages.length}` : ''}</div></div>${mapH ? `<div class="amap" style="height:${mapH}mm">${mapStrip(mapRooms, d.w - 2 * M, mapH, PFX + 'a')}</div>` : ''}`
+    : `<div class="ph sm"><div><b>${esc(P.title || 'Finn plassen din')}</b></div><div class="r">Side ${i + 1} av ${pages.length}</div></div>`}
+    <div class="acols" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${p.cols.map(c => `<div>${c}</div>`).join('')}</div></div>`));
+  if (!gs.length) notes.push('Ingen deltakere har fått plass ennå.');
+  return {pages: html, dims: d, notes};
+}
+function docBord(P) {
+  const sm = seatMap(), tables = sortedTables().filter(t => sm.get(t.id).some(Boolean));
+  const notes = tables.length ? [] : ['Ingen bord har deltakere ennå.'];
+  const multi = roomsWithTables().length > 1;
+  if (P.tlayout === 'side') {
+    const d = pageDims(P.paper, 'port');
+    const pages = tables.map(t => { const a = sm.get(t.id); return page(d, `<div class="pin" style="padding:16mm"><div class="tside"><div class="k">${multi ? esc(roomById(t.room).name) : '&nbsp;'}</div><div class="t1">${esc(tName(t))}</div><ol>${a.map((g, i) => g ? `<li><span class="sn">${i + 1}</span><span>${esc(fullName(g))}</span></li>` : '').join('')}</ol><div class="foot">${esc(evSub())}</div></div></div>`); });
+    return {pages, dims: d, notes};
+  }
+  const d = pageDims(P.paper, 'port'), cols = d.w > 250 ? 3 : 2, M = 12, head1 = 24, headN = 12, rowH = 5.4, blkPad = 15;
+  const pages = []; let cur = null, col = 0, used = 0, colH = 0;
+  const newPage = () => { cur = {cols: Array.from({length: cols}, () => '')}; pages.push(cur); col = 0; used = 0; colH = d.h - 2 * M - (pages.length === 1 ? head1 : headN); };
+  newPage();
+  for (const t of tables) {
+    const a = sm.get(t.id), rows = a.map((g, i) => [g, i]).filter(([g]) => g);
+    const maxRows = Math.max(1, Math.floor((colH - blkPad) / rowH));
+    for (let k = 0; k < rows.length; k += maxRows) {
+      const part = rows.slice(k, k + maxRows), hgt = blkPad + part.length * rowH;
+      if (used + hgt > colH + .01) { col++; used = 0; if (col >= cols) newPage(); }
+      cur.cols[col] += `<div class="tblk" style="height:${hgt - 5}mm"><div class="tbh"><b>${esc(tName(t))}${k ? ' (forts.)' : ''}</b><span>${multi ? esc(roomById(t.room).name) + ' · ' : ''}${rows.length} av ${a.length}</span></div><ol>${part.map(([g, i]) => `<li><span class="sn">${i + 1}</span><span class="nm">${esc(fullName(g))}</span>${g.diet ? `<span class="di">${esc(g.diet)}</span>` : ''}</li>`).join('')}</ol></div>`;
+      used += hgt;
+    }
+  }
+  const html = pages.map((p, i) => page(d, `<div class="pin" style="padding:${M}mm">${i === 0 ? `<div class="ph" style="height:${head1 - 4}mm"><div><h1>Bordlister</h1><p>${esc(evSub())}</p></div><div class="r">${plural(tables.length, 'bord', 'bord')}</div></div>` : `<div class="ph sm"><div><b>Bordlister</b> ${esc(evSub())}</div><div class="r">Side ${i + 1}</div></div>`}<div class="tcols" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${p.cols.map(c => `<div>${c}</div>`).join('')}</div></div>`));
+  return {pages: html, dims: d, notes};
+}
+function docKort(P) {
+  const d = pageDims('A4', 'port'), ts = new Map(S.tables.map(t => [t.id, t]));
+  const gs = S.guests.filter(g => g.t || P.unplaced).sort((a, b) => (a.t && b.t ? tableOrder(ts.get(a.t), ts.get(b.t)) || a.s - b.s : (a.t ? -1 : b.t ? 1 : 0)) || coll.compare(sortKey(a, 'first'), sortKey(b, 'first')));
+  const notes = []; const unp = S.guests.filter(g => !g.t).length;
+  if (unp && !P.unplaced) notes.push(`${plural(unp, 'deltaker', 'deltakere')} uten plass er ikke med.`);
+  if (!gs.length) notes.push('Ingen deltakere å lage kort til ennå.');
+  const card = g => {
+    const t = g.t && ts.get(g.t), f = g.first || g.last, l = g.first ? g.last : '';
+    const fs = clamp(84 / (Math.max(4, f.length) * .58), 6, 15);
+    const sub = [P.cardTable && t ? tableTag(t) : '', P.cardGroup && g.group ? g.group : ''].filter(Boolean).join(' · ');
+    const half = cls => `<div class="half ${cls}"><div class="cf" style="font-size:${r1(fs)}mm">${esc(f)}</div>${l ? `<div class="cl">${esc(l)}</div>` : ''}${sub ? `<div class="cs">${esc(sub)}</div>` : ''}</div>`;
+    return `<div class="card">${half('up')}<div class="fold"></div>${half('')}</div>`;
+  };
+  const pages = [];
+  for (let i = 0; i < Math.max(1, gs.length); i += 4) pages.push(page(d, `<div class="cards">${gs.slice(i, i + 4).map(card).join('')}</div>`));
+  return {pages, dims: d, notes};
+}
+function docSkilt(P) {
+  const d = pageDims('A4', 'land'), tables = sortedTables(), multi = S.rooms.length > 1 && P.signRoom;
+  const notes = tables.length ? [] : ['Det er ingen bord ennå.'];
+  const half = (t, cls) => {
+    const custom = !!t.name, txt = t.name || String(t.num), fs = custom ? clamp(260 / (txt.length * .6), 14, 60) : clamp(240 / (txt.length * .62), 30, 85);
+    return `<div class="half ${cls}">${custom ? '' : '<div class="sk">Bord</div>'}<div class="sn1" style="font-size:${r1(fs)}mm">${esc(txt)}</div>${multi ? `<div class="sr1">${esc(roomById(t.room).name)}</div>` : ''}</div>`;
+  };
+  const pages = tables.map(t => page(d, `<div class="sign">${half(t, 'up')}<div class="fold"></div>${half(t, '')}</div>`));
+  return {pages: pages.length ? pages : [page(d, '')], dims: d, notes};
+}
+function docKjokken(P) {
+  const d = pageDims(P.paper, 'port'), sm = seatMap(), tables = sortedTables().filter(t => sm.get(t.id).some(Boolean)), multi = roomsWithTables().length > 1;
+  const placed = S.guests.filter(g => g.t), unp = S.guests.filter(g => !g.t);
+  const dn = s => { s = String(s).trim(); return s ? s[0].toLocaleUpperCase('nb') + s.slice(1).toLocaleLowerCase('nb') : s; };
+  const dc = new Map(); placed.filter(g => g.diet).forEach(g => { const k = dn(g.diet); dc.set(k, (dc.get(k) || 0) + 1); });
+  const M = 12, rowBase = 7.4, rowLine = 4.9;
+  const rows = tables.map(t => { const a = sm.get(t.id).filter(Boolean), dg = a.filter(g => g.diet); return {h: rowBase + Math.max(0, dg.length - 1) * rowLine, html: `<tr><td class="b">${esc(tName(t))}</td>${multi ? `<td>${esc(roomById(t.room).name)}</td>` : ''}<td class="tn">${a.length}</td><td>${dg.length ? dg.map(g => `<div><b>${esc(fullName(g))}</b>: ${esc(g.diet)}</div>`).join('') : '<span style="color:#999">–</span>'}</td></tr>`}; });
+  const ud = unp.filter(g => g.diet);
+  const sumH = 16 + Math.ceil((dc.size + 2) / 4) * 6;
+  const thead = `<thead><tr><th style="width:22mm">Bord</th>${multi ? '<th style="width:30mm">Rom</th>' : ''}<th style="width:16mm">Gjester</th><th>Spesialkost og allergier</th></tr></thead>`;
+  const pages = []; let cur = [], used = 0, avail = d.h - 2 * M - 24 - sumH - 10;
+  for (const r of rows) { if (used + r.h > avail && cur.length) { pages.push(cur); cur = []; used = 0; avail = d.h - 2 * M - 14 - 10; } cur.push(r.html); used += r.h; }
+  pages.push(cur);
+  const sum = `<div class="ksum"><span><b>${placed.length}</b> gjester med plass</span><span><b>${tables.length}</b> bord i bruk</span>${[...dc.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span><b>${n}</b> ${esc(k)}</span>`).join('')}${unp.length ? `<span style="color:#a00"><b>${unp.length}</b> uten plass</span>` : ''}</div>`;
+  const html = pages.map((p, i) => page(d, `<div class="pin" style="padding:${M}mm">${i === 0 ? `<div class="ph" style="height:20mm"><div><h1>Kjøkkenliste</h1><p>${esc(evSub())}</p></div><div class="r">${pages.length > 1 ? `Side 1 av ${pages.length}` : ''}</div></div>${sum}` : `<div class="ph sm"><div><b>Kjøkkenliste</b> ${esc(evSub())}</div><div class="r">Side ${i + 1} av ${pages.length}</div></div>`}
+    <table class="ktab">${thead}<tbody>${p.join('')}</tbody></table>${i === pages.length - 1 && ud.length ? `<p style="font-size:3.4mm;margin-top:4mm"><b>Uten plass, men med spesialkost:</b> ${ud.map(g => `${esc(fullName(g))} (${esc(g.diet)})`).join(', ')}</p>` : ''}</div>`));
+  return {pages: html, dims: d, notes: tables.length ? [] : ['Ingen bord har deltakere ennå.']};
+}
+let lastDoc = null;
+function renderPreview() {
+  const P = S.print, doc = buildDoc(P);
+  lastDoc = doc;
+  $('#pageCSS').textContent = `@page{size:${doc.dims.w}mm ${doc.dims.h}mm;margin:0}`;
+  const pv = $('#previewView'), avail = Math.max(200, pv.clientWidth - (isPhone() ? 16 : 36));
+  const z = Math.min(1, avail / (doc.dims.w * 3.7795));
+  const name = DOCS.find(x => x[0] === P.doc)[1];
+  pv.innerHTML = `<div class="pv"><div class="pvbar"><span>Forhåndsvisning: <b>${name}</b>, ${plural(doc.pages.length, 'side', 'sider')} ${doc.dims.w > doc.dims.h ? 'liggende' : 'stående'}</span>${doc.notes.map(n => `<span class="w">${esc(n)}</span>`).join('')}</div>${doc.pages.map(p => `<div class="pz" style="zoom:${z.toFixed(4)}">${p}</div>`).join('')}</div>`;
+}
+function doPrint() {
+  const doc = buildDoc(S.print, 'q');
+  $('#pageCSS').textContent = `@page{size:${doc.dims.w}mm ${doc.dims.h}mm;margin:0}`;
+  $('#printRoot').innerHTML = doc.pages.join('');
+  const go = () => setTimeout(() => window.print(), 60);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
+addEventListener('beforeprint', () => { if (!$('#printRoot').innerHTML) { const doc = buildDoc(S.print, 'q'); $('#pageCSS').textContent = `@page{size:${doc.dims.w}mm ${doc.dims.h}mm;margin:0}`; $('#printRoot').innerHTML = doc.pages.join(''); } });
+addEventListener('afterprint', () => { $('#printRoot').innerHTML = ''; });
+
+async function exportPNG() {
+  const room = curRoom(), pad = 40, head = Math.max(140, room.w * .08), W = 2400;
+  const vw = room.w + 2 * pad, vh = room.h + 2 * pad + head, H = Math.round(W * vh / vw), k = W / vw;
+  const o = {print: true, names: S.print.names, pid: 'x', nameFs: clamp(15 / k, 7, 40), labelFs: clamp(34 / k, 16, 90)};
+  const ttl = `<text x="0" y="${-pad - head * .45}" font-size="${head * .42}" font-weight="800" fill="#1d2321">${esc(room.name)}</text><text x="0" y="${-pad - head * .08}" font-size="${head * .2}" fill="#555">${esc([evSub(), `${fmt(room.w / 100)} × ${fmt(room.h / 100)} m`].filter(Boolean).join(' · '))}</text>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-pad} ${-pad - head} ${vw} ${vh}" font-family="Archivo, Arial, Helvetica, sans-serif"><rect x="${-pad}" y="${-pad - head}" width="${vw}" height="${vh}" fill="#fff"/>${defsSvg('x')}${ttl}${roomMarkup(room, o)}</svg>`;
+  try {
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(img, 0, 0, W, H);
+    c.toBlob(b => { if (b) download(b, `bordkart-${slug(S.name)}-${slug(room.name)}.png`); else toast('Kunne ikke lage bildet'); }, 'image/png');
+  } catch { toast('Kunne ikke lage bildet i denne nettleseren. Bruk utskrift og «Lagre som PDF».', 5000); }
+}
+
+/* ================= Filer, Excel og import ================= */
+function download(data, name, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], {type: type || 'application/octet-stream'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function exportCSV() {
+  const ts = new Map(S.tables.map(t => [t.id, t]));
+  const rows = [['Fornavn', 'Etternavn', 'Gruppe', 'Rom', 'Bord', 'Plass', 'Kost/allergi', 'Tilrettelegging', 'Notat']];
+  S.guests.slice().sort((a, b) => coll.compare(sortKey(a, 'last'), sortKey(b, 'last'))).forEach(g => {
+    const t = g.t && ts.get(g.t);
+    rows.push([g.first, g.last, g.group, t ? roomById(t.room).name : '', t ? tName(t) : '', t ? g.s + 1 : '', g.diet, g.access ? 'Ja' : '', g.note]);
+  });
+  const csv = '\ufeff' + rows.map(r => r.map(c => { c = String(c ?? ''); return /[;"\n\r]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';')).join('\r\n');
+  download(csv, `deltakere-${slug(S.name)}.csv`, 'text/csv;charset=utf-8');
+}
+function saveFile() { saveNow(); download(JSON.stringify(S), `bordkart-${slug(S.name)}-${todayISO()}.json`, 'application/json'); }
+function openFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o; try { o = JSON.parse(rd.result); } catch { return toast('Fila kunne ikke leses. Velg en fil som er lagret fra Bordkart.', 5000); }
+    if (!o || !Array.isArray(o.rooms)) return toast('Dette ser ikke ut som en fil fra Bordkart.', 5000);
+    const s = fixState(o);
+    if (LS.get(kEv(s.id)) && s.id !== S.id && !confirm(`«${s.name || 'Uten navn'}» finnes allerede på denne enheten. Vil du erstatte den? Velg Avbryt for å åpne fila som en kopi.`)) s.id = uid();
+    if (s.id === S.id && !confirm('Dette er arrangementet som er åpent nå. Erstatte det med innholdet i fila?')) s.id = uid();
+    saveNow(); loadEvent(s); closeDlg(); toast(`Åpnet «${S.name || 'Uten navn'}»`);
+  };
+  rd.readAsText(file);
+}
+function loadEvent(s) {
+  S = fixState(s); UI.room = S.rooms[0].id; UI.sel = null; UI.card = null; UI.gsel = [];
+  for (const k in V) delete V[k];
+  resetHistory(); saveNow(); scheduleRender();
+}
+function splitLine(line, del) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"' && !cur.trim()) q = true;
+    else if (c === del) { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(s => s.trim());
+}
+function parseTable(text) {
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n').filter(l => l.trim());
+  if (!lines.length) return {rows: [], cols: {}};
+  const sample = lines.slice(0, 5).join('\n');
+  const del = sample.includes('\t') ? '\t' : (sample.split(';').length >= sample.split(',').length ? ';' : ',');
+  let rows = lines.map(l => splitLine(l, del));
+  const head = rows[0].map(norm), cols = {};
+  const tests = [['first', /^(fornavn|first)/], ['last', /^(etternavn|last|surname|familienavn)/], ['name', /^(fullt navn|navn|name|deltaker|gjest|person)/], ['table', /^(bord|table)/], ['group', /(gruppe|avdeling|firma|selskap|team|familie|group|department|enhet)/], ['diet', /(kost|allergi|mat|diett|diet|matpref)/], ['access', /(tilrett|rullestol|access|universell)/], ['note', /(notat|kommentar|merknad|note|info)/]];
+  head.forEach((h, i) => { for (const [k, re] of tests) if (!(k in cols) && re.test(h)) { cols[k] = i; break; } });
+  const hasHead = 'name' in cols || 'first' in cols || 'last' in cols;
+  if (hasHead) rows = rows.slice(1);
+  else { Object.keys(cols).forEach(k => delete cols[k]); cols.name = 0; if (rows[0].length > 1) cols.group = 1; if (rows[0].length > 2) cols.diet = 2; if (rows[0].length > 3) cols.note = 3; }
+  const out = rows.map(r => {
+    const get = k => (k in cols ? (r[cols[k]] || '').trim() : '');
+    let first = get('first'), last = get('last');
+    if (!first && !last) ({first, last} = splitName(get('name')));
+    const acc = norm(get('access'));
+    return {first, last, group: get('group'), diet: get('diet'), note: get('note'), table: get('table'), access: !!acc && !/^(nei|no|n|0|-|false)$/.test(acc)};
+  }).filter(g => g.first || g.last);
+  return {rows: out, cols, hasHead};
+}
+function readTextFile(file) {
+  return file.arrayBuffer().then(buf => {
+    let t = new TextDecoder('utf-8').decode(buf);
+    if (t.includes('\ufffd')) { try { t = new TextDecoder('windows-1252').decode(buf); } catch {} }
+    return t.replace(/^\ufeff/, '');
+  });
+}
+
+/* ================= Dialoger ================= */
+const D = () => $('#dlg');
+function dlg(html) { const d = D(); d.innerHTML = `<div class="dlg-in">${html}</div>`; if (!d.open) { try { d.showModal(); } catch { d.setAttribute('open', ''); } } }
+function closeDlg() { const d = D(); if (d.open) d.close(); }
+const dhead = t => `<div class="dlg-head"><h2>${t}</h2><button class="x" data-act="dlgClose" aria-label="Lukk">${I.x}</button></div>`;
+function openPaste() {
+  dlg(`${dhead('Lim inn fra Excel')}
+    <p class="hint" style="margin:0 0 10px">Merk kolonnene i Excel, gjerne med overskriftsraden, og kopier. Lim inn under. Kolonner som kjennes igjen: Navn (eller Fornavn og Etternavn), Gruppe eller Avdeling, Kost eller Allergi, Notat, Tilrettelegging og Bord.</p>
+    <label class="sr" for="pasteTa">Lim inn her</label>
+    <textarea id="pasteTa" rows="8" placeholder="Navn&#9;Avdeling&#9;Allergi&#10;Kari Nordmann&#9;Kvalitet&#9;Glutenfri&#10;Ola Hansen&#9;Støperi"></textarea>
+    <div class="btns mt"><label class="btn sm">${I.file} Velg CSV-fil<input type="file" id="pasteFile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden></label></div>
+    <div id="pastePrev" class="pprev"></div>
+    <label class="chkl"><input type="checkbox" id="pasteDedupe" checked> Hopp over navn som allerede er på lista</label>
+    <div class="dlg-foot"><button class="btn" data-act="dlgClose">Avbryt</button><button class="btn pri" data-act="pasteDo" id="pasteDo" disabled>Importer</button></div>`);
+  const ta = $('#pasteTa');
+  ta.addEventListener('input', pastePreview);
+  $('#pasteFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; ta.value = await readTextFile(f); pastePreview(); });
+  setTimeout(() => ta.focus(), 30);
+}
+let pasteData = null;
+function pastePreview() {
+  const r = parseTable($('#pasteTa').value); pasteData = r;
+  const names = {first: 'Fornavn', last: 'Etternavn', name: 'Navn', group: 'Gruppe', diet: 'Kost/allergi', note: 'Notat', table: 'Bord', access: 'Tilrettelegging'};
+  $('#pasteDo').disabled = !r.rows.length;
+  $('#pasteDo').textContent = r.rows.length ? `Importer ${plural(r.rows.length, 'deltaker', 'deltakere')}` : 'Importer';
+  $('#pastePrev').innerHTML = r.rows.length ? `<b>Fant ${plural(r.rows.length, 'deltaker', 'deltakere')}.</b> Kolonner: ${Object.keys(r.cols).map(k => names[k]).join(', ')}${r.hasHead ? '' : ' (ingen overskrift funnet, så første kolonne er brukt som navn)'}.
+    <table><tr><th>Navn</th><th>Gruppe</th><th>Kost/allergi</th>${'table' in r.cols ? '<th>Bord</th>' : ''}</tr>${r.rows.slice(0, 6).map(g => `<tr><td>${esc([g.first, g.last].join(' '))}</td><td>${esc(g.group)}</td><td>${esc(g.diet)}</td>${'table' in r.cols ? `<td>${esc(g.table)}</td>` : ''}</tr>`).join('')}</table>${r.rows.length > 6 ? `<p class="hint">… og ${r.rows.length - 6} til.</p>` : ''}` : ($('#pasteTa').value.trim() ? 'Fant ingen navn.' : '');
+}
+function pasteDo() {
+  if (!pasteData || !pasteData.rows.length) return;
+  const dedupe = $('#pasteDedupe').checked, have = new Set(S.guests.map(g => norm(fullName(g))));
+  let added = 0, skipped = 0, seated = 0;
+  for (const r of pasteData.rows) {
+    const key = norm([r.first, r.last].filter(Boolean).join(' '));
+    if (dedupe && have.has(key)) { skipped++; continue; }
+    have.add(key);
+    const g = {id: uid(), first: r.first, last: r.last, group: r.group, diet: r.diet, note: r.note, access: r.access, t: null, s: null};
+    S.guests.push(g); added++;
+    if (r.table) {
+      const v = norm(r.table).replace(/^bord\s*/, '');
+      const t = S.tables.find(t => String(t.num) === v || norm(t.name) === norm(r.table) || norm(tName(t)) === norm(r.table));
+      if (t && placeMany(t, null, [g]) === 0) seated++;
+    }
+  }
+  closeDlg(); commit();
+  toast(`La til ${plural(added, 'deltaker', 'deltakere')}${seated ? `, ${seated} fikk bord fra lista` : ''}${skipped ? `. ${skipped} fantes fra før` : ''}.`, 4500);
+}
+function editGuest(id) {
+  const g = guestById(id); if (!g) return;
+  const opts = sortedTables().map(t => { const free = seatMap().get(t.id).filter(x => !x).length; return `<option value="${t.id}" ${t.id === g.t ? 'selected' : ''} ${!free && t.id !== g.t ? 'disabled' : ''}>${esc(tableTag(t, true))} (${free} ledige)</option>`; }).join('');
+  dlg(`${dhead('Deltaker')}
+    <div class="row2"><label class="f">Fornavn<input id="eF" value="${esc(g.first)}" autocomplete="off"></label><label class="f">Etternavn<input id="eL" value="${esc(g.last)}" autocomplete="off"></label></div>
+    <div class="row2"><label class="f">Gruppe<input id="eG" list="dlGroups" value="${esc(g.group)}" autocomplete="off"></label><label class="f">Kost/allergi<input id="eD" list="dlDiets" value="${esc(g.diet)}" autocomplete="off"></label></div>
+    <label class="f">Notat<input id="eN" value="${esc(g.note)}" autocomplete="off"></label>
+    <label class="chkl"><input type="checkbox" id="eA" ${g.access ? 'checked' : ''}> Trenger tilrettelegging (for eksempel rullestol eller kort vei til utgangen)</label>
+    <label class="f">Bord<select id="eT"><option value="">Uten plass</option>${opts}</select></label>
+    ${g.t ? `<p class="hint" style="margin-top:-4px">Sitter på plass ${g.s + 1}.</p>` : ''}
+    <div class="dlg-foot"><button class="btn danger sp" data-act="gDel" data-id="${g.id}">${I.trash} Slett</button><button class="btn" data-act="dlgClose">Avbryt</button><button class="btn pri" data-act="gSave" data-id="${g.id}">Lagre</button></div>`);
+}
+function saveGuest(id) {
+  const g = guestById(id); if (!g) return closeDlg();
+  g.first = $('#eF').value.trim(); g.last = $('#eL').value.trim(); g.group = $('#eG').value.trim(); g.diet = $('#eD').value.trim(); g.note = $('#eN').value.trim(); g.access = $('#eA').checked;
+  if (!g.first && !g.last) g.first = 'Uten navn';
+  const tid = $('#eT').value;
+  if (!tid) unseat(g); else if (tid !== g.t) { const t = tableById(tid); if (t && placeMany(t, null, [g])) toast('Bordet er fullt'); }
+  closeDlg(); commit();
+}
+function editGroup(name) {
+  const ci = S.groupColors[name] ?? -1, n = S.guests.filter(g => g.group === name).length;
+  dlg(`${dhead('Gruppe')}
+    <label class="f">Navn<input id="grName" value="${esc(name)}" autocomplete="off"></label>
+    <p class="lbl">Farge</p><div class="pal">${PALETTE.map((c, i) => `<button data-act="grColor" data-i="${i}" aria-pressed="${groupColor(name) === c}" style="background:${c}" aria-label="Farge ${i + 1}"></button>`).join('')}</div>
+    <p class="hint">${plural(n, 'deltaker', 'deltakere')} er i gruppa. Skriver du navnet på en annen gruppe, slås de sammen.</p>
+    <div class="dlg-foot"><button class="btn danger sp" data-act="grClear" data-g="${esc(name)}">Fjern gruppa</button><button class="btn" data-act="dlgClose">Avbryt</button><button class="btn pri" data-act="grSave" data-g="${esc(name)}">Lagre</button></div>`);
+  D().dataset.color = ci;
+}
+function openMenu() {
+  saveNow();
+  const idx = LS.get(K_INDEX, []).filter(e => e && LS.get(kEv(e.id)));
+  dlg(`${dhead('Arrangementer')}
+    <ul class="evlist">${idx.map(e => `<li class="${e.id === S.id ? 'cur' : ''}"><div><b>${esc(e.name || 'Uten navn')}</b><small>${e.date ? esc(e.date) + ' · ' : ''}${plural(e.n || 0, 'deltaker', 'deltakere')}</small></div>${e.id === S.id ? '<span class="muted" style="font-size:14px">Åpen</span>' : `<button class="btn sm" data-act="evOpen" data-id="${e.id}">Åpne</button>`}<button class="x" data-act="evDel" data-id="${e.id}" aria-label="Slett ${esc(e.name || 'arrangementet')}">${I.trash}</button></li>`).join('')}</ul>
+    <div class="btns"><button class="btn sm" data-act="evNew">${I.plus} Nytt arrangement</button><button class="btn sm" data-act="evDup">Lag kopi av dette</button><button class="btn sm" data-act="example">Last inn eksempel</button></div>
+    <h3 class="mt2">Fil</h3>
+    <div class="btns"><button class="btn sm" data-act="saveFile">${I.save} Lagre som fil</button><button class="btn sm" data-act="openFile">${I.file} Åpne fil</button></div>
+    <p class="hint">Alt du legger inn, lagres bare i nettleseren på denne enheten. Lagre som fil for å ta vare på planen, flytte den til en annen enhet eller dele den med en kollega.</p>`);
+}
+
+/* ================= Finn plassen din ================= */
+let kTimer = 0, kSel = null;
+function openKiosk() {
+  $('#kiosk').hidden = false; $('#kEv').textContent = evSub(); $('#kq').value = ''; kSel = null; kRender();
+  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch {}
+  setTimeout(() => $('#kq').focus(), 60);
+}
+function closeKiosk() { $('#kiosk').hidden = true; clearTimeout(kTimer); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} }
+function kMatch(g, q) { const words = norm(fullName(g)).split(/[\s-]+/); return q.split(/\s+/).every(t => words.some(w => w.startsWith(t))); }
+function kRender() {
+  clearTimeout(kTimer);
+  kTimer = setTimeout(() => { $('#kq').value = ''; kSel = null; kRender(); }, 45000);
+  const q = norm($('#kq').value), res = $('#kres'), show = $('#kshow');
+  if (q.length < 2) { res.innerHTML = '<p class="khint">Skriv minst to bokstaver av fornavnet eller etternavnet ditt.</p>'; show.innerHTML = ''; return; }
+  const m = S.guests.filter(g => kMatch(g, q)).sort((a, b) => coll.compare(sortKey(a, 'first'), sortKey(b, 'first'))).slice(0, 8);
+  if (kSel && !m.some(g => g.id === kSel)) kSel = null;
+  if (m.length === 1) kSel = m[0].id;
+  res.innerHTML = m.length ? m.map(g => `<button class="kr" data-act="kpick" data-id="${g.id}" aria-pressed="${g.id === kSel}">${esc(fullName(g))}${g.group ? `<small>${esc(g.group)}</small>` : ''}</button>`).join('') : '<p class="khint">Fant ingen med det navnet. Spør verten.</p>';
+  const g = kSel && guestById(kSel);
+  if (!g) { show.innerHTML = ''; return; }
+  const t = g.t && tableById(g.t);
+  if (!t) { show.innerHTML = `<div class="kcard"><div class="kn">${esc(fullName(g))}</div><p class="ko">Du har ikke fått plass ennå. Spør verten.</p></div>`; return; }
+  const room = roomById(t.room), mates = seatMap().get(t.id).filter(x => x && x.id !== g.id).map(x => x.first || x.last);
+  show.innerHTML = `<div class="kcard"><div class="kn">${esc(fullName(g))}</div><div class="kt">${esc(tName(t))}</div><div class="ko">${S.rooms.length > 1 ? esc(room.name) + ' · ' : ''}plass ${g.s + 1}${mates.length ? ` · sammen med ${esc(mates.slice(0, 6).join(', '))}${mates.length > 6 ? ' med flere' : ''}` : ''}</div>
+    <svg viewBox="-40 -40 ${room.w + 80} ${room.h + 80}" role="img" aria-label="Kart over ${esc(room.name)}">${defsSvg('k')}${roomMarkup(room, {mini: true, highlight: t.id, pid: 'k', labelFs: Math.max(room.w, room.h) / 22})}</svg></div>`;
+}
+
+/* ================= Toast ================= */
+let toastT = 0;
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ================= Eksempel ================= */
+function exampleEvent() {
+  let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const prev = S;
+  S = newEvent('Julebord (eksempel)');
+  const r1 = S.rooms[0]; Object.assign(r1, {name: 'Storsalen', w: 1800, h: 2700, max: 200});
+  const r2 = {id: uid(), name: 'Peisestua', w: 900, h: 1000, max: 40}; S.rooms.push(r2);
+  const el = (room, kind, x, y, w, h, rot = 0, label = null) => S.elements.push({id: uid(), room: room.id, kind, label, x, y, w, h, rot});
+  el(r1, 'stage', 900, 170, 800, 300); el(r1, 'dance', 900, 640, 800, 520); el(r1, 'sound', 1560, 170, 220, 120);
+  el(r1, 'bar', 1745, 1500, 500, 90, 90); el(r1, 'buffet', 55, 1500, 700, 90, 90); el(r1, 'door', 900, 2685, 240, 30, 0, 'Inngang');
+  el(r1, 'exit', 1785, 660, 140, 30, 90); el(r1, 'exit', 15, 660, 140, 30, 90); el(r1, 'pillar', 600, 1700, 50, 50); el(r1, 'pillar', 1200, 1700, 50, 50);
+  el(r2, 'door', 450, 985, 160, 30, 0, 'Dør til Storsalen');
+  quickLayout(r1, {preset: 'r150', count: 15, gap: 95, margin: 140, replace: true, stagger: false});
+  let n = nextNum();
+  for (const x of [300, 600]) { const t = mkTable(PRESETS.lang, r2.id); t.w = 480; t.rot = 90; t.x = x; t.y = 470; t.num = n++; S.tables.push(t); }
+  const head = mkTable(PRESETS.head, r1.id); head.x = 900; head.y = 1010; head.num = n++; head.name = 'Hovedbord'; head.w = 360;
+  S.tables.push(head);
+  const F = ['Kari', 'Ola', 'Ingrid', 'Lars', 'Nora', 'Jonas', 'Emma', 'Henrik', 'Sofie', 'Magnus', 'Ida', 'Erik', 'Hanne', 'Kristian', 'Marte', 'Anders', 'Silje', 'Thomas', 'Ane', 'Martin', 'Line', 'Jørgen', 'Camilla', 'Sindre', 'Hilde', 'Petter', 'Maria', 'Øyvind', 'Tonje', 'Eirik', 'Kristin', 'Håkon', 'Vilde', 'Stian', 'Eli', 'Bjørn', 'Siri', 'Morten', 'Linn', 'Ruben', 'Åse', 'Geir', 'Mona', 'Trond'];
+  const L = ['Hansen', 'Johansen', 'Olsen', 'Larsen', 'Andersen', 'Pedersen', 'Nilsen', 'Kristiansen', 'Jensen', 'Karlsen', 'Johnsen', 'Pettersen', 'Eriksen', 'Berg', 'Haugen', 'Hagen', 'Johannessen', 'Andreassen', 'Jacobsen', 'Dahl', 'Jørgensen', 'Halvorsen', 'Henriksen', 'Lund', 'Sørensen', 'Moen', 'Gundersen', 'Iversen', 'Strand', 'Solberg', 'Svendsen', 'Eide', 'Knutsen', 'Martinsen', 'Paulsen', 'Bakken', 'Mathisen', 'Lie', 'Aas', 'Ødegård'];
+  const groups = [['Produksjon', 34], ['Verksted', 22], ['Kvalitet', 14], ['Vedlikehold', 16], ['Logistikk', 14], ['Administrasjon', 12], ['Ledelse', 6], ['Gjester', 10]];
+  const diets = ['Vegetar', 'Glutenfri', 'Laktosefri', 'Nøtteallergi', 'Pescetarianer', 'Uten svinekjøtt', 'Vegan'];
+  const used = new Set();
+  for (const [gname, cnt] of groups) for (let i = 0; i < cnt; i++) {
+    let f, l, k = 0; do { f = pick(F); l = pick(L); k++; } while (used.has(f + l) && k < 50); used.add(f + l);
+    S.guests.push({id: uid(), first: f, last: l, group: gname, diet: rnd() < .14 ? pick(diets) : '', note: '', access: rnd() < .02, t: null, s: null});
+  }
+  const lead = S.guests.filter(g => g.group === 'Ledelse');
+  placeMany(head, 0, lead);
+  const gj = S.guests.filter(g => g.group === 'Gjester');
+  S.rules.push({id: uid(), a: gj[0].id, b: gj[1].id, type: 'together'}, {id: uid(), a: gj[2].id, b: gj[3].id, type: 'together'});
+  const prodA = S.guests.filter(g => g.group === 'Produksjon');
+  S.rules.push({id: uid(), a: prodA[0].id, b: prodA[1].id, type: 'apart'});
+  ensureGroupColors();
+  const ev = S; S = prev;
+  return ev;
+}
+function loadExample() {
+  saveNow();
+  const ev = exampleEvent();
+  loadEvent(ev);
+  S.auto = {mode: 'together', keep: true, scope: 'all'};
+  UI.room = S.rooms[0].id;
+  autoPlace();
+  resetHistory(); saveNow();
+  closeDlg();
+  toast('Eksempelet er lastet inn. Det er lagret som et eget arrangement.', 4000);
+}
+
+/* ================= Hendelser ================= */
+function setTab(k) {
+  if (!TABS.some(t => t[0] === k)) return;
+  if (UI.tab === k) return;
+  UI.tab = k;
+  if (k !== 'rom') UI.sel = null;
+  if (k !== 'plassering') { UI.card = null; }
+  for (const id in V) if (V[id].auto) delete V[id];
+  if (isPhone()) scrollTo(0, 0);
+  $('#mapWrap').classList.remove('full');
+  renderAll();
+  if (k === 'rom' || k === 'plassering') requestAnimationFrame(() => { if (!V[UI.room] || V[UI.room].auto) { fitView(UI.room); applyView(); } });
+}
+function onAct(a, el, e) {
+  const it = selItem(), room = curRoom();
+  switch (a) {
+    case 'undo': return undo();
+    case 'redo': return redo();
+    case 'menu': return openMenu();
+    case 'dlgClose': return closeDlg();
+    case 'zoomIn': case 'zoomOut': { const r = mapEl.getBoundingClientRect(); return zoomAt(r.left + r.width / 2, r.top + r.height / 2, a === 'zoomIn' ? 1.35 : 1 / 1.35); }
+    case 'zoomFit': fitView(UI.room); return applyView();
+    case 'mapFull': { const w = $('#mapWrap'); w.classList.toggle('full'); $('#bFull').innerHTML = w.classList.contains('full') ? I.x : I.full; $('#bFull').setAttribute('aria-label', w.classList.contains('full') ? 'Lukk stort kart' : 'Stort kart'); requestAnimationFrame(() => { fitView(UI.room); applyView(); }); return; }
+    case 'room': UI.room = el.dataset.id; UI.sel = null; UI.card = null; return scheduleRender();
+    case 'roomAdd': { const r = newRoom(`Sal ${S.rooms.length + 1}`); S.rooms.push(r); UI.room = r.id; UI.sel = null; if (UI.tab !== 'rom') UI.tab = 'rom'; commit(); return toast('Nytt rom lagt til. Sett størrelsen under «Rommet».'); }
+    case 'roomDup': {
+      const r = {...room, id: uid(), name: room.name + ' (kopi)'}; S.rooms.push(r); let n = nextNum();
+      tablesIn(room.id).sort((x, y) => x.num - y.num).forEach(t => S.tables.push({...JSON.parse(JSON.stringify(t)), id: uid(), room: r.id, num: n++}));
+      elementsIn(room.id).forEach(x => S.elements.push({...x, id: uid(), room: r.id}));
+      UI.room = r.id; commit(); return toast('Rommet er kopiert, uten deltakere.');
+    }
+    case 'roomDel': {
+      if (S.rooms.length < 2) return;
+      const n = tablesIn(room.id).length;
+      if (!confirm(`Slette «${room.name}»${n ? ` med ${plural(n, 'bord', 'bord')}` : ''}? Deltakere som sitter der, mister plassen.`)) return;
+      S.tables = S.tables.filter(t => t.room !== room.id); S.elements = S.elements.filter(x => x.room !== room.id); S.rooms = S.rooms.filter(r => r.id !== room.id);
+      UI.room = S.rooms[0].id; UI.sel = null; return commit();
+    }
+    case 'addTable': return addTable(el.dataset.k);
+    case 'addEl': return addElement(el.dataset.k);
+    case 'quick': {
+      const before = placedCount();
+      if (UI.qt.replace && tablesIn(room.id).length && !confirm(`Fjerne de ${tablesIn(room.id).length} bordene i ${room.name} og sette opp nye?`)) return;
+      const r = quickLayout(room, UI.qt);
+      if (!r.n) { scheduleRender(); return toast(r.why || 'Fant ikke plass til flere bord. Prøv mindre gang eller avstand til veggene.', 4500); }
+      UI.sel = null; commit();
+      const lost = before - placedCount();
+      return toast(`La til ${plural(r.n, 'bord', 'bord')} med ${r.seats} plasser${r.short ? `. Det var bare plass til ${r.n}` : ''}${lost > 0 ? `. ${lost} deltakere mistet plassen` : ''}.`, 4500);
+    }
+    case 'deselect': UI.sel = null; return scheduleRender();
+    case 'del': return delSel();
+    case 'dup': return dupSel();
+    case 'selTable': { const t = tableById(el.dataset.id); if (t) { UI.room = t.room; UI.sel = {type: 'table', id: t.id}; scheduleRender(); $('#side').scrollTop = 0; } return; }
+    case 'showIssues': { const b = $('#issuesBox'); if (b) { b.scrollIntoView({behavior: 'smooth', block: 'start'}); } return; }
+    case 'tShape': if (!it) return; withSeatCheck(() => { const t = it.o; if (el.dataset.v === t.shape) return; t.shape = el.dataset.v; if (t.shape === 'round') { t.w = Math.max(t.w, t.h) > 240 ? 180 : Math.round(Math.max(90, (t.w + t.h) / 2) / 10) * 10; t.h = t.w; } else { t.h = Math.min(t.w, 90); t.sides = [1, t.w <= 200 ? 1 : 0, 1, t.w <= 200 ? 1 : 0]; } }); return commit();
+    case 'tSide': if (!it) return; withSeatCheck(() => { const i = +el.dataset.i; it.o.sides[i] = it.o.sides[i] ? 0 : 1; }); return commit();
+    case 'tSeats': if (!it) return; withSeatCheck(() => { it.o.fixed = el.dataset.v === 'fixed' ? seatCount(it.o) : null; }); return commit();
+    case 'tStep': if (!it || it.o.fixed == null) return; withSeatCheck(() => { it.o.fixed = clamp(it.o.fixed + +el.dataset.d, 0, 200); }); return commit();
+    case 'tRot': case 'eRot': if (!it) return; it.o.rot = (((it.o.rot || 0) + +el.dataset.d) % 360 + 360) % 360; return commit();
+    case 'renumber': renumber(); commit(); return toast('Bordene er nummerert på nytt');
+    case 'paste': return openPaste();
+    case 'pasteDo': return pasteDo();
+    case 'csv': return exportCSV();
+    case 'saveFile': return saveFile();
+    case 'openFile': return $('#fileIn').click();
+    case 'example': return loadExample();
+    case 'groupEdit': return editGroup(el.dataset.g);
+    case 'grColor': D().dataset.color = el.dataset.i; $$('.pal button', D()).forEach(b => b.setAttribute('aria-pressed', b === el)); return;
+    case 'grSave': {
+      const old = el.dataset.g, nn = $('#grName').value.trim(), ci = +D().dataset.color;
+      S.guests.forEach(g => { if (g.group === old) g.group = nn; });
+      if (nn && nn !== old && !(nn in S.groupColors)) S.groupColors[nn] = S.groupColors[old];
+      if (nn && ci >= 0) S.groupColors[nn] = ci;
+      if (nn !== old) delete S.groupColors[old];
+      if (UI.plgroup === old) UI.plgroup = nn;
+      closeDlg(); return commit();
+    }
+    case 'grClear': { const old = el.dataset.g; S.guests.forEach(g => { if (g.group === old) g.group = ''; }); delete S.groupColors[old]; if (UI.plgroup === old) UI.plgroup = ''; closeDlg(); return commit(); }
+    case 'ruleType': UI.ruleType = el.dataset.v; return scheduleRender();
+    case 'ruleAdd': {
+      const a1 = $('#rA').value, b1 = $('#rB').value;
+      if (!a1 || !b1 || a1 === b1) return toast('Velg to forskjellige personer');
+      if (S.rules.some(r => (r.a === a1 && r.b === b1) || (r.a === b1 && r.b === a1))) return toast('Det finnes allerede en regel for disse to');
+      S.rules.push({id: uid(), a: a1, b: b1, type: UI.ruleType}); UI.open.rules = true; return commit();
+    }
+    case 'ruleDel': S.rules = S.rules.filter(r => r.id !== el.dataset.id); return commit();
+    case 'delAll': if (!confirm(`Slette alle ${S.guests.length} deltakerne og plassene deres?`)) return; S.guests = []; S.rules = []; UI.gsel = []; return commit();
+    case 'gsort': UI.gsort = el.dataset.v; return scheduleRender();
+    case 'gEdit': return editGuest(el.dataset.id);
+    case 'gSave': return saveGuest(el.dataset.id);
+    case 'gDel': { const g = guestById(el.dataset.id); if (!g || !confirm(`Slette ${fullName(g)}?`)) return; S.guests = S.guests.filter(x => x.id !== g.id); S.rules = S.rules.filter(r => r.a !== g.id && r.b !== g.id); closeDlg(); return commit(); }
+    case 'gpick': {
+      if (suppressClick) return;
+      const id = el.dataset.id;
+      UI.gsel = UI.gsel.length === 1 && UI.gsel[0] === id ? [] : [id];
+      const g = guestById(id); if (g && g.t && UI.gsel.length) { const t = tableById(g.t); if (t) { UI.card = t.id; if (t.room !== UI.room) UI.room = t.room; } }
+      return scheduleRender();
+    }
+    case 'gtoggle': { e.stopPropagation(); const id = el.dataset.id; UI.gsel = UI.gsel.includes(id) ? UI.gsel.filter(x => x !== id) : [...UI.gsel, id]; return scheduleRender(); }
+    case 'selVisible': { const q = norm(UI.plq); UI.gsel = S.guests.filter(g => (UI.plAll || !g.t) && (!UI.plgroup || (g.group || '') === UI.plgroup) && gMatch(g, q)).map(g => g.id); return scheduleRender(); }
+    case 'clearSel': UI.gsel = []; return scheduleRender();
+    case 'unseatSel': selGuests().forEach(unseat); UI.gsel = []; return commit();
+    case 'plgroup': UI.plgroup = el.dataset.g; return scheduleRender();
+    case 'unseat': { const g = guestById(el.dataset.id); if (g) unseat(g); UI.gsel = UI.gsel.filter(x => x !== el.dataset.id); return commit(); }
+    case 'seatHere': { const t = tableById(el.dataset.t), gs = selGuests(); if (!t || !gs.length) return; if (gs.length === 1) placeAt(t, +el.dataset.s, gs[0]); else placeMany(t, +el.dataset.s, gs); UI.gsel = []; return commit(); }
+    case 'fillTable': { const t = tableById(el.dataset.t); if (!t) return; const left = placeMany(t, null, selGuests()); UI.gsel = []; commit(); if (left) toast(`Bordet ble fullt. ${plural(left, 'person', 'personer')} fikk ikke plass.`); return; }
+    case 'clearTable': { const t = tableById(el.dataset.t); if (!t) return; S.guests.forEach(g => { if (g.t === t.id) unseat(g); }); return commit(); }
+    case 'cardClose': UI.card = null; return scheduleRender();
+    case 'auto': return autoPlace();
+    case 'clearAll': if (!confirm('Fjerne plassene til alle deltakerne?')) return; S.guests.forEach(unseat); UI.gsel = []; commit(); return toast('Alle plassene er fjernet. Angre-knappen tar dem tilbake.');
+    case 'pset': { const k = el.dataset.k, v = el.dataset.v; S.print[k] = v; return commit(); }
+    case 'print': return doPrint();
+    case 'png': return exportPNG();
+    case 'kiosk': return openKiosk();
+    case 'kioskClose': return closeKiosk();
+    case 'kpick': kSel = el.dataset.id; return kRender();
+    case 'evOpen': { const s = LS.get(kEv(el.dataset.id)); if (!s) return toast('Fant ikke arrangementet'); saveNow(); loadEvent(s); closeDlg(); return; }
+    case 'evDel': {
+      const id = el.dataset.id, e2 = LS.get(K_INDEX, []).find(x => x.id === id);
+      if (!confirm(`Slette «${(e2 && e2.name) || 'Uten navn'}» fra denne enheten? Dette kan ikke angres.`)) return;
+      LS.del(kEv(id)); LS.set(K_INDEX, LS.get(K_INDEX, []).filter(x => x.id !== id));
+      if (id === S.id) { const nx = LS.get(K_INDEX, []).map(x => LS.get(kEv(x.id))).find(Boolean); loadEvent(nx || newEvent()); }
+      return openMenu();
+    }
+    case 'evNew': saveNow(); loadEvent(newEvent()); closeDlg(); UI.tab = 'rom'; scheduleRender(); setTimeout(() => $('#evName').focus(), 50); return;
+    case 'evDup': { saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.name = (S.name || 'Arrangement') + ' (kopi)'; loadEvent(c); closeDlg(); return toast('Kopien er åpnet'); }
+  }
+}
+function onChange(k, el) {
+  const room = curRoom(), it = selItem(), v = el.value;
+  const bad = msg => { toast(msg); scheduleRender(); };
+  switch (k) {
+    case 'roomName': room.name = v.trim() || room.name; break;
+    case 'roomW': case 'roomH': { const m = num(v); if (!(m >= 1 && m <= 500)) return bad('Skriv et mål mellom 1 og 500 meter'); room[k === 'roomW' ? 'w' : 'h'] = Math.round(m * 100); for (const id in V) delete V[id]; break; }
+    case 'roomMax': { const m = num(v); room.max = Number.isFinite(m) && m > 0 ? Math.round(m) : null; break; }
+    case 'spacing': withSeatCheck(() => { S.settings.spacing = clamp(Math.round(num(v, 60)), 30, 150); }); break;
+    case 'aisle': S.settings.aisle = clamp(Math.round(num(v, 60)), 0, 500); break;
+    case 'snap': S.settings.snap = clamp(Math.round(num(v, 10)), 0, 100); break;
+    case 'tNum': { if (!it) return; const n = Math.round(num(v)); if (!(n >= 0)) return bad('Skriv et tall'); if (S.tables.some(t => t !== it.o && t.num === n)) toast(`Obs: et annet bord har også nummer ${n}`); it.o.num = n; break; }
+    case 'tName': if (it) it.o.name = v.trim(); break;
+    case 'tNote': if (it) it.o.note = v.trim(); break;
+    case 'tW': case 'tH': { if (!it) return; const n = Math.round(num(v)); if (!(n >= 30 && n <= 5000)) return bad('Skriv et mål mellom 30 og 5000 cm'); withSeatCheck(() => { if (k === 'tW') { it.o.w = n; if (it.o.shape === 'round') it.o.h = n; } else it.o.h = n; }); break; }
+    case 'tFix': { if (!it) return; const n = Math.round(num(v)); if (!(n >= 0 && n <= 200)) return bad('Skriv et tall mellom 0 og 200'); withSeatCheck(() => { it.o.fixed = n; }); break; }
+    case 'eLabel': if (it) it.o.label = v; break;
+    case 'eW': case 'eH': { if (!it) return; const n = Math.round(num(v)); if (!(n >= 10 && n <= 50000)) return bad('Skriv et mål i cm'); it.o[k === 'eW' ? 'w' : 'h'] = n; break; }
+    case 'autoMode': S.auto.mode = v; break;
+    case 'autoKeep': S.auto.keep = el.checked; break;
+    case 'autoScope': S.auto.scope = v; break;
+    default: return;
+  }
+  commit();
+}
+function bind() {
+  document.addEventListener('click', e => {
+    const tb = e.target.closest('[data-tab]');
+    if (tb && !e.target.closest('[data-act]')) { setTab(tb.dataset.tab); return; }
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (el.tagName === 'INPUT' && el.type === 'checkbox' && el.dataset.act === 'gtoggle') { onAct('gtoggle', el, e); return; }
+    onAct(el.dataset.act, el, e);
+  });
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-act]')) { onAct(e.target.dataset.act, e.target, e); return; }
+    if (!$('#kiosk').hidden) { if (e.key === 'Escape') closeKiosk(); return; }
+    if (D().open) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 'z') { if (typing) return; e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { if (typing) return; e.preventDefault(); redo(); return; }
+    if (typing) return;
+    if (e.key === 'Escape') { UI.gsel = []; UI.sel = null; UI.card = null; $('#mapWrap').classList.remove('full'); scheduleRender(); return; }
+    if (UI.tab === 'rom' && UI.sel) {
+      const it = selItem(); if (!it) return;
+      const st = Math.max(S.settings.snap || 10, 5) * (e.shiftKey ? 5 : 1);
+      const mv = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st]}[e.key];
+      if (mv) { e.preventDefault(); it.o.x += mv[0]; it.o.y += mv[1]; commit(); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); delSel(); return; }
+      if (k === 'r' && !e.ctrlKey && !e.metaKey) { it.o.rot = (((it.o.rot || 0) + (e.shiftKey ? -15 : 15)) % 360 + 360) % 360; commit(); return; }
+      if (k === 'd' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dupSel(); }
+    }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.ch) return onChange(t.dataset.ch, t);
+    if (t.dataset.ui) {
+      const k = t.dataset.ui, v = t.type === 'checkbox' ? t.checked : t.value;
+      if (k in UI.qt) { UI.qt[k] = v; if (k === 'preset' || k === 'stagger') scheduleRender(); }
+      else if (k === 'plAll') { UI.plAll = v; scheduleRender(); }
+      else if (k === 'gfilter') { UI.gfilter = v; scheduleRender(); }
+      return;
+    }
+    if (t.dataset.pc) { S.print[t.dataset.pc] = t.type === 'checkbox' ? t.checked : t.value; commit(); }
+  });
+  let inpT = 0;
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'evName') { S.name = t.value; save(); document.title = (S.name ? S.name + ' – ' : '') + 'Bordkart'; return; }
+    if (t.id === 'kq') { kSel = null; return kRender(); }
+    if (t.dataset.ui === 'gq') { UI.gq = t.value; return scheduleRender(); }
+    if (t.dataset.ui === 'plq') { UI.plq = t.value; return scheduleRender(); }
+    if (t.dataset.pc === 'title') { S.print.title = t.value; clearTimeout(inpT); inpT = setTimeout(() => { save(); renderPreview(); }, 250); }
+  });
+  $('#evName').addEventListener('change', commit);
+  $('#evDate').addEventListener('change', e => { S.date = e.target.value; commit(); });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'addForm') return;
+    e.preventDefault();
+    const nm = $('#aName').value.trim(); if (!nm) { $('#aName').focus(); return toast('Skriv inn et navn'); }
+    const {first, last} = splitName(nm), group = $('#aGroup').value.trim(), diet = $('#aDiet').value.trim();
+    S.guests.push({id: uid(), first, last, group, diet, note: '', access: false, t: null, s: null});
+    UI.lastGroup = group; $('#aName').value = ''; $('#aDiet').value = '';
+    $('#aName').focus(); commit(); toast(`${first} ${last} er lagt til`.trim());
+  });
+  document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.d) UI.open[d.dataset.d] = d.open; }, true);
+  $('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) openFile(f); e.target.value = ''; });
+  D().addEventListener('click', e => { if (e.target === D()) closeDlg(); });
+  const side = $('#side');
+  side.addEventListener('pointerdown', listDown);
+  addEventListener('pointermove', listMove);
+  addEventListener('pointerup', listUp);
+  addEventListener('resize', () => { if (UI.tab === 'utskrift') renderPreview(); });
+  new ResizeObserver(() => { if (UI.tab === 'utskrift') renderPreview(); }).observe($('#previewView'));
+}
+function initMap() {
+  mapEl = $('#map'); worldG = $('#world');
+  mapEl.insertAdjacentHTML('afterbegin', defsSvg('m'));
+  mapEl.addEventListener('pointerdown', onDown);
+  mapEl.addEventListener('pointermove', onMove);
+  mapEl.addEventListener('pointerup', onUp);
+  mapEl.addEventListener('pointercancel', onCancel);
+  mapEl.addEventListener('wheel', onWheel, {passive: false});
+  ['gesturestart', 'gesturechange'].forEach(n => mapEl.addEventListener(n, e => e.preventDefault()));
+  new ResizeObserver(() => { if (!S || !(UI.tab === 'rom' || UI.tab === 'plassering')) return; const v = V[UI.room]; if (!v || v.auto) { fitView(UI.room); applyView(); } }).observe(mapEl);
+}
+function init() {
+  $('#bUndo').innerHTML = I.undo; $('#bRedo').innerHTML = I.redo; $('#bMenu').innerHTML = I.menu + '<span class="t">Fil</span>';
+  $('#bZo').innerHTML = I.minus; $('#bZi').innerHTML = I.plus; $('#bZf').innerHTML = I.fit; $('#bFull').innerHTML = I.full;
+  const cur = LS.get(K_CUR, null);
+  S = fixState((cur && LS.get(kEv(cur), null)) || newEvent());
+  UI.room = S.rooms[0].id;
+  resetHistory(); saveNow();
+  initMap(); bind(); renderAll();
+}
+init();
+})();
+</script>
+</body>
+</html>
