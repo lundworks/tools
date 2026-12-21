@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Printfeil i 3D-print</title>
+<meta name="description" content="Animerte forklaringer på vanlige feil i FDM-3D-print, og hvilke innstillinger i Cura som retter dem.">
+<meta name="theme-color" content="#1d2226">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2226'/%3E%3Crect x='8' y='20' width='16' height='3' rx='1.5' fill='%23ff6a13'/%3E%3Crect x='8' y='16' width='16' height='3' rx='1.5' fill='%23ff6a13'/%3E%3Crect x='12' y='12' width='16' height='3' rx='1.5' fill='%23ff6a13'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin.woff2) format("woff2")}
+:root{
+  --paper:#dde1de;--paper2:#e9ece9;--ink:#15191b;--mute:#4f5a5f;--line:#b9c1bf;
+  --stage:#1d2226;--fil:#ff6a13;--bad:#c9342a;--good:#11805a;--radius:10px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fil);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+
+/* topp */
+.crumb{display:inline-block;margin-top:22px;font-size:15px;color:var(--mute);text-decoration:none}
+.crumb:hover{color:var(--ink);text-decoration:underline}
+header{padding:10px 0 26px}
+h1{font:800 clamp(48px,9.5vw,128px)/.86 Archivo,sans-serif;font-variation-settings:"wdth" 62;letter-spacing:-.005em;margin:.18em 0 .22em;max-width:11ch}
+.lead{max-width:62ch;color:var(--mute);font-size:clamp(17px,1.6vw,19px);margin:0}
+.lead b{color:var(--ink);font-weight:600}
+
+/* filter */
+.filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:18px 0 8px;border-top:2px solid var(--ink);margin-top:28px}
+.filter .q{font-weight:600;margin-right:6px;font-size:15px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper2);cursor:pointer;font-size:15px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{flex:1 1 200px;max-width:320px;min-height:40px;margin-left:auto;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:15px}
+
+/* oppsett */
+.layout{display:grid;gap:28px;padding:18px 0 56px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(300px,.78fr) minmax(0,1.5fr);align-items:start}}
+
+/* liste */
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line)}
+.row button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:10px 4px;background:none;border:0;text-align:left;cursor:pointer}
+.row button:hover{background:var(--paper2)}
+.row button[aria-current=true]{background:#fff;box-shadow:inset 4px 0 0 var(--fil)}
+.row canvas{width:104px;height:58px;border-radius:6px;display:block;background:var(--stage)}
+.row .n{font-weight:650;font-size:17px;line-height:1.2;display:block}
+.row .s{font-size:14px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.row[hidden]{display:none}
+.empty{padding:20px 4px;color:var(--mute)}
+
+/* detalj */
+.detail{background:#fff;scroll-behavior:auto;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+@media(min-width:1000px){.detail{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}}
+.stagebox{background:var(--stage);position:relative}
+#stage{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#262c31;color:#e8ece9}
+.seg{display:inline-flex;border:1.5px solid #4a535a;border-radius:22px;overflow:hidden}
+.seg button{min-height:40px;padding:0 16px;border:0;background:transparent;color:#cfd6d3;cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true].b{background:var(--bad);color:#fff}
+.seg button[aria-pressed=true].g{background:var(--good);color:#fff}
+.icon{min-height:40px;min-width:40px;padding:0 12px;border-radius:20px;border:1.5px solid #4a535a;background:transparent;color:#e8ece9;cursor:pointer;font-size:15px}
+.icon:hover,.seg button:hover{border-color:#cfd6d3}
+.sw{display:flex;gap:6px;margin-left:auto;align-items:center}
+.sw span{font-size:13px;color:#aab4b0;margin-right:2px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid #4a535a;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #262c31 inset}
+.body{padding:20px clamp(16px,2.4vw,28px) 28px}
+.body h2{font:800 clamp(30px,3.6vw,44px)/.95 Archivo,sans-serif;font-variation-settings:"wdth" 70;margin:0}
+.aka{color:var(--mute);font-size:15px;margin:.4em 0 0}
+.freq{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--paper);margin-left:6px;vertical-align:2px}
+.facts{display:grid;gap:14px 26px;margin:18px 0 6px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts h3,.body h3{font:700 16px/1.2 Archivo,sans-serif;margin:0 0 4px}
+.facts p{margin:0;font-size:16px}
+.body h3.big{font:800 24px/1.1 Archivo,sans-serif;font-variation-settings:"wdth" 75;margin:26px 0 4px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 10px}
+
+/* Cura-rader */
+.set{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;counter-reset:s}
+.set li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:baseline;counter-increment:s}
+.set li:first-child{border-top:0}
+.set li::before{content:counter(s);font-weight:700;color:var(--mute);font-size:14px}
+.set .nm{font-weight:650}
+.set .cat{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.set .key{font-size:12.5px;color:var(--mute);font-family:ui-monospace,Menlo,Consolas,monospace}
+.set .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.set .dir{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:10px;margin-bottom:3px}
+.dir.up{background:#ffe3d2;color:#9b3a00}.dir.down{background:#d9ecf6;color:#0d5577}.dir.on{background:#d8efe4;color:#0b6343}.dir.off{background:#eee;color:#444}.dir.pick{background:#ece4f8;color:#53318f}
+.set .why{grid-column:2/-1;font-size:14.5px;color:var(--mute)}
+.set .hid{font-size:12.5px;color:#8a5a00}
+@media(max-width:560px){.set li{grid-template-columns:22px minmax(0,1fr)}.set .val{grid-column:2;text-align:left;white-space:normal}.set .why{grid-column:2}}
+.mach{margin:0;padding-left:1.2em}
+.mach li{margin:.25em 0}
+.test{background:var(--paper2);border-radius:var(--radius);padding:12px 14px;margin-top:10px;font-size:15.5px}
+
+/* kalibrering */
+.cal{padding:48px 0 30px;border-top:2px solid var(--ink)}
+.cal h2{font:800 clamp(36px,6vw,72px)/.9 Archivo,sans-serif;font-variation-settings:"wdth" 62;margin:0 0 .3em}
+.cal>p{max-width:62ch;color:var(--mute);margin:0 0 22px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;grid-template-columns:minmax(0,1fr);counter-reset:c}
+@media(min-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}}
+.steps li{counter-increment:c;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(c);font:800 40px/1 Archivo,sans-serif;font-variation-settings:"wdth" 62;color:var(--fil);-webkit-text-stroke:1px var(--ink)}
+.steps b{display:block;font-size:17px}
+.steps span{color:var(--mute);font-size:15.5px}
+.steps code{font-size:13.5px;background:var(--paper2);padding:1px 5px;border-radius:4px}
+footer{border-top:1px solid var(--line);padding:24px 0 calc(32px + env(safe-area-inset-bottom,0px));font-size:14.5px;color:var(--mute)}
+footer p{max-width:80ch;margin:.4em 0}
+footer details{margin-top:10px}
+footer summary{cursor:pointer;color:var(--ink);font-weight:600}
+footer ul{columns:2 280px;padding-left:1.2em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="crumb" href="../">Verktøy</a>
+  <header>
+    <h1>Hva er galt med printen?</h1>
+    <p class="lead">Finn feilen som ligner din, se hvordan den oppstår lag for lag, og hvilke innstillinger i <b>Cura</b> du skal endre. Verdiene er startpunkter for <b>PLA</b>, <b>0,4 mm dyse</b> og <b>0,2 mm laghøyde</b> på en Bowden-printer som Creality Ender 5.</p>
+  </header>
+
+  <div class="filter" role="group" aria-label="Hvor ser du feilen?">
+    <span class="q">Hvor ser du feilen?</span>
+    <div id="chips" style="display:contents"></div>
+    <input class="search" id="search" type="search" placeholder="Søk, f.eks. tråder" aria-label="Søk etter feil">
+  </div>
+
+  <div class="layout">
+    <ul class="list" id="list"></ul>
+    <article class="detail" id="detail" aria-live="polite">
+      <div class="stagebox"><canvas id="stage" width="640" height="360" role="img" aria-label=""></canvas></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Vis">
+          <button class="b" id="vBad" aria-pressed="true">Feil</button>
+          <button class="g" id="vGood" aria-pressed="false">Rettet</button>
+        </div>
+        <button class="icon" id="replay" aria-label="Spill av på nytt">↻ Spill av</button>
+        <button class="icon" id="pause" aria-label="Pause">❚❚</button>
+        <div class="sw" role="group" aria-label="Filamentfarge"><span>Filament</span></div>
+      </div>
+      <div class="body" id="dbody"></div>
+    </article>
+  </div>
+
+  <section class="cal" id="kalibrering">
+    <h2>Kalibrer i denne rekkefølgen</h2>
+    <p id="calLead"></p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <footer>
+    <p id="foot"></p>
+    <details><summary>Kilder</summary><ul id="src"></ul></details>
+    <p><a href="https://github.com/lundworks/tools">Kildekode på GitHub</a></p>
+  </footer>
+</div>
+<script>
+"use strict";
+/* Animasjonsmotor for printfeil. Logisk lerret 640x360, sidevisning som standard. */
+const W = 640, H = 360, BED_Y = 318;
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function hex2rgb(h) { if (h.startsWith('rgb')) return h.match(/[\d.]+/g).slice(0, 3).map(Number); h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function shade(h, a) { // a>0 lysere, a<0 mørkere
+  const c = hex2rgb(h).map(v => a >= 0 ? v + (255 - v) * a : v * (1 + a));
+  return `rgb(${c.map(v => Math.round(clamp(v, 0, 255))).join(',')})`;
+}
+function alpha(h, a) { const c = hex2rgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+/* Ferdigrendret PEI-plate med glitter */
+let bedPattern = null;
+function makeBedPattern() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 40;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 40); gr.addColorStop(0, '#c9a24a'); gr.addColorStop(1, '#8a6a26');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 40);
+  const r = rnd(7);
+  for (let i = 0; i < 700; i++) { g.fillStyle = r() < .5 ? 'rgba(255,240,200,.35)' : 'rgba(60,40,10,.35)'; g.fillRect(r() * 256, r() * 40, 1.2, 1.2); }
+  bedPattern = c;
+  const q = document.createElement('canvas'); q.width = q.height = 128; const h = q.getContext('2d');
+  h.fillStyle = '#a88536'; h.fillRect(0, 0, 128, 128); const r2 = rnd(9);
+  for (let i = 0; i < 900; i++) { h.fillStyle = r2() < .5 ? 'rgba(255,238,190,.3)' : 'rgba(50,32,8,.3)'; h.fillRect(r2() * 128, r2() * 128, 1.3, 1.3); }
+  bedTop = q;
+}
+let bedTop = null;
+
+function drawBackdrop(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#2b3238'); g.addColorStop(1, '#1d2226');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // svak rutelinje som millimeterark
+  ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 20) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, BED_Y); ctx.stroke(); }
+  for (let y = BED_Y; y > 0; y -= 20) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
+}
+function drawBed(ctx, y = BED_Y, tilt = 0) {
+  if (!bedPattern) makeBedPattern();
+  ctx.save();
+  ctx.translate(0, y);
+  if (tilt) ctx.rotate(tilt);
+  ctx.drawImage(bedPattern, 0, 0, 256, 40, -20, 0, W + 40, 42);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-20, 0, W + 40, 1.5);
+  ctx.fillStyle = '#15191c'; ctx.fillRect(-20, 30, W + 40, 20);
+  ctx.restore();
+}
+
+/* Dyse: tuppen ligger i (x,y) */
+function drawNozzle(ctx, x, y, opts = {}) {
+  ctx.save(); ctx.translate(x, y);
+  // kjøleribbe
+  ctx.fillStyle = '#5d666e';
+  for (let i = 0; i < 6; i++) ctx.fillRect(-20, -112 + i * 7, 40, 4);
+  ctx.fillStyle = '#4a525a'; ctx.fillRect(-4, -116, 8, 72);
+  // varmeblokk
+  const hb = ctx.createLinearGradient(-26, 0, 26, 0);
+  hb.addColorStop(0, '#9aa3ab'); hb.addColorStop(.5, '#d5dbe0'); hb.addColorStop(1, '#8c959d');
+  ctx.fillStyle = hb; ctx.beginPath(); ctx.roundRect(-26, -46, 44, 26, 3); ctx.fill();
+  if (opts.hot !== false) { ctx.fillStyle = 'rgba(255,90,40,.55)'; ctx.fillRect(10, -38, 6, 10); }
+  // messingdyse
+  ctx.fillStyle = '#c9a227';
+  ctx.beginPath(); ctx.moveTo(-9, -20); ctx.lineTo(9, -20); ctx.lineTo(9, -13); ctx.lineTo(3, -1); ctx.lineTo(-3, -1); ctx.lineTo(-9, -13); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-7, -19, 3, 6);
+  if (opts.ooze) { // dråpe som siver
+    ctx.fillStyle = opts.col; ctx.beginPath(); ctx.ellipse(0, 1 + opts.ooze * 4, 2.5, 2 + opts.ooze * 3, 0, 0, TAU); ctx.fill();
+  }
+  if (opts.fan) { // vifteluft
+    ctx.strokeStyle = 'rgba(160,210,255,.45)'; ctx.lineWidth = 1.5;
+    const ph = opts.t * 6 % 1;
+    for (let i = 0; i < 3; i++) { const o = (ph + i / 3) % 1; ctx.beginPath(); ctx.moveTo(34 - o * 20, -24 + o * 14); ctx.lineTo(28 - o * 26, -14 + o * 16); ctx.stroke(); }
+    ctx.fillStyle = '#3a4248'; ctx.beginPath(); ctx.roundRect(22, -40, 20, 22, 4); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* Én strengperle sett fra siden */
+function bead(ctx, x0, x1, y, h, col, o = {}) {
+  if (x1 - x0 < .5) return;
+  const top = y - h;
+  const g = ctx.createLinearGradient(0, top, 0, y);
+  g.addColorStop(0, shade(col, .32)); g.addColorStop(.45, col); g.addColorStop(1, shade(col, -.38));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x0, top, x1 - x0, h, Math.min(h / 2, (x1 - x0) / 2)); ctx.fill();
+  if (o.gloss !== false) { ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + h / 2, top + h * .18, Math.max(0, x1 - x0 - h), h * .14); }
+}
+/* Ujevn perle: profil-funksjon gir høyde langs x (for under-/overekstrudering, bølger) */
+function wobblyBead(ctx, x0, x1, y, col, hf, step = 2) {
+  if (x1 - x0 < 1) return;
+  const pts = [];
+  for (let x = x0; x <= x1; x += step) pts.push([x, hf(x)]);
+  pts.push([x1, hf(x1)]);
+  const maxh = Math.max(...pts.map(p => p[1]));
+  const g = ctx.createLinearGradient(0, y - maxh, 0, y);
+  g.addColorStop(0, shade(col, .3)); g.addColorStop(.5, col); g.addColorStop(1, shade(col, -.38));
+  ctx.fillStyle = g; ctx.beginPath();
+  ctx.moveTo(x0, y - pts[0][1] / 2);
+  pts.forEach(([x, h]) => ctx.lineTo(x, y - h));
+  for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0], y);
+  ctx.closePath(); ctx.fill();
+}
+
+/* Skriv ut en stabel lag progressivt. layers: [{x0,x1,h,dx?,col?}] fra bunn. Returnerer dysetupp {x,y} */
+function stack(ctx, layers, p, col, o = {}) {
+  let y = o.base ?? BED_Y;
+  const n = layers.length, lf = p * n, cur = Math.min(Math.floor(lf), n - 1), fr = lf - cur;
+  let tip = { x: layers[0].x0, y: y - layers[0].h };
+  for (let i = 0; i <= cur; i++) {
+    const L = layers[i], dx = L.dx || 0, x0 = L.x0 + dx, x1 = L.x1 + dx;
+    const yy = y - (L.lift || 0);
+    if (i < cur || p >= 1) {
+      o.drawLayer ? o.drawLayer(L, i, x0, x1, yy, 1) : bead(ctx, x0, x1, yy, L.h, L.col || col);
+    } else {
+      const ltr = i % 2 === 0;
+      const xe = ltr ? lerp(x0, x1, fr) : lerp(x1, x0, fr);
+      const a = ltr ? x0 : xe, b = ltr ? xe : x1;
+      o.drawLayer ? o.drawLayer(L, i, a, b, yy, fr) : bead(ctx, a, b, yy, L.h, L.col || col);
+      tip = { x: xe, y: yy - L.h };
+    }
+    y -= L.h;
+  }
+  if (p >= 1) tip = { x: layers[n - 1].x1 + (layers[n - 1].dx || 0), y: y };
+  return tip;
+}
+function layersOf(n, x0, x1, h = 12, f) { const a = []; for (let i = 0; i < n; i++) { const L = { x0, x1, h }; if (f) f(L, i); a.push(L); } return a; }
+
+/* Merkelapp med strek, for å peke på feilen */
+let NO_CALLOUT = false;
+function callout(ctx, x, y, tx, ty, text, good) {
+  if (NO_CALLOUT) return;
+  ctx.save();
+  const c = good ? '#4fd1a1' : '#ff5a4f';
+  ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, y, 3.5, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(clamp(tx, 6, W - 6), ty); ctx.stroke();
+  ctx.font = '600 15px Archivo, system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 16;
+  let bx = tx > x ? tx : tx - w; bx = clamp(bx, 6, W - w - 6);
+  ctx.fillStyle = 'rgba(18,22,25,.86)'; ctx.beginPath(); ctx.roundRect(bx, ty - 13, w, 26, 6); ctx.fill();
+  ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#f2f4f2'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 8, ty + 1);
+  ctx.restore();
+}
+function label(ctx, x, y, text, o = {}) {
+  ctx.save(); ctx.font = `${o.w || 500} ${o.s || 13}px Archivo, system-ui, sans-serif`;
+  ctx.fillStyle = o.c || 'rgba(235,240,236,.75)'; ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y); ctx.restore();
+}
+function strand(ctx, pts, w, col) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  if (pts.length === 3) ctx.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+  else if (pts.length === 4) ctx.bezierCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1], pts[3][0], pts[3][1]);
+  else pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.stroke(); ctx.restore();
+}
+
+/* Én scene per feil. Signatur: (ctx, p, fixed, col, t) der p er printframdrift 0..1 og t er sekunder. */
+const SCENES = {};
+function sideSetup(ctx) { drawBackdrop(ctx); drawBed(ctx); }
+
+/* Toppvisning: plate sett ovenfra */
+function topSetup(ctx) {
+  if (!bedPattern) makeBedPattern();
+  ctx.fillStyle = ctx.createPattern(bedTop, 'repeat'); ctx.fillRect(0, 0, W, H);
+  const v = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 420); v.addColorStop(0, 'rgba(255,240,200,.06)'); v.addColorStop(1, 'rgba(0,0,0,.35)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+function tube(ctx, pts, w, col) {
+  if (pts.length < 2) return;
+  const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  path(); ctx.strokeStyle = shade(col, -.42); ctx.lineWidth = w; ctx.stroke();
+  path(); ctx.strokeStyle = col; ctx.lineWidth = w * .72; ctx.stroke();
+  ctx.translate(-w * .12, -w * .12); path(); ctx.strokeStyle = shade(col, .34); ctx.lineWidth = w * .22; ctx.stroke();
+  ctx.restore();
+}
+function pathLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+function partial(pts, f) {
+  const tot = pathLen(pts) * clamp(f); let acc = 0; const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (acc + d >= tot) { const k = d ? (tot - acc) / d : 0; out.push([lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k)]); return out; }
+    acc += d; out.push(pts[i]);
+  }
+  return out;
+}
+function topNozzle(ctx, x, y, o = {}) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(8, 10, 30, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#c3cad0'; ctx.beginPath(); ctx.roundRect(-30, -22, 52, 44, 5); ctx.fill();
+  ctx.fillStyle = '#c9a227'; ctx.beginPath(); ctx.arc(0, 0, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7d6414'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, TAU); ctx.fill();
+  if (o.lift) { ctx.fillStyle = '#4fd1a1'; ctx.font = '600 12px Archivo,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Z-løft', 0, -30); }
+  ctx.restore();
+}
+function squarePath(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0 + .01]]; }
+
+/* ---------- 1. Trådtrekking ---------- */
+SCENES.stringing = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 12, h = 12, A = [150, 240], B = [400, 490];
+  const lf = p * N, k = Math.min(Math.floor(lf), N - 1), ph = lf - k;
+  const yAt = i => BED_Y - i * h;
+  for (let i = 0; i <= k; i++) {
+    const done = i < k || p >= 1;
+    const pa = done ? 1 : clamp(ph / .4), pb = done ? 1 : clamp((ph - .6) / .4);
+    bead(ctx, A[0], lerp(A[0], A[1], pa), yAt(i), h, col);
+    if (pb > 0) bead(ctx, B[0], lerp(B[0], B[1], pb), yAt(i), h, col);
+  }
+  if (!fixed) {
+    const r = rnd(3);
+    for (let i = 0; i < (p >= 1 ? N : k); i++) {
+      const y = yAt(i) - h * .6, sag = 10 + r() * 18;
+      strand(ctx, [[A[1] - 2, y], [320, y + sag], [B[0] + 2, y + r() * 6]], .9 + r() * .8, alpha(col, .85));
+      if (r() < .5) strand(ctx, [[A[1], y - 3], [300, y + sag + 14], [330, y + sag + 30]], .7, alpha(col, .7));
+    }
+  }
+  let tip;
+  if (p >= 1) tip = { x: B[1], y: yAt(N - 1) - h };
+  else if (ph < .4) tip = { x: lerp(A[0], A[1], ph / .4), y: yAt(k) - h };
+  else if (ph < .6) {
+    const q = (ph - .4) / .2; tip = { x: lerp(A[1], B[0], q), y: yAt(k) - h - (fixed ? 8 * Math.sin(q * Math.PI) : 0) };
+    if (!fixed) strand(ctx, [[A[1] - 2, yAt(k) - h * .6], [(A[1] + tip.x) / 2, tip.y + 12], [tip.x, tip.y]], 1.2, col);
+    else label(ctx, tip.x, tip.y - 130, 'trekker tilbake', { c: '#4fd1a1', a: 'center', w: 600 });
+  } else tip = { x: lerp(B[0], B[1], (ph - .6) / .4), y: yAt(k) - h };
+  drawNozzle(ctx, tip.x, tip.y, { ooze: !fixed && ph > .4 && ph < .6 ? .6 : 0, col });
+  if (p > .5) callout(ctx, 320, yAt(6), 330, 70, fixed ? 'Rene hopp mellom tårnene' : 'Tynne tråder mellom delene', fixed);
+};
+
+/* ---------- 2. Warping ---------- */
+SCENES.warping = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 11, h = 12, x0 = 130, x1 = 510, cx = (x0 + x1) / 2;
+  const lift = fixed ? 0 : 22 * ease(clamp((p - .25) / .75));
+  const off = x => { const d = Math.abs(x - cx) / ((x1 - x0) / 2); return -lift * Math.pow(Math.max(0, d - .35) / .65, 2); };
+  if (fixed) { bead(ctx, x0 - 34, x0 + 4, BED_Y, 4, shade(col, -.05)); bead(ctx, x1 - 4, x1 + 34, BED_Y, 4, shade(col, -.05)); }
+  const lf = p * N, k = Math.min(Math.floor(lf), N - 1), fr = lf - k;
+  let tip = { x: x0, y: BED_Y };
+  for (let i = 0; i <= k; i++) {
+    const yb = BED_Y - i * h, done = i < k || p >= 1;
+    const ltr = i % 2 === 0, xe = done ? (ltr ? x1 : x0) : (ltr ? lerp(x0, x1, fr) : lerp(x1, x0, fr));
+    const a = done ? x0 : (ltr ? x0 : xe), b = done ? x1 : (ltr ? xe : x1);
+    // bøyd stripe
+    const pts = []; for (let x = a; x <= b; x += 4) pts.push(x); pts.push(b);
+    const g = ctx.createLinearGradient(0, yb - h, 0, yb); g.addColorStop(0, shade(col, .3)); g.addColorStop(.5, col); g.addColorStop(1, shade(col, -.38));
+    ctx.fillStyle = g; ctx.beginPath();
+    pts.forEach((x, j) => { const y = yb - h + off(x) * (1 - i / N * .5); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    for (let j = pts.length - 1; j >= 0; j--) ctx.lineTo(pts[j], yb + off(pts[j]) * (1 - i / N * .5));
+    ctx.closePath(); ctx.fill();
+    if (!done) tip = { x: xe, y: yb - h + off(xe) };
+  }
+  if (p >= 1) tip = { x: x0, y: BED_Y - N * h };
+  drawNozzle(ctx, tip.x, tip.y, { fan: true, t: p * 8 });
+  if (!fixed && p > .5) callout(ctx, x1 - 6, BED_Y - 8, 560, 120, 'Hjørnene løfter seg fra platen', false);
+  if (fixed && p > .3) callout(ctx, x1 + 20, BED_Y - 3, 560, 200, 'Brim holder kantene nede', true);
+};
+
+/* ---------- 3. Elefantfot ---------- */
+SCENES.elephant = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const L = layersOf(14, 220, 420, 12, (L, i) => { if (!fixed && i < 4) { const e = [9, 6, 3, 1][i]; L.x0 -= e; L.x1 += e; if (i === 0) L.h = 10; } });
+  const tip = stack(ctx, L, p, col);
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .35) callout(ctx, fixed ? 420 : 429, BED_Y - 8, 500, 190, fixed ? 'Rette vegger helt ned' : 'Første lag buler utover', fixed);
+};
+
+/* ---------- 4. Første lag fester ikke ---------- */
+SCENES.adhesion = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const x0 = 60, xe = lerp(x0, 600, clamp(p)), h = 8, y = BED_Y;
+  if (fixed) { bead(ctx, x0, xe, y, h, col); drawNozzle(ctx, xe, y - h); if (p > .4) callout(ctx, lerp(x0, xe, .4), y - 5, 260, 140, 'Strengen smøres flatt ned', true); return; }
+  // de første cm sitter, så løftes strengen og henger etter dysa
+  const stick = Math.min(xe, x0 + 90);
+  bead(ctx, x0, stick, y, h, col);
+  const r = rnd(5);
+  for (let i = 0; i < 4; i++) { const cx = x0 + 120 + i * 90; if (cx > xe - 80) break; ctx.save(); ctx.translate(cx, y - 6); ctx.rotate(-.5 + r()); bead(ctx, -14, 14, 4, 7, col); ctx.restore(); }
+  if (xe > stick + 10) strand(ctx, [[stick, y - 4], [stick + 30, y - 4], [xe - 40, y - 40], [xe - 2, y - 10]], 7, col);
+  drawNozzle(ctx, xe, y - 12);
+  if (p > .35) callout(ctx, xe - 50, y - 30, 220, 110, 'Strengen krøller seg og følger dysa', false);
+};
+
+/* ---------- 5. Feil høyde på første lag ---------- */
+SCENES.firstlayer = (ctx, p, fixed, col) => {
+  drawBackdrop(ctx); drawBed(ctx, 250);
+  const sect = (cx, type, ttl, good) => {
+    const w = type === 'low' ? 44 : type === 'high' ? 26 : 36, hh = type === 'low' ? 7 : type === 'high' ? 24 : 15;
+    const gap = type === 'high' ? 8 : type === 'low' ? -10 : -3;
+    const n = Math.max(1, Math.ceil(clamp(p * 1.3) * 4));
+    for (let i = 0; i < n; i++) {
+      const x = cx - 2 * (w + gap) + i * (w + gap) + (w + gap) / 2;
+      const g = ctx.createLinearGradient(0, 250 - hh, 0, 250); g.addColorStop(0, shade(col, .3)); g.addColorStop(1, shade(col, -.35));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, 250 - hh / 2 - (type === 'high' ? 1 : 0), w / 2, hh / 2, 0, 0, TAU); ctx.fill();
+      if (type === 'low') { ctx.fillStyle = shade(col, .1); ctx.beginPath(); ctx.ellipse(x + w / 2 - 4, 250 - hh - 2, 5, 4, 0, 0, TAU); ctx.fill(); }
+    }
+    drawNozzle(ctx, cx + 70, 250 - (type === 'low' ? 6 : type === 'high' ? 30 : 15), { hot: true });
+    label(ctx, cx, 300, ttl, { a: 'center', s: 16, w: 600, c: good ? '#4fd1a1' : '#ff8a80' });
+  };
+  if (fixed) { sect(320, 'ok', 'Litt flatklemt, perlene smelter sammen', true); return; }
+  sect(170, 'high', 'For høyt: runde perler, glipper', false);
+  sect(470, 'low', 'For lavt: tynt, kanter og rifler', false);
+};
+
+/* ---------- 6. Underekstrudering ---------- */
+SCENES.underext = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const r = rnd(11), noise = []; for (let i = 0; i < 400; i++) noise.push(r());
+  const L = layersOf(13, 200, 440, 12);
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      if (fixed) return bead(ctx, a, b, y, Ly.h, col);
+      let x = a;
+      while (x < b) {
+        const n = noise[(Math.floor(x / 9) + i * 37) % 400], seg = 10 + n * 26, e = Math.min(b, x + seg);
+        if (n > .22) wobblyBead(ctx, x, e, y, col, xx => Ly.h * (.5 + .35 * Math.sin(xx * .3 + i) * .5 + .2 * n));
+        x = e + (n < .5 ? 3 + n * 6 : 1);
+      }
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .4) callout(ctx, 300, BED_Y - 60, 500, 90, fixed ? 'Hele, tette lag' : 'Tynne lag og hull i veggen', fixed);
+};
+
+/* ---------- 7. Overekstrudering ---------- */
+SCENES.overext = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const L = layersOf(13, 220, 420, 12);
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      if (fixed) return bead(ctx, a, b, y, Ly.h, col);
+      const ea = a <= 221 ? a - 4 : a, eb = b >= 419 ? b + 4 : b;
+      wobblyBead(ctx, ea, eb, y + 1, col, xx => Ly.h + 2.5 + 1.8 * Math.sin(xx * .21 + i * 1.7) + 1.2 * Math.sin(xx * .07 + i));
+    }
+  });
+  if (!fixed && p > .3) { const r = rnd(9); for (let i = 0; i < 6; i++) { const x = 230 + r() * 180, y = BED_Y - 12 - r() * (p * 140); ctx.fillStyle = shade(col, .1); ctx.beginPath(); ctx.ellipse(x, y, 5, 3.5, 0, 0, TAU); ctx.fill(); } }
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .4) callout(ctx, fixed ? 420 : 424, BED_Y - 50, 510, 100, fixed ? 'Jevne lag med skarpe kanter' : 'Tykke, klumpete lag som buler ut', fixed);
+};
+
+/* ---------- 8. Glipe mellom vegg og fyll ---------- */
+SCENES.wallgap = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const x0 = 170, y0 = 60, x1 = 470, y1 = 300, w = 11;
+  const outer = squarePath(x0, y0, x1, y1), inner = squarePath(x0 + 11, y0 + 11, x1 - 11, y1 - 11);
+  const pw = clamp(p / .4), pi = clamp((p - .4) / .6);
+  tube(ctx, partial(outer, pw), w, col); if (pw >= 1) tube(ctx, partial(inner, clamp((p - .2) / .2)), w, col);
+  const ins = fixed ? 15 : 31; // hvor nær veggen fyllet går
+  const lines = [];
+  for (let k = x0 - y1 + 10; k < x1 - y0; k += 22) {
+    const pts = [];
+    // diagonal linje x - y = k, klippet mot innerrekt
+    const ax = Math.max(x0 + ins, y0 + ins + k), ay = ax - k;
+    const bx = Math.min(x1 - ins, y1 - ins + k), by = bx - k;
+    if (bx > ax) lines.push([[ax, ay], [bx, by]]);
+  }
+  const n = Math.floor(pi * lines.length);
+  for (let i = 0; i < n; i++) tube(ctx, i % 2 ? lines[i].slice().reverse() : lines[i], 9, shade(col, -.05));
+  let tip = pw < 1 ? partial(outer, pw).at(-1) : pi > 0 && n < lines.length ? lines[Math.min(n, lines.length - 1)][1] : [x1 - 20, y1 - 20];
+  topNozzle(ctx, tip[0], tip[1]);
+  if (p > .7) callout(ctx, x0 + 24, y0 + 120, 60, 330, fixed ? 'Fyllet når helt inn til veggen' : 'Mørk glipe langs veggen', fixed);
+};
+
+/* ---------- 9. Puter og hull i topplaget ---------- */
+SCENES.pillowing = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const x0 = 140, x1 = 500, h = 10;
+  // bunn
+  for (let i = 0; i < 3; i++) bead(ctx, x0, x1, BED_Y - i * h, h, col);
+  const top = BED_Y - 3 * h, posts = []; for (let x = x0 + 30; x < x1 - 20; x += 54) posts.push(x);
+  const infH = 130, pf = clamp(p / .5);
+  // vegger
+  ctx.fillStyle = shade(col, -.12); ctx.fillRect(x0, top - infH * pf, 12, infH * pf); ctx.fillRect(x1 - 12, top - infH * pf, 12, infH * pf);
+  ctx.fillStyle = alpha(col, .9); posts.forEach(x => ctx.fillRect(x - 3, top - infH * pf, 6, infH * pf));
+  const ty = top - infH;
+  const nTop = fixed ? 5 : 2, pt = clamp((p - .5) / .5);
+  const nDone = pt * nTop;
+  for (let j = 0; j < Math.ceil(nDone); j++) {
+    const f = Math.min(1, nDone - j), y = ty - j * 7;
+    const xe = lerp(x0, x1, f);
+    const sagF = fixed ? (j === 0 ? 4 : 0.5) : (j === 0 ? 9 : 5);
+    wobblyBead(ctx, x0, xe, y + 2, j % 2 ? shade(col, .05) : col, xx => {
+      let best = 99; posts.concat([x0 + 6, x1 - 6]).forEach(px => best = Math.min(best, Math.abs(xx - px)));
+      return 7 - Math.min(sagF, best * .2) + (j === 0 ? 0 : 0);
+    });
+  }
+  if (!fixed && pt >= 1) { const r = rnd(4); for (let i = 0; i < 7; i++) { const x = posts[i % posts.length] + 16 + r() * 14; ctx.fillStyle = 'rgba(15,15,15,.7)'; ctx.beginPath(); ctx.ellipse(x, ty - 8, 4, 2.5, 0, 0, TAU); ctx.fill(); } }
+  const tip = pt > 0 && pt < 1 ? { x: lerp(x0, x1, nDone % 1 || 1), y: ty - Math.floor(nDone) * 7 - 6 } : pt >= 1 ? { x: x1, y: ty - nTop * 7 } : { x: lerp(x0, x1, (pf * 6) % 1), y: top - infH * pf };
+  drawNozzle(ctx, tip.x, tip.y);
+  if (pt > .6) callout(ctx, 260, ty - 6, 320, 60, fixed ? 'Nok topplag dekker fyllet' : 'Toppen synker mellom fyllet og får hull', fixed);
+};
+
+/* ---------- 10. Lagforskyvning ---------- */
+SCENES.layershift = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const L = layersOf(16, 230, 410, 12, (L, i) => { if (!fixed && i >= 8) L.dx = 34; });
+  const tip = stack(ctx, L, p, col);
+  drawNozzle(ctx, tip.x, tip.y);
+  if (!fixed && p > 8 / 16 && p < 9.2 / 16) label(ctx, tip.x + 40, tip.y - 70, 'KLAKK', { s: 22, w: 800, c: '#ff5a4f' });
+  if (p > .6) callout(ctx, fixed ? 410 : 444, BED_Y - 8 * 12 - 4, 520, 130, fixed ? 'Alle lag rett over hverandre' : 'Resten av printen har flyttet seg', fixed);
+};
+
+/* ---------- 11. Lagdeling / sprekker ---------- */
+SCENES.delam = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 15, h = 12, x0 = 200, x1 = 440;
+  const L = layersOf(N, x0, x1, h);
+  const crack = fixed ? 0 : clamp((p - .75) / .25) * 6;
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      const yy = i > 7 ? y - crack : y;
+      if (fixed) return bead(ctx, a, b, yy, Ly.h, col);
+      bead(ctx, a, b, yy - 1, Ly.h - 2, i % 3 ? col : shade(col, -.06));
+    }
+  });
+  if (!fixed) {
+    ctx.fillStyle = 'rgba(10,10,12,.9)';
+    if (crack > 0) { ctx.beginPath(); ctx.moveTo(x0 - 2, BED_Y - 8 * h); ctx.lineTo(x1 + 2, BED_Y - 8 * h - 1); ctx.lineTo(x1 + 2, BED_Y - 8 * h - crack - 2); ctx.lineTo(x0 - 2, BED_Y - 8 * h - crack * .3); ctx.fill(); }
+  }
+  drawNozzle(ctx, tip.x, tip.y + (tip.y < BED_Y - 8 * h ? -crack : 0), { fan: true, t: p * 8 });
+  if (p > .8) callout(ctx, x1, BED_Y - 8 * h - 2, 520, 150, fixed ? 'Lagene er smeltet godt sammen' : 'Lagene slipper hverandre', fixed);
+};
+
+/* ---------- 12. Ghosting / ringing ---------- */
+SCENES.ghosting = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const cx = 470, sy = 70;
+  const pts = []; for (let x = 70; x <= cx; x += 4) pts.push([x, sy]);
+  for (let y = sy; y <= 320; y += 3) {
+    const d = y - sy, amp = fixed ? 0 : 9 * Math.exp(-d / 70) * Math.sin(d * .32);
+    pts.push([cx + amp, y]);
+  }
+  for (let x = cx; x >= 70; x -= 4) { const d = cx - x, amp = fixed ? 0 : 9 * Math.exp(-d / 70) * Math.sin(d * .32); pts.push([x, 320 + amp]); }
+  const pp = partial(pts, p); tube(ctx, pp, 14, col);
+  const t = pp.at(-1); topNozzle(ctx, t[0], t[1]);
+  if (p > .55) callout(ctx, cx + 4, sy + 30, 560, 150, fixed ? 'Glatt vegg etter hjørnet' : 'Bølger rett etter hjørnet', fixed);
+};
+
+/* ---------- 13. Z-bånding / Z-slingring ---------- */
+SCENES.zband = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const L = layersOf(19, 230, 410, 11, (L, i) => { if (!fixed) L.dx = 6 * Math.sin(i * .78); });
+  const tip = stack(ctx, L, p, col);
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .5) callout(ctx, fixed ? 410 : 416, BED_Y - 80, 520, 120, fixed ? 'Rett vegg' : 'Jevnlige bølger i veggen', fixed);
+};
+
+/* ---------- 14. Klumper og kviser ---------- */
+SCENES.zits = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 14, L = layersOf(N, 210, 430, 12);
+  const tip = stack(ctx, L, p, col);
+  if (!fixed) {
+    const r = rnd(21), k = Math.floor(p * N);
+    for (let i = 0; i < k; i++) for (let j = 0; j < 2; j++) {
+      const x = 220 + r() * 200, y = BED_Y - i * 12 - 6;
+      ctx.fillStyle = shade(col, .15); ctx.beginPath(); ctx.ellipse(x, y, 4 + r() * 3, 4, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(x - 1.5, y - 1.5, 1.4, 0, TAU); ctx.fill();
+    }
+  }
+  drawNozzle(ctx, tip.x, tip.y, { ooze: fixed ? 0 : .4, col });
+  if (p > .5) callout(ctx, 320, BED_Y - 70, 520, 100, fixed ? 'Jevn overflate' : 'Små klumper spredt over veggen', fixed);
+};
+
+/* ---------- 15. Synlig sømlinje ---------- */
+SCENES.seam = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 16, h = 11, x0 = 230, x1 = 410, k = p * N;
+  for (let i = 0; i < Math.ceil(k); i++) {
+    const y = BED_Y - i * h, f = Math.min(1, k - i);
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, shade(col, -.5)); g.addColorStop(.35, shade(col, .2)); g.addColorStop(.7, col); g.addColorStop(1, shade(col, -.55));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0, y - h, (x1 - x0) * (i < Math.floor(k) ? 1 : f), h, h / 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x0 + 4, y - 1, x1 - x0 - 8, 1);
+    if (i < Math.floor(k)) {
+      const sx = fixed ? x1 - 4 : 322 + Math.sin(i) * 1.5;
+      ctx.fillStyle = shade(col, fixed ? -.4 : .1); ctx.beginPath(); ctx.ellipse(sx, y - h / 2, fixed ? 2 : 4, h / 2 + 1, 0, 0, TAU); ctx.fill();
+    }
+  }
+  const tip = { x: lerp(x0, x1, k % 1 || 1), y: BED_Y - Math.min(N - 1, Math.floor(k)) * h - h };
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .5) callout(ctx, fixed ? x1 - 4 : 324, BED_Y - 90, 520, 100, fixed ? 'Sømmen gjemt bak, på kanten' : 'Sømmen danner en rand foran', fixed);
+};
+
+/* ---------- 16. Dårlig brobygging ---------- */
+SCENES.bridging = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 10, h = 12, A = [140, 200], B = [440, 500];
+  const pp = clamp(p / .6), k = pp * N;
+  for (let i = 0; i < Math.ceil(k); i++) { const f = Math.min(1, k - i), y = BED_Y - i * h; bead(ctx, A[0], lerp(A[0], A[1], f), y, h, col); bead(ctx, B[0], lerp(B[0], B[1], f), y, h, col); }
+  const top = BED_Y - N * h, pb = clamp((p - .6) / .4);
+  const r = rnd(8);
+  const nS = 5;
+  for (let s = 0; s < nS; s++) {
+    const f = clamp(pb * nS - s); if (f <= 0) break;
+    const sag = fixed ? 2 : 18 + r() * 22, xe = lerp(A[1] - 6, B[0] + 6, f);
+    const mid = (A[1] + xe) / 2;
+    strand(ctx, [[A[1] - 6, top - 5 - s * .3], [mid, top - 5 + sag * f], [xe, top - 5]], 7, s % 2 ? col : shade(col, -.08));
+    if (!fixed && s === 2 && f >= 1) strand(ctx, [[320, top + 12], [324, top + 34], [318, top + 52]], 3, col);
+  }
+  const tip = pb > 0 && pb < 1 ? { x: lerp(A[1], B[0], (pb * nS) % 1), y: top - 10 } : pb >= 1 ? { x: B[0], y: top - 10 } : { x: lerp(A[0], B[1], (k % 1)), y: BED_Y - Math.floor(k) * h - h };
+  drawNozzle(ctx, tip.x, tip.y, { fan: pb > 0, t: p * 8 });
+  if (pb > .6) callout(ctx, 320, top + (fixed ? 0 : 20), 330, 80, fixed ? 'Stramme, rette strenger' : 'Strengene henger og ryker', fixed);
+};
+
+/* ---------- 17. Overheng som henger eller krøller ---------- */
+SCENES.overhang = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 15, h = 11;
+  const L = layersOf(N, 200, 330, h, (L, i) => { L.x1 = 330 + Math.max(0, i - 3) * 9; });
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      bead(ctx, a, Math.min(b, Ly.x1 - 6), y, Ly.h, col);
+      if (b > Ly.x1 - 8) {
+        const droop = fixed || i < 4 ? 0 : 3 + (i % 3) * 2.5, curl = fixed || i < 4 ? 0 : (i % 4 === 0 ? -5 : 0);
+        ctx.save(); ctx.translate(Ly.x1 - 8, y); ctx.rotate((droop + curl) * .05);
+        bead(ctx, -2, Math.min(b, Ly.x1) - Ly.x1 + 8 + 2, droop * .4, Ly.h, fixed ? col : shade(col, -.08)); ctx.restore();
+      }
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y, { fan: true, t: p * 8 });
+  if (p > .6) callout(ctx, 420, BED_Y - 110, 520, 80, fixed ? 'Ren kant på overhenget' : 'Kanten henger og krøller seg', fixed);
+};
+
+/* ---------- 18. Support som sitter fast eller river ---------- */
+SCENES.support = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const sx0 = 330, sx1 = 470, hTop = 120, gap = fixed ? 8 : 0;
+  const pr = clamp(p / .62), rem = clamp((p - .7) / .3);
+  const sup = '#d9dfe2';
+  // søyle
+  const colH = Math.min(hTop + 40, pr * (hTop + 40));
+  for (let i = 0; i < colH / 12; i++) bead(ctx, 210, 330, BED_Y - i * 12, 12, col);
+  // support
+  const supH = Math.min(hTop - gap, pr * (hTop + 40));
+  ctx.save(); ctx.translate(0, rem * 160); ctx.globalAlpha = 1 - rem * .9;
+  for (let x = sx0 + 8; x < sx1; x += 16) { ctx.fillStyle = alpha(sup, .8); ctx.fillRect(x, BED_Y - supH, 5, supH); }
+  for (let y = 0; y < supH; y += 24) { ctx.strokeStyle = alpha(sup, .5); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx0 + 8, BED_Y - y); ctx.lineTo(sx1 - 2, BED_Y - y - 12); ctx.stroke(); }
+  if (!fixed && rem > 0) { const r = rnd(2); for (let i = 0; i < 6; i++) { ctx.fillStyle = col; ctx.fillRect(sx0 + 10 + r() * 120, BED_Y - supH - 2, 10, 5); } }
+  ctx.restore();
+  // overheng-flate
+  if (pr * (hTop + 40) > hTop) {
+    const f = clamp((pr * (hTop + 40) - hTop) / 40);
+    for (let i = 0; i < 3 * f; i++) {
+      const y = BED_Y - hTop - i * 12;
+      bead(ctx, 330, sx1, y, 12, col);
+      if (i === 0 && rem > 0) { // underside
+        if (!fixed) { const r = rnd(6); ctx.fillStyle = 'rgba(15,15,15,.5)'; for (let k = 0; k < 8; k++) ctx.fillRect(334 + r() * 130, y - 3, 6 + r() * 6, 4); ctx.fillStyle = sup; for (let k = 0; k < 5; k++) ctx.fillRect(340 + r() * 120, y, 6, 7 + r() * 6); }
+      }
+    }
+  }
+  const tipY = pr < 1 ? BED_Y - Math.min(hTop + 40, pr * (hTop + 40)) - 2 : BED_Y - hTop - 40;
+  drawNozzle(ctx, lerp(210, 470, (pr * 9) % 1), tipY);
+  if (rem > .5) callout(ctx, 400, BED_Y - hTop + 2, 540, 220, fixed ? 'Supporten slipper rent' : 'Revet underside, rester sitter fast', fixed);
+  else if (p > .2 && p < .65) label(ctx, 400, 60, fixed ? 'luft mellom support og modell' : 'support smelter fast i modellen', { a: 'center', c: fixed ? '#4fd1a1' : '#ff8a80', w: 600 });
+};
+
+/* ---------- 19. Bulende hjørner ---------- */
+SCENES.corners = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const x0 = 180, y0 = 70, x1 = 460, y1 = 290;
+  const sq = squarePath(x0, y0, x1, y1);
+  const pp = partial(sq, p);
+  tube(ctx, pp, fixed ? 12 : 9, col);
+  if (!fixed) for (let i = 1; i < pp.length - 1; i++) { const c = pp[i]; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(c[0], c[1], 10, 0, TAU); ctx.fill(); ctx.fillStyle = shade(col, .3); ctx.beginPath(); ctx.arc(c[0] - 3, c[1] - 3, 4, 0, TAU); ctx.fill(); }
+  const t = pp.at(-1); topNozzle(ctx, t[0], t[1]);
+  if (p > .5) callout(ctx, x1, y0, 560, 170, fixed ? 'Lik strengbredde hele veien' : 'Klump i hjørnet, tynt på langsiden', fixed);
+};
+
+/* ---------- 20. Tett dyse / varmekryp ---------- */
+SCENES.clog = (ctx, p, fixed, col, t) => {
+  sideSetup(ctx);
+  const N = 14, L = layersOf(N, 220, 420, 12);
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      if (fixed || i < 5) return bead(ctx, a, b, y, Ly.h, col);
+      const q = clamp((i - 5) / 4);
+      if (q >= 1) return; // ingenting kommer ut
+      let x = a; const r = rnd(i * 13);
+      while (x < b) { const e = Math.min(b, x + 8 + r() * 20 * (1 - q)); if (r() > q * .8) wobblyBead(ctx, x, e, y, col, () => Ly.h * (1 - q * .7)); x = e + q * 14; }
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y);
+  if (!fixed && p > 9 / 14) {
+    label(ctx, 60, 60, 'Luftprinting', { s: 18, w: 700, c: '#ff8a80' });
+    if (Math.floor(t * 3) % 2) label(ctx, 60, 86, 'ekstruderen klikker', { s: 14, c: '#ffcf8a' });
+  }
+  if (p > .5) callout(ctx, 420, BED_Y - 6 * 12 - 6, 520, 150, fixed ? 'Jevn flyt hele veien' : 'Flyten svinner og stopper', fixed);
+};
+
+/* ---------- 21. Fuktig filament ---------- */
+SCENES.wet = (ctx, p, fixed, col, t) => {
+  sideSetup(ctx);
+  const N = 13, L = layersOf(N, 210, 430, 12);
+  const r0 = rnd(17), pores = []; for (let i = 0; i < 90; i++) pores.push([r0(), r0()]);
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      if (fixed) return bead(ctx, a, b, y, Ly.h, col);
+      wobblyBead(ctx, a, b, y, col, xx => Ly.h - 1.5 + 1.5 * Math.sin(xx * .9 + i * 3));
+      pores.forEach(([u, v], j) => { if (j % N !== i % N && j % 7) return; const x = 212 + u * 216; if (x < a || x > b) return; ctx.fillStyle = 'rgba(20,10,5,.55)'; ctx.beginPath(); ctx.arc(x, y - 3 - v * 6, 1.6, 0, TAU); ctx.fill(); });
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y);
+  if (!fixed) { for (let k = 0; k < 4; k++) { const ph = (t * .9 + k / 4) % 1; ctx.fillStyle = `rgba(230,235,240,${.5 * (1 - ph)})`; ctx.beginPath(); ctx.arc(tip.x + 6 + Math.sin(k * 3 + t * 2) * 8, tip.y - 8 - ph * 50, 3 + ph * 7, 0, TAU); ctx.fill(); } if (Math.sin(t * 7) > .9) label(ctx, tip.x + 30, tip.y - 10, 'pop!', { c: '#ffcf8a', w: 700 }); }
+  if (p > .5) callout(ctx, 320, BED_Y - 60, 520, 90, fixed ? 'Glatt og blank overflate' : 'Damp, porer og ru overflate', fixed);
+};
+
+/* ---------- 22. Spagetti / print løsner ---------- */
+SCENES.spaghetti = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 14, L = layersOf(N, 260, 380, 11);
+  if (fixed) { const tip = stack(ctx, L, p, col); drawNozzle(ctx, tip.x, tip.y); if (p > .6) callout(ctx, 380, BED_Y - 4, 520, 200, 'Sitter fast hele printen', true); return; }
+  const pd = .42;
+  if (p < pd) { const tip = stack(ctx, L, p, col); drawNozzle(ctx, tip.x, tip.y); return; }
+  const fall = clamp((p - pd) / .12);
+  ctx.save(); ctx.translate(380 + fall * 60, BED_Y); ctx.rotate(fall * Math.PI / 2);
+  let y = 0; for (let i = 0; i < Math.floor(pd * N); i++) { bead(ctx, -120, 0, y, 11, col); y -= 11; }
+  ctx.restore();
+  // spagetti i lufta
+  const r = rnd(31), q = clamp((p - pd - .05) / (1 - pd - .05)), n = Math.floor(q * 60);
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath();
+  let px = 320, py = BED_Y - 4; ctx.moveTo(px, py);
+  for (let i = 0; i < n; i++) { const nx = 250 + r() * 140, ny = BED_Y - 4 - r() * (20 + i * 1.6); ctx.quadraticCurveTo(px + (r() - .5) * 60, (py + ny) / 2 - 20, nx, ny); px = nx; py = ny; }
+  ctx.stroke(); ctx.restore();
+  const tx = lerp(260, 380, (q * 7) % 1), ty = BED_Y - N * 11 * (pd + q * (1 - pd));
+  strand(ctx, [[tx, ty], [tx + 6, ty + 30], [px, py]], 2.4, col);
+  drawNozzle(ctx, tx, ty);
+  if (q > .3) callout(ctx, 320, BED_Y - 40, 500, 70, 'Printen løsnet, dysa lager spagetti', false);
+};
+
+/* ---------- 23. Hull for små / feil mål ---------- */
+SCENES.holes = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const cx = 320, cy = 180, R = 70, Rp = fixed ? R : R - 7;
+  // plate med hull
+  const outer = squarePath(150, 50, 490, 310);
+  tube(ctx, partial(outer, clamp(p / .5)), 12, col);
+  const circ = []; for (let a = 0; a <= TAU + .01; a += .06) circ.push([cx + Math.cos(a) * Rp, cy + Math.sin(a) * Rp]);
+  const pc = clamp((p - .5) / .5); tube(ctx, partial(circ, pc), 12, col);
+  ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#e8f0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R - 6, 0, TAU); ctx.stroke(); ctx.restore();
+  label(ctx, cx, cy, 'Ø mål', { a: 'center', s: 15, c: '#e8f0ff', w: 600 });
+  const t = pc > 0 ? partial(circ, pc).at(-1) : partial(outer, clamp(p / .5)).at(-1); topNozzle(ctx, t[0], t[1]);
+  if (pc > .9) callout(ctx, cx + Rp - 6, cy, 560, 300, fixed ? 'Hullet har riktig diameter' : 'Hullet er mindre enn tegningen', fixed);
+};
+
+/* ---------- 24. Små detaljer smelter ---------- */
+SCENES.smallmelt = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const N = 18, h = 10;
+  const L = layersOf(N, 300, 340, h, (L, i) => { if (!fixed && i > 9) { const s = (i - 9) * .9; L.x0 -= s * .6; L.x1 += s * .9; L.dx = Math.sin(i * 1.3) * 2; } });
+  const tip = stack(ctx, L, p, fixed ? col : col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      if (fixed || i < 10) return bead(ctx, a, b, y, Ly.h, col);
+      wobblyBead(ctx, a, b, y + 1, shade(col, .06), xx => Ly.h + 1.5 + 1.2 * Math.sin(xx * .3 + i));
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y, { fan: fixed, t: p * 8 });
+  if (!fixed && p > .6) { ctx.fillStyle = 'rgba(255,120,60,.18)'; ctx.beginPath(); ctx.arc(320, BED_Y - 150, 40, 0, TAU); ctx.fill(); }
+  if (p > .6) callout(ctx, fixed ? 340 : 346, BED_Y - 150, 500, 90, fixed ? 'Lagene rekker å kjøles' : 'Toppen er myk og smelter ned', fixed);
+};
+
+/* ---------- 25. Tynne vegger mangler ---------- */
+SCENES.thinwall = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const left = squarePath(110, 90, 250, 270), right = squarePath(390, 90, 530, 270);
+  tube(ctx, partial(left, clamp(p / .35)), 12, col);
+  tube(ctx, partial(right, clamp((p - .35) / .35)), 12, col);
+  const pw = clamp((p - .7) / .3);
+  ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(232,240,255,.8)'; ctx.lineWidth = 1.5; ctx.strokeRect(250, 172, 140, 10); ctx.restore();
+  if (fixed && pw > 0) tube(ctx, partial([[250, 177], [390, 177]], pw), 8, col);
+  const t = pw > 0 ? [lerp(250, 390, pw), 177] : p < .35 ? partial(left, p / .35).at(-1) : partial(right, clamp((p - .35) / .35)).at(-1);
+  topNozzle(ctx, t[0], t[1]);
+  if (p > .75) callout(ctx, 320, 177, 360, 320, fixed ? 'Den tynne veggen blir printet' : 'Den tynne veggen ble hoppet over', fixed);
+};
+
+/* ---------- 26. Fyll synes gjennom toppen ---------- */
+SCENES.infillshow = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const x0 = 150, y0 = 60, x1 = 490, y1 = 300;
+  ctx.fillStyle = shade(col, -.15); ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  // topplinjer
+  const n = Math.floor(p * 24);
+  for (let i = 0; i < n; i++) { const y = y0 + 6 + i * 10; tube(ctx, i % 2 ? [[x1 - 6, y], [x0 + 6, y]] : [[x0 + 6, y], [x1 - 6, y]], 10.5, col); }
+  if (!fixed && n > 3) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, n * 10); ctx.clip();
+    ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 5;
+    for (let k = -400; k < 400; k += 44) { ctx.beginPath(); ctx.moveTo(x0 + k, y0); ctx.lineTo(x0 + k + 260, y1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x1 - k, y0); ctx.lineTo(x1 - k - 260, y1); ctx.stroke(); }
+    ctx.restore();
+  }
+  const ty = y0 + 6 + Math.min(n, 23) * 10, tx = n % 2 ? lerp(x1, x0, (p * 24) % 1) : lerp(x0, x1, (p * 24) % 1);
+  topNozzle(ctx, tx, ty);
+  if (p > .6) callout(ctx, 320, 130, 560, 330, fixed ? 'Jevn, tett toppflate' : 'Fyllmønsteret skinner gjennom', fixed);
+};
+
+/* ---------- 27. Laksehud / mønster i veggen ---------- */
+SCENES.salmon = (ctx, p, fixed, col) => {
+  sideSetup(ctx);
+  const L = layersOf(16, 200, 440, 11);
+  const tip = stack(ctx, L, p, col, {
+    drawLayer: (Ly, i, a, b, y) => {
+      bead(ctx, a, b, y, Ly.h, col, { gloss: fixed });
+      if (!fixed) { ctx.fillStyle = 'rgba(0,0,0,.2)'; for (let x = a + 2; x < b - 2; x += 5) { const o = (i % 2) * 2.5; ctx.beginPath(); ctx.ellipse(x + o, y - Ly.h / 2, 1.6, Ly.h * .38, 0, 0, TAU); ctx.fill(); } }
+    }
+  });
+  drawNozzle(ctx, tip.x, tip.y);
+  if (p > .5) callout(ctx, 320, BED_Y - 70, 520, 90, fixed ? 'Glatt vegg' : 'Fint skjellmønster på veggen', fixed);
+};
+
+/* ---------- 28. Dysa river opp toppflaten ---------- */
+SCENES.scratch = (ctx, p, fixed, col) => {
+  topSetup(ctx);
+  const A = [70, 70, 290, 290], B = [350, 70, 570, 290];
+  [A, B].forEach(r => { for (let y = r[1] + 6; y < r[3]; y += 10) tube(ctx, [[r[0] + 6, y], [r[2] - 6, y]], 10.5, col); });
+  const trav = [[110, 110], [530, 250], [130, 260], [520, 100]];
+  const q = p;
+  const segs = 3, s = Math.min(segs - 1, Math.floor(q * segs)), f = q * segs - s;
+  if (!fixed) {
+    ctx.save(); ctx.strokeStyle = 'rgba(20,12,4,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let i = 0; i <= s; i++) {
+      const a = trav[i], b = trav[i + 1], ff = i < s ? 1 : f;
+      ctx.beginPath();
+      [[a[0], a[1]], [lerp(a[0], b[0], ff), lerp(a[1], b[1], ff)]].forEach((pt, j) => j ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const a = trav[s], b = trav[s + 1];
+  topNozzle(ctx, lerp(a[0], b[0], f), lerp(a[1], b[1], f), { lift: fixed });
+  if (p > .5) callout(ctx, 320, 180, 320, 335, fixed ? 'Dysa løftes over ved forflytning' : 'Riper der dysa slepes over toppen', fixed);
+};
+
+/* Innhold for siden om FDM-printfeil. PLA, Creality Ender 5 (Bowden, 0,4 mm dyse, 0,2 mm lag), UltiMaker Cura 5.14.
+   Innstillingsnavn og nøkler er sjekket mot fdmprinter.def.json og creality_base.def.json for Cura 5.14.
+   hidden:true = ikke med i visningene Basic eller Advanced. Søk etter navnet i innstillingsfeltet, eller vis alle innstillinger. */
+
+const AREAS = [
+  { id: 'forste', navn: 'Første lag' },
+  { id: 'vegg', navn: 'Vegger og overflate' },
+  { id: 'hjorner', navn: 'Hjørner og kanter' },
+  { id: 'overheng', navn: 'Overheng og bro' },
+  { id: 'topp', navn: 'Toppflate og fyll' },
+  { id: 'mal', navn: 'Mål og passform' },
+  { id: 'flyt', navn: 'Ekstrudering og materiale' },
+  { id: 'svikt', navn: 'Printen svikter' }
+];
+
+const DEFECTS = [
+  {
+    id: 'stringing',
+    navn: 'Trådtrekking',
+    aka: ['Stringing', 'Oozing', 'edderkoppspinn', 'hår'],
+    omrade: ['vegg'],
+    hyppighet: 'Svært vanlig',
+    kort: 'Tynne tråder mellom deler av printen.',
+    kjennetegn: 'Tynne tråder eller hår mellom deler som står hver for seg. Synes mest mellom tårn, pinner og tekst.',
+    forveksles: 'Fine hår som blåser av er en mild variant, ofte fra litt for høy temperatur. Fuktig filament gir også mye stringing, men da hører du popping fra dysa.',
+    aarsak: 'Plast lekker ut av dysa når den flytter seg uten å printe. Trykket i dysa er ikke tatt ned nok før travel, eller plasten er for tyntflytende.',
+    cura: [
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '195–205 °C', hidden: false, merk: 'Senk i steg på 5 °C. Generic PLA i Cura bruker 200 °C.' },
+      { navn: 'Retraction Distance', key: 'retraction_amount', kat: 'Travel', retning: 'pick', verdi: '4–6 mm', hidden: false, merk: 'Cura-standard er 6,5 mm, som er langt for Bowden. 4–5 mm er et vanlig startpunkt. Har du under 4 mm, øk. Test i steg på 1 mm.' },
+      { navn: 'Retraction Speed', key: 'retraction_speed', kat: 'Travel', retning: 'up', verdi: '35–45 mm/s', hidden: false, merk: 'Cura-standard er 25 mm/s. Hold deg på 50 mm/s eller lavere. Over det varsler Cura, og fastvaren kan begrense farten.' },
+      { navn: 'Combing Mode', key: 'retraction_combing', kat: 'Travel', retning: 'pick', verdi: 'Not in Skin eller Within Infill', hidden: false, merk: 'Creality-profilen bruker Not in Skin. All gir lengre hopp uten retraksjon.' },
+      { navn: 'Travel Speed', key: 'speed_travel', kat: 'Speed', retning: 'up', verdi: '150–200 mm/s', hidden: false, merk: 'Ender 5-profilen gir 200 mm/s. Sjekk at den ikke er senket.' },
+      { navn: 'Retraction Minimum Travel', key: 'retraction_min_travel', kat: 'Travel', retning: 'down', verdi: '1–1,5 mm', hidden: true, merk: 'Creality-standard er 1,5 mm. Lavere verdi gir retraksjon også på korte hopp.' },
+      { navn: 'Enable Coasting', key: 'coasting_enable', kat: 'Experimental', retning: 'on', verdi: 'Coasting Volume 0,04–0,064 mm³', hidden: true, merk: 'Siste utvei. Kan gi en glipe i sømmen.' }
+    ],
+    maskin: [
+      'Tørk filamentet. PLA: 45 °C i 6 timer.',
+      'Sjekk at Bowden-røret sitter helt ned mot dysa. En PTFE-glipe gir lekkasje.',
+      'Fastvaren kan begrense ekstruderfarten (M203). Da gir høyere Retraction Speed ingen effekt.',
+      'PETG og TPU strenger mer enn PLA, selv med gode innstillinger.'
+    ],
+    test: 'Retraksjonstårn med Calibration Shapes-pluginen, etter temperaturtårnet. Bowden-start: 1–5 mm og 10–50 mm/s.'
+  },
+  {
+    id: 'warping',
+    navn: 'Warping',
+    aka: ['Warping', 'vridning', 'hjørner som løfter seg'],
+    omrade: ['forste', 'svikt'],
+    hyppighet: 'Av og til',
+    kort: 'Hjørner og ender løfter seg fra platen.',
+    kjennetegn: 'Hjørner eller ender løfter seg fra platen mens printen går. Bunnen blir buet. Mest på brede, flate deler.',
+    forveksles: 'Elefantfot buler ut til siden, men bunnen ligger flatt. Ved warping løfter bunnen seg opp.',
+    aarsak: 'Plasten krymper når den kjøles. Lagene over drar i bunnen, og hjørnene slipper platen. PLA krymper mindre enn ABS, så det skjer mest på store deler.',
+    cura: [
+      { navn: 'Build Plate Adhesion Type', key: 'adhesion_type', kat: 'Build Plate Adhesion', retning: 'pick', verdi: 'Brim', hidden: false, merk: 'Creality-standard er Skirt. Brim Width 5–8 mm er vanlig. Raft for store, flate deler.' },
+      { navn: 'Build Plate Temperature Initial Layer', key: 'material_bed_temperature_layer_0', kat: 'Material', retning: 'up', verdi: '60–65 °C', hidden: false, merk: 'Cura-standard er 60 °C.' },
+      { navn: 'Initial Fan Speed', key: 'cool_fan_speed_0', kat: 'Cooling', retning: 'down', verdi: '0 %', hidden: false, merk: 'Standard er 0 %. Sjekk at den ikke er endret.' },
+      { navn: 'Regular Fan Speed at Height', key: 'cool_fan_full_at_height', kat: 'Cooling', retning: 'up', verdi: '1–2 mm', hidden: false, merk: 'Standard er 0,6 mm. Høyere verdi gir viften lengre tid å øke opp.' },
+      { navn: 'Initial Layer Speed', key: 'speed_layer_0', kat: 'Speed', retning: 'down', verdi: '15–20 mm/s', hidden: false, merk: 'Creality-standard er 20 mm/s.' },
+      { navn: 'Initial Layer Flow', key: 'material_flow_layer_0', kat: 'Material', retning: 'up', verdi: '100–105 %', hidden: true, merk: '' }
+    ],
+    maskin: [
+      'Rengjør platen med IPA (90 % eller mer). Fett fra fingre gir dårlig heft.',
+      'Sjekk Z-offset og nivellering. Dysa for høyt gir svak heft.',
+      'Unngå trekk fra vindu eller vifte. Et enkelt kabinett hjelper.',
+      'Skarpe hjørner og tynne partier forsterker warping. Avrund hjørner i modellen om du kan.'
+    ],
+    test: 'Print en stor, flat firkant med og uten brim og sammenlign hjørnene.'
+  },
+  {
+    id: 'elephant',
+    navn: 'Elefantfot',
+    aka: ["Elephant's foot", 'bred fot'],
+    omrade: ['forste', 'mal'],
+    hyppighet: 'Vanlig',
+    kort: 'De nederste lagene buler utover.',
+    kjennetegn: 'De nederste lagene buler utover, forbi veggen over. Det ser ut som en kant rundt hele foten.',
+    forveksles: 'Warping løfter hjørnene opp fra platen. Ved elefantfot ligger bunnen flatt, men stikker ut til siden.',
+    aarsak: 'Første lag klemmes hardt mot platen, og vekten av lagene over presser den myke bunnen utover. En varm plate gjør det verre.',
+    cura: [
+      { navn: 'Initial Layer Horizontal Expansion', key: 'xy_offset_layer_0', kat: 'Walls', retning: 'down', verdi: '-0,1 til -0,3 mm', hidden: true, merk: 'Negativ verdi gjør første lag smalere. Virker bare på lag 1. Brukere melder blandet effekt.' },
+      { navn: 'Build Plate Temperature', key: 'material_bed_temperature', kat: 'Material', retning: 'down', verdi: '55–60 °C', hidden: false, merk: 'Cura-standard er 60 °C. Varm plate holder bunnen myk lenger.' },
+      { navn: 'Initial Layer Flow', key: 'material_flow_layer_0', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: '' }
+    ],
+    maskin: [
+      'Sjekk Z-offset. Dysa for nær platen presser første lag ut til siden.',
+      'Sjekk at Z-aksen ikke binder nær platen. Det kan ligne elefantfot, og Cura retter det ikke.',
+      'Lag en liten fas nederst i modellen.'
+    ],
+    test: 'Print en 20 mm kube og mål bredden nederst og midt på med skyvelære.'
+  },
+  {
+    id: 'adhesion',
+    navn: 'Første lag fester ikke',
+    aka: ['Not sticking to bed', 'Poor bed adhesion', 'dårlig heft'],
+    omrade: ['forste', 'svikt'],
+    hyppighet: 'Svært vanlig',
+    kort: 'Linjen fester ikke og blir dratt med av dysa.',
+    kjennetegn: 'Linjen i første lag legger seg ikke ned. Den krøller seg opp og følger dysa. Printen feiler ofte i løpet av få minutter.',
+    forveksles: 'Warping slipper senere, når printen kjøles. Her fester linjen aldri.',
+    aarsak: 'Plasten blir ikke presset ned i platen. Dysa er for høyt, platen er skitten, eller plasten kjøles før den fester.',
+    cura: [
+      { navn: 'Initial Layer Speed', key: 'speed_layer_0', kat: 'Speed', retning: 'down', verdi: '15–20 mm/s', hidden: false, merk: 'Creality-standard er 20 mm/s.' },
+      { navn: 'Build Plate Temperature Initial Layer', key: 'material_bed_temperature_layer_0', kat: 'Material', retning: 'up', verdi: '60–65 °C', hidden: false, merk: 'Cura-standard er 60 °C.' },
+      { navn: 'Printing Temperature Initial Layer', key: 'material_print_temperature_layer_0', kat: 'Material', retning: 'up', verdi: '205–210 °C', hidden: false, merk: 'Omtrent 5 °C over vanlig printtemperatur.' },
+      { navn: 'Initial Fan Speed', key: 'cool_fan_speed_0', kat: 'Cooling', retning: 'down', verdi: '0 %', hidden: false, merk: 'Standard er 0 %.' },
+      { navn: 'Initial Layer Line Width', key: 'initial_layer_line_width_factor', kat: 'Quality', retning: 'up', verdi: '110–120 %', hidden: false, merk: 'Standard er 100 %. Bredere linjer gir mer kontaktflate.' },
+      { navn: 'Initial Layer Flow', key: 'material_flow_layer_0', kat: 'Material', retning: 'up', verdi: '102–105 %', hidden: true, merk: '' },
+      { navn: 'Build Plate Adhesion Type', key: 'adhesion_type', kat: 'Build Plate Adhesion', retning: 'pick', verdi: 'Brim', hidden: false, merk: 'Creality-standard er Skirt.' }
+    ],
+    maskin: [
+      'Nivellér platen og still Z-offset først. Dysa for høyt er den vanligste årsaken.',
+      'Rengjør platen med IPA. Holder ikke det, vask med litt oppvaskmiddel og lunkent vann.',
+      'Sjekk at platen ikke er bøyd eller ligger skjevt, og at skruene er stramme.',
+      'Ender 5: sengen er bare støttet bak. Sjekk at fronten ikke henger lavere.'
+    ],
+    test: 'Første lag-test fra Teaching Tech med fem firkanter. Juster til alle ser like ut.'
+  },
+  {
+    id: 'firstlayer',
+    navn: 'Første lag for høyt eller lavt',
+    aka: ['Z-offset', 'Gaps in first layer', 'Squished first layer', 'nivellering'],
+    omrade: ['forste'],
+    hyppighet: 'Svært vanlig',
+    kort: 'Feil avstand mellom dyse og plate i første lag.',
+    kjennetegn: 'For høyt: runde linjer som ikke møtes, med glipper mellom. For lavt: tynne, brede linjer med rygger og en ru, blank flate.',
+    forveksles: 'Underekstrudering gir også glipper, men i alle lag. Her gjelder det bare første lag.',
+    aarsak: 'Avstanden mellom dyse og plate bestemmer hvor mye linjen klemmes. Riktig avstand gir litt flatklemte linjer som smelter sammen.',
+    cura: [
+      { navn: 'Initial Layer Height', key: 'layer_height_0', kat: 'Quality', retning: 'up', verdi: '0,2–0,28 mm', hidden: false, merk: 'Standard er 0,2 mm. Et tykkere første lag tåler en litt ujevn plate. Det erstatter ikke nivellering.' },
+      { navn: 'Initial Layer Flow', key: 'material_flow_layer_0', kat: 'Material', retning: 'pick', verdi: '95–105 %', hidden: true, merk: 'For høyt med glipper: øk. For lavt og klemt: senk.' },
+      { navn: 'Initial Layer Line Width', key: 'initial_layer_line_width_factor', kat: 'Quality', retning: 'up', verdi: '110–120 %', hidden: false, merk: 'Hjelper når linjene ikke møtes.' },
+      { navn: 'Initial Layer Print Speed', key: 'speed_print_layer_0', kat: 'Speed', retning: 'down', verdi: '15–20 mm/s', hidden: true, merk: 'Under Initial Layer Speed.' },
+      { navn: 'Initial Layer Horizontal Expansion', key: 'xy_offset_layer_0', kat: 'Walls', retning: 'down', verdi: '-0,1 mm', hidden: true, merk: 'Bare når laget er klemt og kanten flyter ut.' }
+    ],
+    maskin: [
+      'Still Z-offset med papir eller 0,1 mm følelære mens platen er varm.',
+      'Juster i små steg. Runde, adskilte linjer: senk dysa. Tynne linjer med rygger: hev dysa.',
+      'Er dysa helt nede mot platen, kommer det ofte ingenting ut de første lagene.',
+      'Sjekk at platen er plan og at den ikke har slark.'
+    ],
+    test: 'Første lag-test fra Teaching Tech med fem firkanter.'
+  },
+  {
+    id: 'underext',
+    navn: 'Underekstrudering',
+    aka: ['Under-extrusion', 'for lite plast'],
+    omrade: ['flyt', 'vegg'],
+    hyppighet: 'Vanlig',
+    kort: 'Tynne lag og hull i veggen.',
+    kjennetegn: 'Tynne lag med luft mellom linjene. Hull i veggen og en svak, silkeaktig flate. Printen blir skjør.',
+    forveksles: 'Tett dyse gir først svak flyt og så stopp. Underekstrudering er jevnt for lite hele tiden.',
+    aarsak: 'Det kommer mindre plast ut enn Cura regner med. Ekstruderen mater for lite, eller hotenden klarer ikke å smelte nok.',
+    cura: [
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'up', verdi: '205–215 °C', hidden: false, merk: 'Generic PLA bruker 200 °C.' },
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: 'Ender 5-profilen bruker 80 mm/s. Hotenden klarer ikke alltid å smelte så mye plast.' },
+      { navn: 'Flow', key: 'material_flow', kat: 'Material', retning: 'up', verdi: '102–105 %', hidden: true, merk: 'Først etter at e-steps og flow er kalibrert. Ikke skjul et mekanisk problem med Flow.' },
+      { navn: 'Retraction Distance', key: 'retraction_amount', kat: 'Travel', retning: 'down', verdi: '4–5 mm', hidden: false, merk: 'Lang retraksjon (standard 6,5 mm) kan dra varm plast opp i heat break og gi tetting.' },
+      { navn: 'Retraction Extra Prime Amount', key: 'retraction_extra_prime_amount', kat: 'Travel', retning: 'up', verdi: '0–0,05 mm³', hidden: true, merk: 'Bare for glipper rett etter travel.' }
+    ],
+    maskin: [
+      'Kalibrer e-steps (M92 E, lagre med M500).',
+      'Se etter sprekk i plastarmen på ekstruderen, under lageret ved dreiepunktet.',
+      'Sjekk for PTFE-glipe. Bowden-røret skal sitte helt ned mot dysa.',
+      'Sjekk at filamentdiameteren i Cura er 1,75 mm, og at spolen ikke har floket seg.',
+      'Delvis tett dyse: gjør en cold pull.'
+    ],
+    test: 'Flowkube med én vegg (Teaching Tech). Mål veggen med skyvelære.'
+  },
+  {
+    id: 'overext',
+    navn: 'Overekstrudering',
+    aka: ['Over-extrusion', 'for mye plast'],
+    omrade: ['flyt', 'vegg', 'mal'],
+    hyppighet: 'Vanlig',
+    kort: 'Tykke, klumpete lag som buler ut.',
+    kjennetegn: 'Tykke, klumpete lag som buler ut. Toppflaten får rygger, og hull blir for små.',
+    forveksles: 'Elefantfot buler bare nederst. Z-banding gir bånd med jevn avstand, ikke klumper overalt.',
+    aarsak: 'Det kommer mer plast ut enn det er plass til. Overskuddet presses ut til siden og opp.',
+    cura: [
+      { navn: 'Flow', key: 'material_flow', kat: 'Material', retning: 'down', verdi: '92–98 %', hidden: true, merk: 'Senk i steg på 2–5 %. Kalibrer e-steps først.' },
+      { navn: 'Outer Wall Flow', key: 'wall_0_material_flow', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: 'Bare ytterveggen.' },
+      { navn: 'Top/Bottom Flow', key: 'skin_material_flow', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: 'For rygger på topp og bunn.' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '195–200 °C', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Kalibrer e-steps. Feil verdi gir for mye plast i alle lag.',
+      'Sjekk at filamentdiameteren i Cura er 1,75 mm.',
+      'Mål filamentet med skyvelære noen steder på spolen.'
+    ],
+    test: 'Flowkube med én vegg (Teaching Tech). Mål veggen med skyvelære.'
+  },
+  {
+    id: 'wallgap',
+    navn: 'Glipe mellom vegg og fyll',
+    aka: ['Gaps between infill and walls', 'Gaps between infill and outline'],
+    omrade: ['topp', 'vegg'],
+    hyppighet: 'Av og til',
+    kort: 'Spalte mellom veggen og infill.',
+    kjennetegn: 'Ovenfra ser du en mørk spalte mellom veggen og infill eller toppflate. Infillen når ikke helt ut.',
+    forveksles: 'Underekstrudering gir glipper overalt. Her er det bare i overgangen mot veggen.',
+    aarsak: 'Infill og vegg overlapper for lite. Eller plasten smelter ikke sammen fordi den er for kald eller går for fort.',
+    cura: [
+      { navn: 'Infill Overlap Percentage', key: 'infill_overlap', kat: 'Infill', retning: 'up', verdi: '30–40 %', hidden: false, merk: 'Creality-standard er 30 %. Cura ellers bruker 10 %.' },
+      { navn: 'Skin Overlap Percentage', key: 'skin_overlap', kat: 'Top/Bottom', retning: 'up', verdi: '10–25 %', hidden: true, merk: 'For glipe mellom toppflate og vegg. Creality-standard er 10 %.' },
+      { navn: 'Infill Before Walls', key: 'infill_before_walls', kat: 'Infill', retning: 'on', verdi: '', hidden: true, merk: 'På gir bedre binding. Av gir penere ytterflate.' },
+      { navn: 'Inner Wall Speed', key: 'speed_wall_x', kat: 'Speed', retning: 'down', verdi: 'under 40 mm/s', hidden: false, merk: 'Ender 5-profilen gir 40 mm/s.' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'up', verdi: '+5 °C', hidden: false, merk: 'For kald plast smelter dårlig sammen.' }
+    ],
+    maskin: [
+      'Glipe bare på én side peker mot løse belter eller slark, ikke mot flyt.',
+      'Stram belter og eksentermuttere på V-hjulene.',
+      'Kalibrer e-steps og flow.'
+    ],
+    test: 'Print en flat plate med 2 vegger og se ovenfra etter glipe langs veggen.'
+  },
+  {
+    id: 'pillowing',
+    navn: 'Pillowing',
+    aka: ['Pillowing', 'puteeffekt', 'Gaps in top layers', 'hull i toppflaten'],
+    omrade: ['topp'],
+    hyppighet: 'Vanlig',
+    kort: 'Toppflaten synker og får hull.',
+    kjennetegn: 'Toppflaten synker ned mellom infill-linjene. Det blir groper, små hull og en klumpete flate, som en pute.',
+    forveksles: 'Underekstrudering gir tynne linjer også i veggene. Pillowing finnes bare på toppflater over infill.',
+    aarsak: 'Topplaget må bygge bro over hullene i infillen. Med for få topplag eller glissen infill synker plasten ned før den stivner.',
+    cura: [
+      { navn: 'Top Layers', key: 'top_layers', kat: 'Top/Bottom', retning: 'up', verdi: '5–7 lag', hidden: false, merk: 'Creality-standard er 0,8 mm, altså 4 lag ved 0,2 mm. Top Thickness 1,0–1,4 mm gir det samme.' },
+      { navn: 'Infill Density', key: 'infill_sparse_density', kat: 'Infill', retning: 'up', verdi: '25–30 %', hidden: false, merk: 'Eller Gradual Infill Steps.' },
+      { navn: 'Fan Speed', key: 'cool_fan_speed', kat: 'Cooling', retning: 'up', verdi: '100 %', hidden: false, merk: 'Kildene er uenige. Noen anbefaler mer kjøling, andre peker på for rask kjøling som årsak. For PLA er 100 % vanlig start.' },
+      { navn: 'Top/Bottom Speed', key: 'speed_topbottom', kat: 'Speed', retning: 'down', verdi: 'under 40 mm/s', hidden: false, merk: 'Ender 5-profilen gir 40 mm/s.' },
+      { navn: 'Monotonic Top/Bottom Order', key: 'skin_monotonic', kat: 'Top/Bottom', retning: 'on', verdi: '', hidden: false, merk: 'Jevnere toppflate.' },
+      { navn: 'Enable Ironing', key: 'ironing_enabled', kat: 'Top/Bottom', retning: 'on', verdi: 'Ironing Flow 10–15 %', hidden: false, merk: 'Glatter toppen. Gir lengre printtid.' }
+    ],
+    maskin: [
+      'Sjekk at printviften går og at luftkanalen peker mot dysa.',
+      'Kalibrer flow. Underekstrudering gir hull i toppen.',
+      'Fuktig filament kan gi groper i flaten.'
+    ],
+    test: 'Print en kube med lav infill og øk Top Layers til hullene forsvinner.'
+  },
+  {
+    id: 'layershift',
+    navn: 'Lagforskyvning',
+    aka: ['Layer shifting', 'forskjøvne lag'],
+    omrade: ['svikt', 'mal'],
+    hyppighet: 'Av og til',
+    kort: 'Resten av printen hopper sideveis.',
+    kjennetegn: 'Fra et bestemt lag er resten av printen flyttet sideveis. Det blir et trappetrinn. Ofte hører du et klakk.',
+    forveksles: 'Z-banding gir mange små, jevne bølger. Lagforskyvning er ett eller noen få brå hopp i X eller Y.',
+    aarsak: 'En motor mister steg. Beltet hopper over en tann, pulleyen slurer, eller dysa treffer printen.',
+    cura: [
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: 'Ender 5-profilen bruker 80 mm/s.' },
+      { navn: 'Travel Speed', key: 'speed_travel', kat: 'Speed', retning: 'down', verdi: '150 mm/s', hidden: false, merk: 'Ender 5-profilen gir 200 mm/s. Raske hopp kan få motoren til å miste steg.' },
+      { navn: 'Z Hop When Retracted', key: 'retraction_hop_enabled', kat: 'Travel', retning: 'on', verdi: 'Z Hop Height 0,2 mm', hidden: false, merk: 'Hindrer at dysa hekter seg i krøllete kanter. Creality-profilen slår da av Combing Mode.' },
+      { navn: 'Enable Acceleration Control', key: 'acceleration_enabled', kat: 'Speed', retning: 'on', verdi: '', hidden: false, merk: 'Av som standard. Da bestemmer fastvaren akselerasjonen (M204).' }
+    ],
+    maskin: [
+      'Stram X- og Y-beltene. Ingen slakk, men ikke for stramt.',
+      'Sjekk at pulleyen sitter fast på motorakselen. Stram settskruen.',
+      'Sjekk at ingenting tar borti en akse, for eksempel kabler eller filament.',
+      'For lav motorstrøm gir tapte steg. TMC-drivere: M906. Eldre drivere: juster VREF.'
+    ],
+    test: ''
+  },
+  {
+    id: 'delam',
+    navn: 'Lagseparasjon',
+    aka: ['Layer separation', 'Delamination', 'delaminering', 'sprekker mellom lag'],
+    omrade: ['svikt', 'vegg'],
+    hyppighet: 'Av og til',
+    kort: 'Lagene slipper hverandre og sprekker.',
+    kjennetegn: 'Lagene slipper hverandre, og det åpner seg en sprekk mellom to lag. Printen kan brekke langs laglinjen.',
+    forveksles: 'Warping løfter bunnen fra platen. Delaminering sprekker høyere oppe i printen.',
+    aarsak: 'Det nye laget er for kaldt til å smelte sammen med laget under. Det krymper og drar seg løs.',
+    cura: [
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'up', verdi: '210–220 °C', hidden: false, merk: '' },
+      { navn: 'Fan Speed', key: 'cool_fan_speed', kat: 'Cooling', retning: 'down', verdi: '50–80 %', hidden: false, merk: 'PLA tåler vanligvis 100 %. Store eller tykke deler kan trenge mindre.' },
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: 'Ender 5-profilen bruker 80 mm/s.' },
+      { navn: 'Flow', key: 'material_flow', kat: 'Material', retning: 'up', verdi: '102 %', hidden: true, merk: 'Bare litt, og etter flowkalibrering.' },
+      { navn: 'Layer Height', key: 'layer_height', kat: 'Quality', retning: 'down', verdi: 'maks 0,3 mm', hidden: false, merk: 'Hold laghøyden under 75 % av dysa.' },
+      { navn: 'Wall Line Count', key: 'wall_line_count', kat: 'Walls', retning: 'up', verdi: '3', hidden: false, merk: 'Standard er 2.' }
+    ],
+    maskin: [
+      'Unngå kald trekk rundt printeren.',
+      'Kjør PID-kalibrering (M303) så temperaturen holder seg jevn.',
+      'Tørk filamentet. Fukt gir svake lag.',
+      'Sjekk for underekstrudering: PTFE-glipe og ekstruderarm.'
+    ],
+    test: 'Temperaturtårn. Brekk tårnet og se hvilke temperaturer som holder best.'
+  },
+  {
+    id: 'ghosting',
+    navn: 'Ghosting',
+    aka: ['Ghosting', 'Ringing', 'ekko'],
+    omrade: ['vegg', 'hjorner'],
+    hyppighet: 'Vanlig',
+    kort: 'Krusninger i veggen rett etter hjørner.',
+    kjennetegn: 'Krusninger i veggen rett etter et hjørne eller en skarp kant. De blir svakere lenger fra hjørnet.',
+    forveksles: 'Laksehud og VFA dekker hele veggen og blir ikke svakere. Ghosting sitter like etter hjørner.',
+    aarsak: 'Printhodet bremser og snur brått i hjørnet. Rammen og hodet svinger litt, og svingningen tegnes inn i veggen.',
+    cura: [
+      { navn: 'Outer Wall Speed', key: 'speed_wall_0', kat: 'Speed', retning: 'down', verdi: '25–40 mm/s', hidden: false, merk: 'Ender 5-profilen gir 40 mm/s.' },
+      { navn: 'Enable Acceleration Control', key: 'acceleration_enabled', kat: 'Speed', retning: 'on', verdi: '', hidden: false, merk: 'Av som standard. Da gjelder fastvarens verdier.' },
+      { navn: 'Outer Wall Acceleration', key: 'acceleration_wall_0', kat: 'Speed', retning: 'down', verdi: '300–500 mm/s²', hidden: true, merk: 'Virker bare med Enable Acceleration Control på.' },
+      { navn: 'Enable Jerk Control', key: 'jerk_enabled', kat: 'Speed', retning: 'on', verdi: '', hidden: false, merk: 'Av som standard.' },
+      { navn: 'Outer Wall Jerk', key: 'jerk_wall_0', kat: 'Speed', retning: 'down', verdi: '5–8 mm/s', hidden: true, merk: 'Virker bare med Enable Jerk Control på.' },
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Stram beltene og sjekk V-hjul og eksentermuttere.',
+      'Sjekk at hotenden og vognen ikke har slark.',
+      'Ender 5: sengen er bare festet bak og kan riste i fronten.',
+      'Input shaping finnes bare i fastvaren (Marlin 2.1.2+ med M593, eller Klipper), ikke i Cura.'
+    ],
+    test: 'Akselerasjonstårn, 300–800 mm/s² i steg på 100. For lav verdi kan gi bulende hjørner.'
+  },
+  {
+    id: 'zband',
+    navn: 'Z-banding',
+    aka: ['Z-banding', 'Z-wobble', 'horisontale striper'],
+    omrade: ['vegg'],
+    hyppighet: 'Vanlig',
+    kort: 'Jevne bølger i veggen oppover printen.',
+    kjennetegn: 'Horisontale bånd eller ribber med jevn avstand oppover veggen. Veggen ser bølgete ut fra siden.',
+    forveksles: 'Lagforskyvning er ett brått hopp. Laksehud er et finere mønster. Ujevn ekstrudering og ustabil temperatur kan også gi bånd.',
+    aarsak: 'Z-aksen beveger seg ikke helt jevnt. En skjev skrue, en løs kobling eller en seng med slark flytter lagene litt for hver omdreining.',
+    cura: [
+      { navn: 'Layer Height', key: 'layer_height', kat: 'Quality', retning: 'pick', verdi: '0,2 mm (hele motorsteg)', hidden: false, merk: 'Med 8 mm ledeskrue er ett helt steg 0,04 mm. Velg en laghøyde som går opp i dette, for eksempel 0,12, 0,16 eller 0,2 mm.' },
+      { navn: 'Outer Wall Speed', key: 'speed_wall_0', kat: 'Speed', retning: 'down', verdi: '25–40 mm/s', hidden: false, merk: '' },
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: '' },
+      { navn: 'Enable Acceleration Control', key: 'acceleration_enabled', kat: 'Speed', retning: 'on', verdi: '', hidden: false, merk: '' },
+      { navn: 'Flow', key: 'material_flow', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: 'Bare hvis bølgene kommer av overekstrudering.' }
+    ],
+    maskin: [
+      'Kjør Z opp og ned og se om ledeskruen slingrer. En anti-wobble-kobling stabiliserer, men retter ikke en bøyd skrue.',
+      'Smør ledeskrue og skinner med hvitt litiumfett. Ender 5 er ofte ikke smurt fra fabrikk.',
+      'Sjekk koblingen mellom motor og skrue, og at sengen ikke binder.',
+      'Ender 5: sengen henger på én skrue og støttes bare bak. Dobbel Z eller ekstra støtte er vanlige ombygginger.',
+      'Kjør PID-kalibrering (M303). Ustabil temperatur kan også gi bånd.'
+    ],
+    test: 'Print en høy sylinder og mål avstanden mellom båndene. Lik skruens stigning (ofte 8 mm) peker mot Z-aksen.'
+  },
+  {
+    id: 'zits',
+    navn: 'Klatter og kviser',
+    aka: ['Blobs', 'Zits', 'prikker'],
+    omrade: ['vegg'],
+    hyppighet: 'Vanlig',
+    kort: 'Små klumper spredt over veggen.',
+    kjennetegn: 'Små klumper eller groper spredt over veggen. De kommer der veggen starter og stopper, eller etter travel.',
+    forveksles: 'Z-søm ligger på én linje oppover printen. Klatter er spredt.',
+    aarsak: 'Trykket i dysa stemmer ikke når veggen starter og stopper. Det lekker litt ekstra plast, eller det kommer en klatt når dysa starter igjen.',
+    cura: [
+      { navn: 'Z Seam Alignment', key: 'z_seam_type', kat: 'Walls', retning: 'pick', verdi: 'User Specified eller Sharpest Corner', hidden: true, merk: 'Ikke Random. Random sprer klattene over hele veggen. Creality-standard er User Specified.' },
+      { navn: 'Outer Wall Wipe Distance', key: 'wall_0_wipe_dist', kat: 'Walls', retning: 'up', verdi: '0,2–0,4 mm', hidden: true, merk: 'Creality-standard er 0.' },
+      { navn: 'Retract Before Outer Wall', key: 'travel_retract_before_outer_wall', kat: 'Travel', retning: 'pick', verdi: 'Always eller From infill unretracted', hidden: true, merk: 'Nedtrekksmeny fra Cura 5.13. Eldre guider viser en avkrysningsboks.' },
+      { navn: 'Enable Coasting', key: 'coasting_enable', kat: 'Experimental', retning: 'on', verdi: 'Coasting Volume 0,03–0,064 mm³', hidden: true, merk: 'For mye gir glipe der veggen slutter.' },
+      { navn: 'Retraction Extra Prime Amount', key: 'retraction_extra_prime_amount', kat: 'Travel', retning: 'down', verdi: '0 mm³', hidden: true, merk: '' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '195–200 °C', hidden: false, merk: '' },
+      { navn: 'Combing Mode', key: 'retraction_combing', kat: 'Travel', retning: 'pick', verdi: 'Not in Skin', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Tørk filamentet. Fukt gir klatter og popping.',
+      'Kjør PID-kalibrering (M303). Temperatursvingninger gir klatter.',
+      'Sjekk retraksjonen. For kort eller for treg retraksjon gir klatter.'
+    ],
+    test: 'Retraksjonstårn med Calibration Shapes-pluginen.'
+  },
+  {
+    id: 'seam',
+    navn: 'Synlig søm',
+    aka: ['Z-seam', 'Z-søm', 'Seam'],
+    omrade: ['vegg'],
+    hyppighet: 'Svært vanlig',
+    kort: 'En loddrett linje nedover printen.',
+    kjennetegn: 'En loddrett linje eller rad med små kuler nedover printen. Den ligger der hver yttervegg starter og slutter.',
+    forveksles: 'Klatter er spredt over veggen. Sømmen ligger på én linje.',
+    aarsak: 'Hver yttervegg må starte og stoppe et sted. Når start og stopp havner på samme punkt i hvert lag, blir det en synlig linje.',
+    cura: [
+      { navn: 'Z Seam Alignment', key: 'z_seam_type', kat: 'Walls', retning: 'pick', verdi: 'User Specified', hidden: true, merk: 'Creality-standard. Random skjuler linjen, men gir kviser over hele flaten.' },
+      { navn: 'Z Seam Position', key: 'z_seam_position', kat: 'Walls', retning: 'pick', verdi: 'Back', hidden: true, merk: 'Snu modellen så baksiden er den som ikke synes.' },
+      { navn: 'Seam Corner Preference', key: 'z_seam_corner', kat: 'Walls', retning: 'pick', verdi: 'Hide Seam eller Smart Hiding', hidden: true, merk: 'Creality-standard er Smart Hiding. En sylinder har ingen hjørner å gjemme sømmen i.' },
+      { navn: 'Outer Wall Wipe Distance', key: 'wall_0_wipe_dist', kat: 'Walls', retning: 'up', verdi: '0,2 mm', hidden: true, merk: 'Creality-standard er 0.' },
+      { navn: 'Scarf Seam Length', key: 'scarf_joint_seam_length', kat: 'Experimental', retning: 'up', verdi: '10–20 mm', hidden: false, merk: 'Finnes i Cura 5.9 og nyere. 0 betyr av. Gjør sømmen mindre synlig på runde deler.' },
+      { navn: 'Enable Coasting', key: 'coasting_enable', kat: 'Experimental', retning: 'on', verdi: 'Coasting Volume 0,03–0,064 mm³', hidden: true, merk: '' }
+    ],
+    maskin: [
+      'Glipe i sømmen: for mye retraksjon eller coasting. Kul i sømmen: for lite.',
+      'Kalibrer retraksjon og flow før du finjusterer sømmen.'
+    ],
+    test: ''
+  },
+  {
+    id: 'bridging',
+    navn: 'Dårlig bro',
+    aka: ['Poor bridging', 'hengende bro'],
+    omrade: ['overheng'],
+    hyppighet: 'Vanlig',
+    kort: 'Brostrenger henger og ryker.',
+    kjennetegn: 'Strengene over et åpent spenn henger ned i en bue. Noen ryker, og undersiden blir rotete.',
+    forveksles: 'Hengende overheng skjer på en fri kant. En bro henger mellom to støttepunkter.',
+    aarsak: 'Plasten kjøles ikke raskt nok i luften. Den er myk og tung, så den synker før den stivner.',
+    cura: [
+      { navn: 'Enable Bridge Settings', key: 'bridge_settings_enabled', kat: 'Experimental', retning: 'on', verdi: '', hidden: true, merk: 'Av som standard. Må være på før de andre bro-innstillingene virker.' },
+      { navn: 'Bridge Wall Speed', key: 'bridge_wall_speed', kat: 'Experimental', retning: 'down', verdi: '10–25 mm/s', hidden: true, merk: '' },
+      { navn: 'Bridge Skin Speed', key: 'bridge_skin_speed', kat: 'Experimental', retning: 'down', verdi: '10–25 mm/s', hidden: true, merk: '' },
+      { navn: 'Bridge Fan Speed', key: 'bridge_fan_speed', kat: 'Experimental', retning: 'up', verdi: '100 %', hidden: true, merk: 'Standard er 100 %.' },
+      { navn: 'Bridge Skin Flow', key: 'bridge_skin_material_flow', kat: 'Experimental', retning: 'up', verdi: '60–100 %', hidden: true, merk: 'Standard er 60 %. Bridge Wall Flow har standard 50 %. Øk hvis strengene ryker.' },
+      { navn: 'Bridge Has Multiple Layers', key: 'bridge_enable_more_layers', kat: 'Experimental', retning: 'on', verdi: '', hidden: true, merk: 'På som standard.' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '-5 °C', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Sjekk at printviften går på full fart og blåser mot dysa.',
+      'Sjekk at luftkanalen ikke er knekt eller sitter skjevt.',
+      'Kort ned broen i modellen, eller legg inn støtte.'
+    ],
+    test: 'Bridge Spiral-testen i Calibration Shapes-pluginen.'
+  },
+  {
+    id: 'overhang',
+    navn: 'Hengende overheng',
+    aka: ['Overhang droop', 'Curling', 'Messy overhangs', 'hjørnekrøll'],
+    omrade: ['overheng', 'hjorner'],
+    hyppighet: 'Vanlig',
+    kort: 'Kanten på overheng henger og krøller seg.',
+    kjennetegn: 'Kanten på et skrått parti henger ned eller krøller seg opp. Undersiden blir ru.',
+    forveksles: 'Dårlig bro henger mellom to punkter. Bulende hjørner stikker ut til siden, mens krøll løfter seg opp.',
+    aarsak: 'Hvert lag stikker ut over laget under og har lite å hvile på. Varm plast henger, eller krymper og krøller seg før den stivner.',
+    cura: [
+      { navn: 'Fan Speed', key: 'cool_fan_speed', kat: 'Cooling', retning: 'up', verdi: '100 %', hidden: false, merk: 'Standard er 100 % fra omtrent lag 3.' },
+      { navn: 'Overhanging Wall Angle', key: 'wall_overhang_angle', kat: 'Experimental', retning: 'down', verdi: '45–55°', hidden: true, merk: 'Standard 90° betyr av.' },
+      { navn: 'Overhanging Wall Speeds', key: 'wall_overhang_speed_factors', kat: 'Experimental', retning: 'pick', verdi: '[50] eller [75,50,25]', hidden: true, merk: 'Liste i prosent. Fra Cura 5.10. Eldre guider sier Overhanging Wall Speed.' },
+      { navn: 'Outer Wall Speed', key: 'speed_wall_0', kat: 'Speed', retning: 'down', verdi: '25–40 mm/s', hidden: false, merk: '' },
+      { navn: 'Layer Height', key: 'layer_height', kat: 'Quality', retning: 'down', verdi: '0,12–0,16 mm', hidden: false, merk: 'Mindre utstikk per lag.' },
+      { navn: 'Wall Ordering', key: 'inset_direction', kat: 'Walls', retning: 'pick', verdi: 'Inside To Outside', hidden: true, merk: 'Standard. Gir bedre overheng enn Outside To Inside. Het Outer Before Inner Walls i Cura 4.' },
+      { navn: 'Generate Support', key: 'support_enable', kat: 'Support', retning: 'on', verdi: 'Support Overhang Angle 45–60°', hidden: false, merk: 'Standard vinkel er 45°.' }
+    ],
+    maskin: [
+      'Sjekk at printviften og luftkanalen blåser mot dysa.',
+      'Hold overheng rundt 45° eller mindre i modellen.',
+      'Roter delen så de bratteste partiene unngås. Senk temperaturen 5 °C om det ikke hjelper.'
+    ],
+    test: 'Overhang-testen i Calibration Shapes-pluginen.'
+  },
+  {
+    id: 'support',
+    navn: 'Support sitter fast',
+    aka: ['Support hard to remove', 'Support scarring', 'supportarr'],
+    omrade: ['overheng'],
+    hyppighet: 'Vanlig',
+    kort: 'Support smelter fast og river opp undersiden.',
+    kjennetegn: 'Supporten har smeltet fast i modellen. Når du river den løs, blir undersiden ru med groper og rester.',
+    forveksles: 'Hengende overheng uten support gir også ru underside, men da er det ingen rester av support.',
+    aarsak: 'Luftspalten mellom support og modell er for liten. Lagene smelter sammen i stedet for bare å berøre hverandre.',
+    cura: [
+      { navn: 'Support Z Distance', key: 'support_z_distance', kat: 'Support', retning: 'up', verdi: '0,2–0,3 mm', hidden: true, merk: 'Creality-standard er lik laghøyden, 0,2 mm.' },
+      { navn: 'Support X/Y Distance', key: 'support_xy_distance', kat: 'Support', retning: 'up', verdi: '0,8–1,2 mm', hidden: true, merk: 'Creality-standard er 0,8 mm.' },
+      { navn: 'Support Density', key: 'support_infill_rate', kat: 'Support', retning: 'down', verdi: '10–15 %', hidden: false, merk: 'Creality-standard er 20 %.' },
+      { navn: 'Support Interface Density', key: 'support_interface_density', kat: 'Support', retning: 'down', verdi: 'under 33 %', hidden: true, merk: 'Creality-standard er 33,3 %. Prøv også Support Interface Pattern Lines.' },
+      { navn: 'Support Pattern', key: 'support_pattern', kat: 'Support', retning: 'pick', verdi: 'Zig Zag eller Lines', hidden: false, merk: 'Creality-standard er Zig Zag.' },
+      { navn: 'Support Placement', key: 'support_type', kat: 'Support', retning: 'pick', verdi: 'Touching Buildplate', hidden: false, merk: 'Unngår support oppå selve modellen.' },
+      { navn: 'Support Structure', key: 'support_structure', kat: 'Support', retning: 'pick', verdi: 'Tree', hidden: false, merk: 'Færre kontaktpunkter.' }
+    ],
+    maskin: [
+      'Kalibrer flow. Overekstrudering fyller luftspalten.',
+      'Velter supporten, bruk Enable Inner Support Base og brim.',
+      'Legg delen så færrest mulig flater trenger support.'
+    ],
+    test: ''
+  },
+  {
+    id: 'corners',
+    navn: 'Bulende hjørner',
+    aka: ['Bulging corners', 'Corner bulging', 'Pressure advance', 'Linear advance'],
+    omrade: ['hjorner', 'flyt'],
+    hyppighet: 'Vanlig',
+    kort: 'Klatt i hjørnene, tynt på langsidene.',
+    kjennetegn: 'Ovenfra buler hjørnene ut med en liten klatt. Rett etter hjørnet og på lange strekk blir linjen tynnere.',
+    forveksles: 'Krøllete hjørner løfter seg opp i høyden. Bulende hjørner stikker ut til siden.',
+    aarsak: 'Dysa bremser inn mot hjørnet, men trykket i hotenden henger etter. Det lange Bowden-røret virker som en fjær og gjør etterslepet større.',
+    cura: [
+      { navn: 'Outer Wall Speed', key: 'speed_wall_0', kat: 'Speed', retning: 'down', verdi: '25–40 mm/s', hidden: false, merk: 'Mindre fartsendring i hjørnet gir mindre trykkforskjell.' },
+      { navn: 'Enable Jerk Control', key: 'jerk_enabled', kat: 'Speed', retning: 'on', verdi: '', hidden: false, merk: 'Av som standard.' },
+      { navn: 'Outer Wall Jerk', key: 'jerk_wall_0', kat: 'Speed', retning: 'down', verdi: '5–8 mm/s', hidden: true, merk: '' },
+      { navn: 'Outer Wall Flow', key: 'wall_0_material_flow', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: '' },
+      { navn: 'Retract Before Outer Wall', key: 'travel_retract_before_outer_wall', kat: 'Travel', retning: 'pick', verdi: 'Always', hidden: true, merk: 'Nedtrekksmeny fra Cura 5.13.' },
+      { navn: 'Seam Corner Preference', key: 'z_seam_corner', kat: 'Walls', retning: 'pick', verdi: 'Hide Seam', hidden: true, merk: 'Legger sømmen i et innvendig hjørne, bort fra synlige hjørner.' }
+    ],
+    maskin: [
+      'Linear advance løser dette best. Det finnes ikke i Cura. Bruk pluginen Linear Advance Settings, eller M900 K i start-G-koden.',
+      'Fastvaren må ha LIN_ADVANCE. Stock Ender 5-fastvare har det trolig ikke. Svarer ikke printeren på M900, trenger du annen fastvare.',
+      'Bowden-start er K omtrent 1,0. Klatt i hjørnet: øk K. Manglende plast: senk K.',
+      'Kalibrer e-steps og flow først.'
+    ],
+    test: 'Linear advance-mønster fra Marlin, eller Linear Pressure Advance Tower i Calibration Shapes.'
+  },
+  {
+    id: 'clog',
+    navn: 'Tett dyse',
+    aka: ['Clogged nozzle', 'Heat creep', 'varmekryp', 'klikkende ekstruder'],
+    omrade: ['flyt', 'svikt'],
+    hyppighet: 'Av og til',
+    kort: 'Flyten dør ut, og ekstruderen klikker.',
+    kjennetegn: 'Flyten blir tynnere og stopper. Dysa beveger seg, men printer i løse luften. Ekstruderen klikker.',
+    forveksles: 'Underekstrudering er jevnt for lite. Tett dyse blir gradvis verre og stopper helt. Klikking kan også bety at filamentet er slipt ned.',
+    aarsak: 'Rusk eller brent plast tetter dysa. Eller PLA mykner for høyt oppe og setter seg fast i heat break (heat creep). Ekstruderen klarer ikke å presse forbi.',
+    cura: [
+      { navn: 'Retraction Distance', key: 'retraction_amount', kat: 'Travel', retning: 'down', verdi: '4–5 mm', hidden: false, merk: 'Lang retraksjon kan dra varm PLA opp i heat break. Cura-standard 6,5 mm er langt for Bowden.' },
+      { navn: 'Maximum Retraction Count', key: 'retraction_count_max', kat: 'Travel', retning: 'down', verdi: '3–5', hidden: true, merk: 'Hindrer at samme bit filament slipes flat. Creality-standard er 100.' },
+      { navn: 'Minimum Extrusion Distance Window', key: 'retraction_extrusion_window', kat: 'Travel', retning: 'pick', verdi: 'omtrent lik Retraction Distance', hidden: true, merk: 'Creality-standard er 10 mm.' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'pick', verdi: '200–210 °C', hidden: false, merk: 'For lav temperatur kan gi stopp. For mye varme gir mer heat creep.' },
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: '50–60 mm/s', hidden: false, merk: 'Ender 5-profilen bruker 80 mm/s. Høy fart krever mer smelting enn hotenden klarer.' }
+    ],
+    maskin: [
+      'Rens dysa: hold 220 °C i 10 minutter, trekk ut filamentet, og gjør cold pulls ved ca. 100 °C til det er rent.',
+      'Lukk PTFE-glipen: løsne dysa varm, press Bowden-røret helt ned, og stram dysa varm.',
+      'Sjekk at viften på hotenden går hele tiden.',
+      'Se etter sprekk i ekstruderarmen og slitte drivhjul.',
+      'Tomt eller floket filament gir samme symptom.'
+    ],
+    test: ''
+  },
+  {
+    id: 'wet',
+    navn: 'Fuktig filament',
+    aka: ['Wet filament', 'Moisture', 'popping'],
+    omrade: ['flyt', 'vegg'],
+    hyppighet: 'Av og til',
+    kort: 'Damp, popping og ru, porøs overflate.',
+    kjennetegn: 'Det popper, suser eller damper fra dysa. Overflaten blir ru med små porer og bobler. Ofte mer stringing og svake lag.',
+    forveksles: 'Klatter fra retraksjon kommer uten lyd. Popping og bobler over hele printen tyder på fukt.',
+    aarsak: 'Filamentet har trukket fukt fra lufta. Vannet blir til damp i hotenden og lager bobler i plasten.',
+    cura: [
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '-5 °C', hidden: false, merk: 'Demper litt. Cura kan ikke tørke filamentet.' },
+      { navn: 'Retraction Distance', key: 'retraction_amount', kat: 'Travel', retning: 'pick', verdi: '4–5 mm', hidden: false, merk: 'Ikke juster retraksjonen for å skjule fukt. Tørk først, test etterpå.' },
+      { navn: 'Wall Line Count', key: 'wall_line_count', kat: 'Walls', retning: 'up', verdi: '3', hidden: false, merk: 'Gjør deler sterkere til du får tørket filamentet.' }
+    ],
+    maskin: [
+      'Tørk PLA ved 45 °C i 6 timer. Ikke varmere, da kan filamentet klistre seg sammen.',
+      'Tørker du i stekeovn, bruk et eget termometer. Temperaturen svinger.',
+      'Oppbevar spolen i en tett boks med tørkemiddel.',
+      'Forsvinner problemet etter tørking, var fukt årsaken.'
+    ],
+    test: 'Print samme del før og etter tørking og sammenlign.'
+  },
+  {
+    id: 'spaghetti',
+    navn: 'Spaghetti',
+    aka: ['Spaghetti', 'Print detached', 'printen løsnet'],
+    omrade: ['svikt'],
+    hyppighet: 'Av og til',
+    kort: 'Printen løsner og blir til et trådnøste.',
+    kjennetegn: 'Printen løsner midt i jobben og velter. Dysa printer videre i løse luften og lager et nøste av tråder.',
+    forveksles: 'Tett dyse printer også i løse luften, men delen står fast. Her har delen flyttet seg.',
+    aarsak: 'Delen holder ikke lenger mot platen. Svakt første lag, warping eller en dyse som treffer en krøllet kant river den løs.',
+    cura: [
+      { navn: 'Build Plate Adhesion Type', key: 'adhesion_type', kat: 'Build Plate Adhesion', retning: 'pick', verdi: 'Brim', hidden: false, merk: 'Creality-standard er Skirt. Viktig for høye, smale deler.' },
+      { navn: 'Initial Layer Speed', key: 'speed_layer_0', kat: 'Speed', retning: 'down', verdi: '15–20 mm/s', hidden: false, merk: '' },
+      { navn: 'Build Plate Temperature Initial Layer', key: 'material_bed_temperature_layer_0', kat: 'Material', retning: 'up', verdi: '60–65 °C', hidden: false, merk: '' },
+      { navn: 'Initial Fan Speed', key: 'cool_fan_speed_0', kat: 'Cooling', retning: 'down', verdi: '0 %', hidden: false, merk: '' },
+      { navn: 'Z Hop When Retracted', key: 'retraction_hop_enabled', kat: 'Travel', retning: 'on', verdi: 'Z Hop Height 0,2 mm', hidden: false, merk: 'Hindrer at dysa river med seg en del som har krøllet seg.' }
+    ],
+    maskin: [
+      'Nivellér og still Z-offset. Spaghetti starter ofte med et svakt første lag.',
+      'Rengjør platen med IPA.',
+      'Følg med de første minuttene. En løs print kan også gi en plastklump rundt dysa.',
+      'Sjekk modellfilen for feil.'
+    ],
+    test: ''
+  },
+  {
+    id: 'holes',
+    navn: 'Hull for små',
+    aka: ['Dimensional inaccuracy', 'Holes too small', 'måleavvik'],
+    omrade: ['mal'],
+    hyppighet: 'Vanlig',
+    kort: 'Printede hull er mindre enn tegningen.',
+    kjennetegn: 'Hull blir mindre enn tegningen, og bolter eller aksler passer ikke. Ytre mål kan samtidig bli litt for store.',
+    forveksles: 'Elefantfot gjør bare de nederste lagene for store.',
+    aarsak: 'Plasten legger seg litt innover i hullet. Runde hull blir til mangekanter, og overekstrudering gjør det verre.',
+    cura: [
+      { navn: 'Hole Horizontal Expansion', key: 'hole_xy_offset', kat: 'Walls', retning: 'up', verdi: '+0,1 til +0,2 mm', hidden: true, merk: 'Positiv verdi gjør hull større. Begrens med Hole Horizontal Expansion Max Diameter.' },
+      { navn: 'Horizontal Expansion', key: 'xy_offset', kat: 'Walls', retning: 'pick', verdi: '±0,05–0,1 mm', hidden: false, merk: 'Gjelder hele omrisset. Negativ verdi gjør delen mindre og hull større.' },
+      { navn: 'Wall Ordering', key: 'inset_direction', kat: 'Walls', retning: 'pick', verdi: 'Outside To Inside', hidden: true, merk: 'Standard er Inside To Outside. Ytterveggen først gir bedre mål, men dårligere overheng.' },
+      { navn: 'Flow', key: 'material_flow', kat: 'Material', retning: 'down', verdi: 'etter kalibrering', hidden: true, merk: 'Overekstrudering gjør hull mindre.' },
+      { navn: 'Scaling Factor Shrinkage Compensation', key: 'material_shrinkage_percentage', kat: 'Material', retning: 'up', verdi: '100–100,3 %', hidden: true, merk: 'PLA krymper lite.' },
+      { navn: 'Initial Layer Horizontal Expansion', key: 'xy_offset_layer_0', kat: 'Walls', retning: 'down', verdi: '-0,1 til -0,2 mm', hidden: true, merk: 'Bare for et for stort første lag.' }
+    ],
+    maskin: [
+      'Kalibrer e-steps og flow før du justerer mål.',
+      'Ikke kalibrer XYZ-steg fra printede deler. Mål aksebevegelsen med måleur.',
+      'Stram belter. Slark gir feil mål.'
+    ],
+    test: 'Hole- eller Tolerance-testen i Calibration Shapes. Mål med skyvelære.'
+  },
+  {
+    id: 'smallmelt',
+    navn: 'Små detaljer smelter',
+    aka: ['Overheating', 'Small features melting', 'overoppheting'],
+    omrade: ['hjorner'],
+    hyppighet: 'Av og til',
+    kort: 'Toppen av små, tynne tårn siger.',
+    kjennetegn: 'Toppen av et lite, tynt tårn blir myk og siger. Fine detaljer smelter sammen.',
+    forveksles: 'Overekstrudering gir klumper over hele printen. Her gjelder det bare små lag.',
+    aarsak: 'Små lag printes på få sekunder. Laget under er fortsatt varmt når neste kommer, så varmen hoper seg opp.',
+    cura: [
+      { navn: 'Minimum Layer Time', key: 'cool_min_layer_time', kat: 'Cooling', retning: 'up', verdi: '10–20 s', hidden: false, merk: 'Creality-standard er 10 s.' },
+      { navn: 'Lift Head', key: 'cool_lift_head', kat: 'Cooling', retning: 'on', verdi: '', hidden: false, merk: 'Dysa flytter seg bort og venter. Uten Lift Head kan laget gå raskere enn Minimum Layer Time når Minimum Speed er nådd.' },
+      { navn: 'Minimum Speed', key: 'cool_min_speed', kat: 'Cooling', retning: 'pick', verdi: '10 mm/s', hidden: false, merk: 'Standard er 10 mm/s.' },
+      { navn: 'Fan Speed', key: 'cool_fan_speed', kat: 'Cooling', retning: 'up', verdi: '100 %', hidden: false, merk: '' },
+      { navn: 'Small Feature Speed', key: 'small_feature_speed_factor', kat: 'Experimental', retning: 'down', verdi: '30–50 %', hidden: true, merk: 'Virker på deler mindre enn Small Hole Max Size. Den står på 0, altså av, som standard.' },
+      { navn: 'Printing Temperature', key: 'material_print_temperature', kat: 'Material', retning: 'down', verdi: '-5 °C', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Print flere kopier samtidig. Da får hvert lag lengre tid til å kjøles.',
+      'Sjekk at printviften og luftkanalen blåser mot dysa.',
+      'Detaljer smalere enn linjebredden (0,4 mm) blir ikke riktige.'
+    ],
+    test: ''
+  },
+  {
+    id: 'thinwall',
+    navn: 'Tynn vegg mangler',
+    aka: ['Thin walls missing', 'Gaps in thin walls'],
+    omrade: ['mal', 'vegg'],
+    hyppighet: 'Av og til',
+    kort: 'En tynn vegg blir hoppet over.',
+    kjennetegn: 'En tynn vegg mellom to deler blir hoppet over, og det blir en spalte. Det synes også i forhåndsvisningen i Cura.',
+    forveksles: 'Underekstrudering gir tynne linjer, men veggen finnes. Her mangler den helt.',
+    aarsak: 'Veggen er smalere enn det Cura vil printe med dysa. Da dropper Cura den.',
+    cura: [
+      { navn: 'Print Thin Walls', key: 'fill_outline_gaps', kat: 'Walls', retning: 'on', verdi: '', hidden: true, merk: 'Creality-profilen slår den av. Cura ellers har den på.' },
+      { navn: 'Minimum Feature Size', key: 'min_feature_size', kat: 'Walls', retning: 'down', verdi: '0,05–0,1 mm', hidden: true, merk: '' },
+      { navn: 'Minimum Thin Wall Line Width', key: 'min_bead_width', kat: 'Walls', retning: 'down', verdi: '', hidden: true, merk: '' },
+      { navn: 'Minimum Wall Line Width', key: 'min_wall_line_width', kat: 'Walls', retning: 'down', verdi: '', hidden: true, merk: 'Standard er 0,85 × dysa, altså 0,34 mm.' },
+      { navn: 'Horizontal Expansion', key: 'xy_offset', kat: 'Walls', retning: 'up', verdi: '+0,05 mm', hidden: false, merk: 'Gjør alle mål litt større. Bruk bare hvis resten ikke hjelper.' }
+    ],
+    maskin: [
+      'Gjør veggen minst 2 × linjebredden (0,8 mm) i modellen.',
+      'Sjekk forhåndsvisningen. Mangler veggen der, er det en innstilling i Cura, ikke printeren.',
+      'Vegger tynnere enn ca. 0,4 mm blir sjelden bra med 0,4 mm dyse.'
+    ],
+    test: 'Thin Wall-testen i Calibration Shapes-pluginen.'
+  },
+  {
+    id: 'infillshow',
+    navn: 'Fyll synes gjennom',
+    aka: ['Infill showing through', 'Ghost infill'],
+    omrade: ['topp', 'vegg'],
+    hyppighet: 'Av og til',
+    kort: 'Infill-mønsteret synes gjennom toppflaten.',
+    kjennetegn: 'Du ser infill-mønsteret gjennom toppflaten som linjer eller ruter. Det kan også synes gjennom sideveggen.',
+    forveksles: 'Pillowing gir hull og groper. Her er flaten hel, men mønsteret skinner gjennom.',
+    aarsak: 'Topplaget eller veggen er for tynn til å dekke infillen. Infill-linjene under gir et ujevnt underlag som synes i flaten.',
+    cura: [
+      { navn: 'Top Layers', key: 'top_layers', kat: 'Top/Bottom', retning: 'up', verdi: '5–7 lag', hidden: false, merk: 'Creality-standard er 4 lag.' },
+      { navn: 'Top/Bottom Speed', key: 'speed_topbottom', kat: 'Speed', retning: 'down', verdi: 'under 40 mm/s', hidden: false, merk: '' },
+      { navn: 'Wall Line Count', key: 'wall_line_count', kat: 'Walls', retning: 'up', verdi: '3', hidden: false, merk: 'For mønster som synes gjennom sideveggen. Gir 1,2 mm vegg.' },
+      { navn: 'Infill Overlap Percentage', key: 'infill_overlap', kat: 'Infill', retning: 'down', verdi: '10–20 %', hidden: false, merk: 'Creality-standard 30 % er høyt.' },
+      { navn: 'Infill Before Walls', key: 'infill_before_walls', kat: 'Infill', retning: 'off', verdi: '', hidden: true, merk: 'Allerede av i Creality-profilen.' },
+      { navn: 'Infill Pattern', key: 'infill_pattern', kat: 'Infill', retning: 'pick', verdi: 'Gyroid', hidden: false, merk: 'Gir et jevnere mønster. Creality-standard er Cubic.' }
+    ],
+    maskin: [
+      'Kalibrer flow. Underekstrudering gjør topplaget tynt.',
+      'Sjekk at printviften går.'
+    ],
+    test: ''
+  },
+  {
+    id: 'salmon',
+    navn: 'Laksehud',
+    aka: ['Salmon skin', 'VFA', 'Vertical fine artifacts', 'fiskeskjell'],
+    omrade: ['vegg'],
+    hyppighet: 'Sjelden',
+    kort: 'Fint skjellmønster over hele veggen.',
+    kjennetegn: 'Et fint mønster som fiskeskjell over hele veggen, likt fra bunn til topp. Synes best i skrått lys og kan kjennes med fingeren.',
+    forveksles: 'Ghosting sitter bare etter hjørner og blir svakere. VFA er fine, loddrette striper. Omtrent 2 mm avstand peker mot beltetennene.',
+    aarsak: 'Motorene går ikke helt jevnt. Eldre drivere, elektrisk støy, slitte belter og resonans gir små rykk som tegnes inn i veggen. Cura kan bare dempe det.',
+    cura: [
+      { navn: 'Print Speed', key: 'speed_print', kat: 'Speed', retning: 'down', verdi: 'ca. 50 mm/s', hidden: false, merk: 'Demper, men løser ikke. Årsaken er nesten alltid maskinvare.' },
+      { navn: 'Outer Wall Speed', key: 'speed_wall_0', kat: 'Speed', retning: 'down', verdi: '25–40 mm/s', hidden: false, merk: '' },
+      { navn: 'Enable Acceleration Control', key: 'acceleration_enabled', kat: 'Speed', retning: 'on', verdi: 'Outer Wall Acceleration 300–500 mm/s²', hidden: false, merk: '' }
+    ],
+    maskin: [
+      'Eldre stepperdrivere (A4988) er en vanlig årsak. TMC2209-drivere eller TL Smoothers hjelper.',
+      'Stram eller bytt slitte belter.',
+      'Nyere Ender 5-kort har ofte TMC-drivere. Sjekk hvilket kort du har.',
+      'Stiv opp rammen og sjekk løse deler.'
+    ],
+    test: 'Hastighetstårn. Blir mønsteret sterkest ved bestemte hastigheter, er det resonans.'
+  },
+  {
+    id: 'scratch',
+    navn: 'Riper i toppflaten',
+    aka: ['Top surface scarring', 'Nozzle scratches', 'Diagonal scars'],
+    omrade: ['topp'],
+    hyppighet: 'Av og til',
+    kort: 'Dysa drar riper over toppflaten.',
+    kjennetegn: 'Dysa drar over toppflaten under travel og lager riper eller striper, ofte på skrå.',
+    forveksles: 'Ironing gir jevne, parallelle riller. Riper fra travel går på skrå og er spredt.',
+    aarsak: 'Dysa beveger seg like over en ferdig flate uten å løfte seg. Rygger fra overekstrudering eller plast som lekker blir dratt med.',
+    cura: [
+      { navn: 'Z Hop When Retracted', key: 'retraction_hop_enabled', kat: 'Travel', retning: 'on', verdi: 'Z Hop Height 0,2 mm', hidden: false, merk: 'Creality-profilen slår da av Combing Mode. Kan gi litt mer stringing.' },
+      { navn: 'Z Hop Only Over Printed Parts', key: 'retraction_hop_only_when_collides', kat: 'Travel', retning: 'on', verdi: '', hidden: false, merk: 'Færre løft og mindre stringing.' },
+      { navn: 'Combing Mode', key: 'retraction_combing', kat: 'Travel', retning: 'pick', verdi: 'Not in Skin eller Within Infill', hidden: false, merk: 'Dysa kjører ikke over toppflaten uten retraksjon.' },
+      { navn: 'Avoid Printed Parts When Traveling', key: 'travel_avoid_other_parts', kat: 'Travel', retning: 'on', verdi: '', hidden: false, merk: 'På i Creality-profilen.' },
+      { navn: 'Top/Bottom Flow', key: 'skin_material_flow', kat: 'Material', retning: 'down', verdi: '95–98 %', hidden: true, merk: 'Overekstrudert toppflate gir rygger som dysa tar borti.' }
+    ],
+    maskin: [
+      'Sjekk at platen og X-aksen er plane. Høye punkter blir skrapt først.',
+      'Kalibrer e-steps og flow.',
+      'Krøllete kanter og overheng kan også treffe dysa.'
+    ],
+    test: ''
+  }
+];
+
+const CALIBRATION = {
+  lead: 'Kalibrer i denne rekkefølgen. Hvert steg bygger på det forrige, så en feil tidlig ødelegger testene senere.',
+  steps: [
+    { tittel: 'Sjekk mekanikken', tekst: 'Stram rammeskruer. Juster eksentermutterne til V-hjulene sitter fast uten å være stramme. Beltene skal ikke henge. Smør Z-skruen. Sjekk PTFE-glipe ved dysa og sprekk i ekstruderarmen.' },
+    { tittel: 'PID-kalibrering', tekst: 'Slå på printviften (M106 S255) med filament i. Hotend: M303 E0 S200 U1. Seng: M303 E-1 S60 U1 (krever PIDTEMPBED i fastvaren). Lagre med M500.' },
+    { tittel: 'E-steps', tekst: 'Les verdien med M503. Merk filamentet 120 mm over ekstruderen og kjør G91, G1 E100 F50, G90. Det skal være 20 mm igjen. Ny verdi = gammel × 100 / faktisk lengde. Sett med M92 E og lagre med M500.' },
+    { tittel: 'Første lag og Z-offset', tekst: 'Nivellér med papir eller 0,1 mm følelære mens platen er varm. Print første lag-testen og juster til linjene er litt flatklemt og smelter sammen.' },
+    { tittel: 'Temperaturtårn', tekst: 'Print et temperaturtårn med Calibration Shapes, for PLA ca. 220–180 °C. Varmere gir blankere flate og sterkere lag. Kaldere gir mindre stringing og bedre overheng.' },
+    { tittel: 'Flow', tekst: 'Print en hul kube med én vegg (0,4 mm). Mål veggen med skyvelære og juster Flow. Stol mer på hvordan flaten ser ut enn på tallet.' },
+    { tittel: 'Retraksjon', tekst: 'Print retraksjonstårnet etter temperaturen, fordi retraksjonen avhenger av temperaturen. Bowden: 1–5 mm og 10–50 mm/s. Endre én ting om gangen. Fastvaren kan begrense ekstruderfarten (M203).' },
+    { tittel: 'Linear advance', tekst: 'Bare hvis fastvaren har LIN_ADVANCE. Finn K med Marlins mønster, Bowden-start ca. 1,0. Sett M900 K i start-G-koden, eller bruk pluginen Linear Advance Settings. Kildene er uenige om PA eller flow skal først. De påvirker hverandre, så endrer flow seg mye, test PA på nytt.' },
+    { tittel: 'Hastighet og akselerasjon', tekst: 'Print et akselerasjonstårn, 300–800 mm/s² i steg på 100. Lav verdi gir bulende hjørner, høy gir ringing. Sett med M204 P og jerk med M205 X8 Y8 (eller M205 J0.05). Lagre med M500.' },
+    { tittel: 'Input shaping (valgfritt)', tekst: 'Finnes bare i fastvaren: Marlin 2.1.2+ med M593 F (frekvens) og D (demping), eller Klipper. Marlin har ingen akselerometerstøtte, så tuning skjer med testprinter.' },
+    { tittel: 'Mål og toleranse', tekst: 'Til slutt, fordi alt over påvirker målene. Print en hull- eller toleransetest og juster Hole Horizontal Expansion. Ikke kalibrer XYZ-steg ut fra printede deler.' }
+  ]
+};
+
+const SOURCES = [
+  { t: 'Prusa Knowledge Base: Stringing and oozing', u: 'https://help.prusa3d.com/article/stringing-and-oozing_1805' },
+  { t: 'Prusa Knowledge Base: First layer issues', u: 'https://help.prusa3d.com/article/first-layer-issues_1804' },
+  { t: 'Prusa Knowledge Base: Ghosting', u: 'https://help.prusa3d.com/article/ghosting_1801' },
+  { t: 'Prusa Knowledge Base: Linear Advance', u: 'https://help.prusa3d.com/en/article/linear-advance_2252' },
+  { t: 'Prusa Knowledge Base: Drying filament', u: 'https://help.prusa3d.com/article/drying-filament_332086' },
+  { t: 'Prusa Knowledge Base: Failing supports', u: 'https://help.prusa3d.com/article/failing-supports_1807' },
+  { t: 'Teaching Tech: 3D Printer Calibration', u: 'https://teachingtechyt.github.io/calibration.html' },
+  { t: 'Simplify3D: Print Quality Troubleshooting Guide', u: 'https://www.simplify3d.com/resources/print-quality-troubleshooting/' },
+  { t: 'All3DP: Common 3D printing problems', u: 'https://all3dp.com/1/common-3d-printing-problems-troubleshooting-3d-printer-issues' },
+  { t: 'All3DP: Cura retraction settings', u: 'https://all3dp.com/2/cura-retraction-settings-how-to-avoid-stringing/' },
+  { t: 'MatterHackers: 3D Printer Troubleshooting Guide', u: 'https://www.matterhackers.com/articles/3d-printer-troubleshooting-guide' },
+  { t: 'UltiMaker Cura: fdmprinter.def.json', u: 'https://github.com/Ultimaker/Cura/blob/main/resources/definitions/fdmprinter.def.json' },
+  { t: 'UltiMaker Cura: creality_base.def.json', u: 'https://github.com/Ultimaker/Cura/blob/main/resources/definitions/creality_base.def.json' },
+  { t: 'Calibration Shapes wiki: Retract Tower', u: 'https://github.com/5axes/Calibration-Shapes/wiki/Retract-Tower' },
+  { t: 'fieldOfView: Linear Advance Settings for Cura', u: 'https://www.github.com/fieldOfView/Cura-LinearAdvanceSettingPlugin' },
+  { t: 'Marlin: M900 Linear Advance Factor', u: 'https://marlinfw.org/docs/gcode/M900.html' },
+  { t: 'Marlin: M593 Input Shaping', u: 'https://marlinfw.org/docs/gcode/M593.html' },
+  { t: 'OrcaSlicer: Calibration Guide', u: 'https://www.orcaslicer.com/wiki/guides/calibration_guide.html' },
+  { t: 'Polymaker Wiki: Wet filament', u: 'https://wiki.polymaker.com/printing-tips/common-printing-issues/wet-filament' },
+  { t: 'Polymaker Wiki: Z-axis wobble', u: 'https://wiki.polymaker.com/printing-tips/common-printing-issues/z-axis-wobble' },
+  { t: "Tom's Hardware: How to fix pillowing", u: 'https://www.tomshardware.com/3d-printing/how-to-fix-pillowing-problems-in-your-3d-prints' },
+  { t: "Tom's Hardware: How to fix salmon skin", u: 'https://www.tomshardware.com/3d-printing/how-to-fix-salmon-skin-problems-in-3d-prints' },
+  { t: 'Wevolver: Vertical Fine Artifacts (VFA)', u: 'https://www.wevolver.com/article/3d-printing-vfa-vertical-fine-artifacts-and-how-to-control-them' },
+  { t: 'Obico: Fixing Z-banding and Z-wobble', u: 'https://www.obico.io/blog/fixing-z-banding-wobble-a-comprehensive-guide/' },
+  { t: 'MakerMade: Removing the PTFE gap in MK8-style hot ends', u: 'https://makermade.freshdesk.com/support/solutions/articles/44002294458-removing-the-ptfe-gap-in-mk-8-style-hot-ends-such-as-the-m300-and-300x-' }
+];
+
+const FOOT = 'Siden gjelder PLA på en Creality Ender 5 med Bowden, 0,4 mm dyse og 0,2 mm lag i UltiMaker Cura 5.14. Verdiene er typiske startpunkter, ikke fasit. Endre én innstilling om gangen og print en test før du endrer neste.';
+
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILS = [['#ff6a13', 'Oransje'], ['#f1efe9', 'Hvit'], ['#2f74d0', 'Blå'], ['#3f8f4a', 'Grønn'], ['#3a3a40', 'Grafitt']];
+const store = { get(k, d) { try { return localStorage.getItem('printfeil.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('printfeil.' + k, v); } catch {} } };
+let col = store.get('fil', FILS[0][0]);
+const DIR = { up: ['up', 'Øk'], down: ['down', 'Senk'], on: ['on', 'Slå på'], off: ['off', 'Slå av'], pick: ['pick', 'Velg'] };
+
+/* ---- lerret ---- */
+function fit(cv, w, h) {
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); return c;
+}
+const stage = $('#stage'); let sctx = fit(stage, W, H);
+function resizeStage() { const r = stage.getBoundingClientRect(); sctx = fit(stage, Math.max(W, r.width), Math.max(H, r.width * 9 / 16)); draw(); }
+
+/* ---- filter og liste ---- */
+let area = 'alle', query = '', current = null, fixed = false, t0 = performance.now(), paused = false, pausedAt = 0;
+const chips = $('#chips');
+[{ id: 'alle', navn: 'Alle' }, ...AREAS].forEach(a => {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = a.navn; b.dataset.a = a.id;
+  b.setAttribute('aria-pressed', a.id === 'alle'); b.onclick = () => { area = a.id; chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); filter(); };
+  chips.appendChild(b);
+});
+$('#search').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); filter(); });
+
+const list = $('#list');
+DEFECTS.forEach(d => {
+  const li = document.createElement('li'); li.className = 'row'; li.dataset.id = d.id;
+  li.innerHTML = `<button type="button"><canvas width="208" height="116" aria-hidden="true"></canvas><span><span class="n">${esc(d.navn)}</span><span class="s">${esc(d.kort)}</span></span></button>`;
+  li.querySelector('button').onclick = () => { select(d.id, true); };
+  list.appendChild(li);
+  d._li = li; d._thumb = li.querySelector('canvas');
+});
+const empty = document.createElement('li'); empty.className = 'empty'; empty.textContent = 'Ingen feil passer søket. Prøv et annet ord, eller velg «Alle».'; empty.hidden = true; list.appendChild(empty);
+
+function thumbs() { NO_CALLOUT = true; DEFECTS.forEach(d => { const c = fit(d._thumb, 104, 58); try { SCENES[d.id](c, 1, false, col, 2.4); } catch (e) { console.error(d.id, e); } }); NO_CALLOUT = false; }
+function filter() {
+  let n = 0;
+  DEFECTS.forEach(d => {
+    const hay = [d.navn, d.kort, ...(d.aka || []), d.kjennetegn].join(' ').toLowerCase();
+    const ok = (area === 'alle' || d.omrade.includes(area)) && (!query || hay.includes(query));
+    d._li.hidden = !ok; if (ok) n++;
+  });
+  empty.hidden = n > 0;
+}
+
+/* ---- detalj ---- */
+const detail = $('#detail'), body = $('#dbody');
+const wide = matchMedia('(min-width:1000px)');
+function placeDetail() {
+  if (wide.matches) { if (detail.parentElement !== $('.layout')) $('.layout').appendChild(detail); }
+  else if (current) { current._li.after(detail); }
+}
+wide.addEventListener('change', () => { placeDetail(); resizeStage(); });
+
+function setRow(s) {
+  const d = DIR[s.retning] || DIR.pick;
+  return `<li><span><span class="dir ${d[0]}">${d[1]}</span><span class="nm"> ${esc(s.navn)}</span>
+    <span class="cat">${esc(s.kat)}${s.key ? ` · <span class="key">${esc(s.key)}</span>` : ''}${s.hidden ? ' · <span class="hid">skjult som standard</span>' : ''}</span></span>
+    <span class="val">${esc(s.verdi || '')}</span>${s.merk ? `<span class="why">${esc(s.merk)}</span>` : ''}</li>`;
+}
+function select(id, user) {
+  const d = DEFECTS.find(x => x.id === id) || DEFECTS[0];
+  if (current) current._li.querySelector('button').removeAttribute('aria-current');
+  current = d; d._li.querySelector('button').setAttribute('aria-current', 'true');
+  body.innerHTML = `
+    <h2>${esc(d.navn)}</h2>
+    <p class="aka">${esc((d.aka || []).join(', '))}<span class="freq">${esc(d.hyppighet)}</span></p>
+    <div class="facts">
+      <div><h3>Slik ser det ut</h3><p>${esc(d.kjennetegn)}</p></div>
+      <div><h3>Hvorfor det skjer</h3><p>${esc(d.aarsak)}</p></div>
+      ${d.forveksles ? `<div><h3>Kan forveksles med</h3><p>${esc(d.forveksles)}</p></div>` : ''}
+    </div>
+    <h3 class="big">Endre i Cura</h3>
+    <p class="hint">Prøv i denne rekkefølgen, én endring om gangen. Innstillinger merket «skjult som standard» finner du ved å sette synligheten til «All» i innstillingspanelet, eller ved å søke på navnet.</p>
+    <ol class="set">${d.cura.map(setRow).join('')}</ol>
+    ${d.maskin && d.maskin.length ? `<h3 class="big">Hjelper ikke? Sjekk printeren</h3><ul class="mach">${d.maskin.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+    ${d.test ? `<p class="test"><b>Test:</b> ${esc(d.test)}</p>` : ''}`;
+  stage.setAttribute('aria-label', `Animasjon: ${d.navn}. ${d.kjennetegn}`);
+  setFixed(false);
+  detail.scrollTop = 0;
+  if (user) { history.replaceState(null, '', '#' + d.id); placeDetail(); if (!wide.matches) detail.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  else placeDetail();
+}
+function setFixed(f) { fixed = f; $('#vBad').setAttribute('aria-pressed', !f); $('#vGood').setAttribute('aria-pressed', f); restart(); }
+$('#vBad').onclick = () => setFixed(false);
+$('#vGood').onclick = () => setFixed(true);
+function restart() { t0 = performance.now(); if (paused) pausedAt = t0; draw(); }
+$('#replay').onclick = () => { if (paused) togglePause(); restart(); };
+function togglePause() {
+  paused = !paused; const b = $('#pause');
+  if (paused) { pausedAt = performance.now(); b.textContent = '▶'; b.setAttribute('aria-label', 'Spill av'); }
+  else { t0 += performance.now() - pausedAt; b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause'); }
+}
+$('#pause').onclick = togglePause;
+
+/* filamentfarger */
+const sw = $('.sw');
+FILS.forEach(([h, n]) => { const b = document.createElement('button'); b.style.background = h; b.title = n; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', h === col); b.onclick = () => { col = h; store.set('fil', h); sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); thumbs(); draw(); }; sw.appendChild(b); });
+
+/* ---- animasjonsløkke ---- */
+const PRINT = 7, HOLD = 2.4;
+function draw() {
+  if (!current) return;
+  const now = paused ? pausedAt : performance.now();
+  let s = (now - t0) / 1000;
+  if (reduce && !paused) s = PRINT;
+  const loop = s % (PRINT + HOLD);
+  const p = clamp(loop / PRINT);
+  sctx.save(); sctx.clearRect(0, 0, W, H);
+  try { SCENES[current.id](sctx, p, fixed, col, s); } catch (e) { console.error(e); }
+  sctx.restore();
+}
+function frame() { if (!paused && !document.hidden) draw(); requestAnimationFrame(frame); }
+
+/* ---- kalibrering og bunntekst ---- */
+$('#calLead').textContent = CALIBRATION.lead.replace(/^Kalibrer i denne rekkefølgen\.\s*/i, '');
+$('#steps').innerHTML = CALIBRATION.steps.map(s => `<li><span><b>${esc(s.tittel)}</b><span>${esc(s.tekst).replace(/\b(M\d{2,3}(?: [A-Z]-?\d+(?:\.\d+)?)*)/g, '<code>$1</code>')}</span></span></li>`).join('');
+$('#foot').textContent = FOOT;
+$('#src').innerHTML = SOURCES.map(s => `<li><a href="${esc(s.u)}" rel="noopener">${esc(s.t)}</a></li>`).join('');
+
+/* ---- start ---- */
+function fromHash() { const id = decodeURIComponent(location.hash.slice(1)); return DEFECTS.some(d => d.id === id) ? id : null; }
+addEventListener('hashchange', () => { const id = fromHash(); if (id && id !== current?.id) select(id, false); });
+const go = () => { thumbs(); filter(); select(fromHash() || DEFECTS[0].id, false); resizeStage(); requestAnimationFrame(frame); };
+addEventListener('resize', () => { clearTimeout(go.t); go.t = setTimeout(resizeStage, 120); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { thumbs(); draw(); });
+go();
+})();
+
+</script>
+</body>
+</html>
