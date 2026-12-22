@@ -1,12 +1,17 @@
 // Kneika: menyer, styring, lyd og lagring
-import {Tur,BANER,DELER,MAKS,KOMBO_TID,KOMBO_MAKS,pris,DT} from './sim.js';
+import {Tur,BANER,DELER,MAKS,KOMBO_TID,KOMBO_MAKS,HJUL_MIN,pris,DT} from './sim.js';
 import {Bilde} from './bilde.js';
 const $=i=>document.getElementById(i),tall=n=>Math.floor(n).toLocaleString('nb-NO').replace(/\u00a0|\u202f/g,' '),kr=n=>tall(n)+' kr';
 const TEST=new URLSearchParams(location.search).has('test'),KEY=TEST?'kneika-test':'kneika1';
-let L={kr:TEST?500000:0,niv:Object.fromEntries(DELER.map(d=>[d.id,0])),eier:['lista'],rek:{},bane:'lista',lyd:1,hint:0};
+let L={kr:TEST?500000:0,niv:Object.fromEntries(DELER.map(d=>[d.id,0])),eier:['lista'],rek:{},topp:{},bane:'lista',lyd:1,hint:0,km:TEST?1e6:0};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.niv)L={...L,...o,niv:{...L.niv,...o.niv}}}catch(e){}
 const lagre=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
 $('test').hidden=!TEST;
+// Lagring fra før opplåsing kom: rekordene teller som kjørte meter
+if(!L.km)L.km=Object.values(L.rek).reduce((a,b)=>a+b,0);
+const eier=b=>L.eier.includes(b.id)||(b.km!==undefined&&L.km>=b.km);
+// Be nettleseren om å ikke rydde bort lagringen
+navigator.storage?.persist?.().catch(()=>{});
 let B,tur,modus='garasje',inn={gass:false,brems:false,vipp:0},igjen=0,sist=0,treg=0,siste={};
 try{B=new Bilde($('lerret'))}catch(e){console.error(e);$('garasje').hidden=true;document.body.insertAdjacentHTML('beforeend','<div id="feil">Spillet trenger 3D-grafikk (WebGL), og nettleseren din har det slått av. Prøv en annen nettleser.</div>')}
 const bane=()=>BANER.find(b=>b.id===L.bane)||BANER[0];
@@ -22,21 +27,21 @@ const rist=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 
 // --- Garasjen ---
 function nyTur(){tur=new Tur(bane(),L.niv);igjen=0;B.verden(tur,L.niv,L.rek[L.bane]||0);for(let i=0;i<50;i++)tur.steg(false,false);tur.bensin=1;tur.t=0}
-function garasje(){modus='garasje';vis('garasje');if(!L.eier.includes(L.bane))L.bane='lista';nyTur();tegnGarasje();document.querySelector('.skilt[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
-function vis(...a){for(const i of['garasje','kjor','stopp','slutt'])$(i).hidden=!a.includes(i)}
+function garasje(){modus='garasje';vis('garasje');if(!eier(bane()))L.bane='lista';nyTur();tegnGarasje();document.querySelector('.skilt[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+function vis(...a){for(const i of['garasje','kjor','stopp','slutt','topp'])$(i).hidden=!a.includes(i)}
 function tegnGarasje(){
  $('kr').textContent=kr(L.kr);
- $('baner').innerHTML=BANER.map(b=>{const e=L.eier.includes(b.id);return`<button class="skilt ${e?'':'laast'}" data-b="${b.id}" aria-pressed="${b.id===L.bane}"><b>${b.navn}</b><small>${e?(L.rek[b.id]?'Rekord '+tall(L.rek[b.id])+' m':'Ikke kjørt ennå'):'Koster '+kr(b.pris)}</small></button>`}).join('');
+ $('baner').innerHTML=BANER.map(b=>{const e=eier(b);return`<button class="skilt ${e?'':'laast'}" data-b="${b.id}" aria-pressed="${b.id===L.bane}"><b>${b.navn}</b><small>${e?(L.rek[b.id]?'Rekord '+tall(L.rek[b.id])+' m':'Ikke kjørt ennå'):b.pris?'Koster '+kr(b.pris):`Åpnes om ${tall(b.km-L.km)} m`}</small></button>`}).join('');
  $('deler').innerHTML=DELER.map(d=>{const n=L.niv[d.id],p=pris(d,n);return`<div class="del"><div class="n">${d.navn}<span>${d.tekst}</span></div><div class="midt" role="img" aria-label="Nivå ${n} av ${MAKS}">${Array.from({length:MAKS},(_,i)=>`<i class="${i<n?'paa':''}"></i>`).join('')}</div><button class="kjop" data-d="${d.id}" ${n>=MAKS||p>L.kr?'disabled':''} aria-label="Kjøp ${d.navn}">${n>=MAKS?'Maks':kr(p)}</button></div>`}).join('');
- const b=bane(),e=L.eier.includes(b.id);$('start').textContent=e?`Kjør ${b.navn}`:`Kjøp ${b.navn}, ${kr(b.pris)}`;$('start').disabled=!e&&L.kr<b.pris;
+ const b=bane(),e=eier(b);$('start').textContent=e?`Kjør ${b.navn}`:b.pris?`Kjøp ${b.navn}, ${kr(b.pris)}`:`Kjør ${tall(b.km-L.km)} m til for å åpne`;$('start').disabled=!e&&(!b.pris||L.kr<b.pris);$('tekst').textContent=b.tekst;
 }
 $('baner').onclick=e=>{const k=e.target.closest('[data-b]');if(!k||k.dataset.b===L.bane)return;L.bane=k.dataset.b;const s=$('baner'),x=s.scrollLeft,y=s.scrollTop;nyTur();tegnGarasje();s.scrollLeft=x;s.scrollTop=y;s.querySelector(`[data-b=${L.bane}]`).focus({preventScroll:true})};
 $('deler').onclick=e=>{const k=e.target.closest('[data-d]');if(!k||k.disabled)return;lydPaa();const d=DELER.find(d=>d.id===k.dataset.d),p=pris(d,L.niv[d.id]);if(p>L.kr)return;L.kr-=p;L.niv[d.id]++;lagre();const s=$('deler').scrollTop;tegnGarasje();$('deler').scrollTop=s;$('deler').querySelector(`[data-d=${d.id}]`).focus({preventScroll:true});B.bil.utstyr(L.niv);pip(330,660,.12,'square',.04);pip(660,990,.16,'square',.04,.09)};
-$('start').onclick=()=>{lydPaa();const b=bane();if(!L.eier.includes(b.id)){if(L.kr<b.pris)return;L.kr-=b.pris;L.eier.push(b.id);lagre();tegnGarasje();pip(392,784,.3,'square',.05);return}kjor()};
+$('start').onclick=()=>{lydPaa();const b=bane();if(!eier(b)){if(!b.pris||L.kr<b.pris)return;L.kr-=b.pris;L.eier.push(b.id);lagre();tegnGarasje();pip(392,784,.3,'square',.05);return}kjor()};
 
 // --- Turen ---
 function kjor(){lydPaa();if(modus!=='garasje')nyTur();else tur=null,nyTur();lagre();modus='kjor';inn.gass=inn.brems=false;P.clear();tast.clear();oppdater();siste={};$('kombo').hidden=true;$('pop').textContent='';if(L.hint<3){L.hint++;lagre();pop(matchMedia('(hover:hover) and (pointer:fine)').matches?'Pil opp gir gass, venstre og høyre vipper bilen':'Venstre tommel vipper, høyre tommel kjører',0,4500)}vis('kjor');$('rek').textContent=L.rek[L.bane]?`Rekord ${tall(L.rek[L.bane])} m`:bane().navn;document.activeElement?.blur?.()}
-function pop(t,k,ms=1900){const d=document.createElement('div');d.textContent=t;if(k){const e=document.createElement('em');e.textContent='+'+kr(k);d.append(e)}const p=$('pop');p.append(d);while(p.children.length>(innerHeight<460?2:3))p.firstChild.remove();d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
+function pop(t,k,ms=1900,kl=''){const d=document.createElement('div');d.className=kl;d.textContent=t;if(k){const e=document.createElement('em');e.textContent='+'+kr(k);d.append(e)}const p=$('pop');p.append(d);while(p.children.length>(innerHeight<460?2:3))p.firstChild.remove();d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
 const GANG=['','','Dobbel ','Trippel ','Firedobbel '];
 function hendelser(){for(const e of tur.hend){B.hendelse(e);
   if(e.t==='mynt'){siste.my=(tur.t-(siste.mt||-9)<.5?(siste.my||0)+1:0);siste.mt=tur.t;const f=880*2**(Math.min(siste.my,9)/12);pip(f,f*1.5,.12,'square',.035)}
@@ -45,6 +50,8 @@ function hendelser(){for(const e of tur.hend){B.hendelse(e);
   if(e.t==='luft')pop(`${e.s.toFixed(1).replace('.',',')} s i lufta`,e.kr);
   if(e.t==='perfekt')pop('Landet på alle fire',e.kr);
   if(e.t==='hjul'){pop(`${Math.round(e.m)} m på ${e.type==='bak'?'bakhjulene':'forhjulene'}`,e.kr);pip(392,587,.18,'square',.045)}
+  if(e.t==='super'||e.t==='mega'){pop(e.t==='mega'?'Megakombo!':'Superkombo!',e.kr,3000,e.t);rist([40,40,40]);[0,4,7,12,16,19].slice(0,e.t==='mega'?6:4).forEach((n,i)=>pip(392*2**(n/12),392*2**(n/12),.22,'square',.055,i*.075))}
+  if(e.t==='turbo')pip(140,620,.5,'sawtooth',.07)
   if(e.x>1&&e.x!==siste.kx){siste.kx=e.x;for(let i=0;i<2;i++)pip(523*2**((e.x*2+i*4)/12),523*2**((e.x*2+i*4)/12),.12,'square',.045,.12+i*.08)}
   if(e.t==='etappe'){pop(`Etappe ${e.n}`,e.kr);pip(523,523,.12,'square',.05);pip(784,784,.22,'square',.05,.11)}
   if(e.t==='smell'){dunk(Math.min(.5,e.v*.06),200+e.v*20);if(e.v>6)rist(25)}
@@ -52,10 +59,17 @@ function hendelser(){for(const e of tur.hend){B.hendelse(e);
   if(e.t==='tom')pop('Tom tank');
   if(e.t==='slutt')resultat()}
  tur.hend.length=0}
+// Toppliste: de fem lengste turene per bane, lagret i nettleseren
+function nyTopp(m){if(m<21)return 0;const l=L.topp[L.bane]||(L.topp[L.bane]=[]),r={m,k:tur.bestKombo,kr:tur.kr,d:Date.now()};l.push(r);l.sort((a,b)=>b.m-a.m);l.length=Math.min(5,l.length);return l.indexOf(r)+1}
+function visTopp(){const l=L.topp[L.bane]||[],r=L.rek[L.bane]||0;$('tH').textContent='Toppliste, '+bane().navn;
+ $('tL').innerHTML=l.length?'<tr><th></th><th>Lengde</th><th>Kombo</th><th>Tjent</th><th>Dato</th></tr>'+l.map((o,i)=>`<tr><td>${i+1}</td><td>${tall(o.m)} m</td><td>${o.k>1?'×'+o.k:'–'}</td><td>${kr(o.kr)}</td><td>${new Date(o.d).toLocaleDateString('nb-NO',{day:'numeric',month:'short'})}</td></tr>`).join(''):'<tr><td>Ingen turer her ennå. Kjør én, så kommer den på lista.</td></tr>';
+ $('tP').textContent=(l.length&&r>l[0].m?`Rekorden på ${tall(r)} m er fra før topplista kom. `:'')+'Alt lagres i denne nettleseren på denne enheten.';vis('garasje','topp');$('tLukk').focus({preventScroll:true})}
+$('toppKn').onclick=visTopp;$('tLukk').onclick=()=>{vis('garasje');$('toppKn').focus({preventScroll:true})};
 function resultat(){
- if(modus==='slutt')return;modus='slutt';const m=Math.floor(tur.maks),g=L.rek[L.bane]||0,ny=m>g&&m>20;if(ny)L.rek[L.bane]=m;L.kr+=tur.kr;lagre();
+ if(modus==='slutt')return;modus='slutt';const m=Math.floor(tur.maks),g=L.rek[L.bane]||0,ny=m>g&&m>20;if(ny)L.rek[L.bane]=m;const plass=nyTopp(m),foer=BANER.filter(eier);L.km+=m;const aapnet=BANER.filter(b=>eier(b)&&!foer.includes(b));L.kr+=tur.kr;lagre();
  $('sH').textContent=tur.aarsak==='tak'?'Taket i bakken':tur.aarsak==='tom'?'Tom tank':'Turen er avsluttet';
- $('sP').textContent=`${bane().navn}, ${tall(m)} m. ${ny?(g?`Ny rekord, ${tall(m-g)} m lenger enn sist.`:'Første rekord er satt.'):`Rekorden er ${tall(g)} m.`}`;
+ $('sP').textContent=`${bane().navn}, ${tall(m)} m. ${ny?(g?`Ny rekord, ${tall(m-g)} m lenger enn sist.`:'Første rekord er satt.'):`${plass?`Nummer ${plass} på topplista. `:''}Rekorden er ${tall(g)} m.`}`;
+ if(aapnet.length){$('sP').textContent+=` ${aapnet.map(b=>b.navn).join(' og ')} er åpnet!`;[0,4,7,12].forEach((n,i)=>pip(523*2**(n/12),523*2**(n/12),.2,'square',.05,.3+i*.09))}
  const s=tur.sum;$('sL').innerHTML=[['Avstand',s.avstand],['Mynter',s.mynter],[tur.bestKombo>1?`Triks (beste kombo ×${tur.bestKombo})`:'Triks',s.triks],['Etapper',s.etapper]].map(([a,b])=>`<dt>${a}</dt><dd>${kr(b)}</dd>`).join('')+`<dt class="sum">Tjent</dt><dd class="sum">${kr(tur.kr)}</dd>`;
  vis('kjor','slutt');$('igjen').focus({preventScroll:true})}
 $('igjen').onclick=kjor;$('tilG').onclick=garasje;
@@ -75,15 +89,16 @@ S.onpointermove=e=>{if(P.has(e.pointerId)){P.set(e.pointerId,knapp(e));oppdater(
 S.onpointerup=S.onpointercancel=S.onlostpointercapture=e=>{P.delete(e.pointerId);oppdater()};
 addEventListener('contextmenu',e=>e.preventDefault());
 const KN={ArrowUp:'g',KeyW:'g',Space:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'v',KeyA:'v',ArrowRight:'h',KeyD:'h'};
-addEventListener('keydown',e=>{const k=KN[e.code];if(modus==='kjor'&&k){e.preventDefault();lydPaa();tast.add(k);oppdater()}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(modus==='kjor')pause();else if(modus==='pause')fortsett()}});
+addEventListener('keydown',e=>{const k=KN[e.code];if(modus==='kjor'&&k){e.preventDefault();lydPaa();tast.add(k);oppdater()}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(modus==='kjor')pause();else if(modus==='pause')fortsett();else if(!$('topp').hidden)$('tLukk').click()}});
 addEventListener('keyup',e=>{const k=KN[e.code];if(k){tast.delete(k);oppdater()}});
 addEventListener('blur',()=>{tast.clear();P.clear();oppdater()});
 
 // --- Løkke ---
 function stor(){B.stor(innerWidth,innerHeight)}
 function hud(){const m=tall(tur.maks)+' m',k=kr(tur.kr);if(siste.m!==m)$('m').textContent=siste.m=m;if(siste.k!==k)$('turkr').textContent=siste.k=k;
- $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;const H=tur.hj,min=H&&(H.type==='bak'?8:5),paa=H&&H.m>2&&!tur.krasj,X=Math.min(tur.kombo+(paa?1:0),KOMBO_MAKS),vis=X>0||paa;
- if(siste.kv!==vis)$('kombo').hidden=!(siste.kv=vis);if(vis){const tx=paa?`${H.type==='bak'?'Bakhjul':'Forhjul'} ${Math.floor(H.m)} m`:'Kombo';if(siste.ktx!==tx)$('ktx').textContent=siste.ktx=tx;if(siste.kX!==X){$('kx').textContent=X?'×'+X:'';siste.kX=X}$('kbar').style.transform=`scaleX(${paa?Math.min(1,H.m/min):tur.kt/KOMBO_TID})`;const kl=!!paa&&H.m>=min;if(siste.kl!==kl)$('kombo').classList.toggle('klar',siste.kl=kl)}else siste.kx=0;
+ $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;for(const b of BANER)if(b.km&&L.km<b.km&&L.km+tur.maks>=b.km&&!siste['a'+b.id]){siste['a'+b.id]=1;pop(b.navn+' er åpnet!',0,3500,'super')}
+ const H=tur.hj,Q=tur.sup,ty=(Q||H||{}).type,min=HJUL_MIN[ty],hm=H?H.m:0,paa=!tur.krasj&&(Q||hm>2),X=Math.min(tur.kombo+(Q?(tur.vent?3:2):paa?1:0),KOMBO_MAKS),vis=X>0||paa;
+ if(siste.kv!==vis)$('kombo').hidden=!(siste.kv=vis);if(vis){const tx=paa?`${Q?(ty==='bak'?'Superkombo':'Megakombo'):ty==='bak'?'Bakhjul':'Forhjul'} ${Math.floor(hm)} m`:'Kombo';if(siste.ktx!==tx)$('ktx').textContent=siste.ktx=tx;if(siste.kX!==X){$('kx').textContent=X?'×'+X:'';siste.kX=X}$('kbar').style.transform=`scaleX(${paa?Math.min(1,hm/min):tur.kt/KOMBO_TID})`;const kl=!!paa&&hm>=min;if(siste.ks!==!!Q)$('kombo').classList.toggle('super',siste.ks=!!Q);if(siste.kl!==kl)$('kombo').classList.toggle('klar',siste.kl=kl)}else siste.kx=0;
  const lav=tur.bensin<.25;if(siste.lav!==lav)$('tank').classList.toggle('lav',siste.lav=lav);if(lav&&tur.bensin>0&&!tur.krasj&&tur.t-(siste.pip||-9)>.9){siste.pip=tur.t;pip(740,700,.09,'square',.03)}}
 function frem(dt){if(modus==='kjor'||(modus==='slutt'&&tur.krasj)){igjen+=dt;while(igjen>=DT){igjen-=DT;tur.steg(inn.gass,inn.brems,inn.vipp);if(tur.ferdig)break}hendelser();if(modus==='kjor')hud()}}
 function tegn(dt){const r=modus==='garasje'?$('fri').getBoundingClientRect():0;B.tegn(modus==='pause'?0:dt,modus==='garasje'?1:Math.min(1,igjen/DT),modus==='garasje'?'garasje':'kjor',inn,r&&[r.left+r.width/2,r.top+r.height*.56])}

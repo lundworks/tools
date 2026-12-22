@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .gronn:disabled{filter:grayscale(1) brightness(.75);cursor:default}
 .gronn:active,.kjop:active:not(:disabled){transform:translateY(1px)}
 @media (orientation:landscape) and (max-height:460px){.del{padding:4px 0 5px;gap:2px 12px}.del .n span{display:none}.kjop{min-height:38px}.gronn{min-height:50px;font-size:21px}.skilt{min-height:44px;padding:6px 30px 4px 13px}.skilt b{font-size:17px}.skilt small{font-size:12.5px}.logo{font-size:25px}.logo svg{height:28px;width:31px}#garasje{gap:4px 12px}}
-@media (orientation:landscape) and (max-width:780px){#garasje{grid-template-columns:168px minmax(0,1fr) 262px}.midt{gap:3px}.kjop{min-width:78px}}
+@media (orientation:landscape) and (max-width:780px){#garasje{grid-template-columns:168px minmax(0,1fr) 262px}#tekst{display:none}.midt{gap:3px}.kjop{min-width:78px}}
 @media (orientation:portrait){
  #garasje{grid-template:"topp" auto "fri" minmax(0,1fr) "baner" auto "deler" auto/minmax(0,1fr);gap:10px}
  #baner{flex-direction:row;margin:0 calc(-1*var(--r)) 0 calc(-1*var(--l));padding:5px var(--r) 5px var(--l);scroll-snap-type:x proximity;scroll-padding:0 var(--l)}.skilt{width:min(230px,62vw);scroll-snap-align:start}
@@ -67,7 +67,7 @@ a{color:inherit;text-decoration:none}
 .tank svg{width:17px;height:20px;fill:#fff;flex:none}.tank div{flex:1;height:10px;background:#ffffff30;border-radius:2px;overflow:hidden}.tank i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0}
 .tank.lav{background:var(--rod);animation:blink .5s steps(2,jump-none) infinite}@keyframes blink{to{background:var(--sort)}}
 #midt{position:absolute;left:0;right:0;top:calc(var(--t) + 48px);display:grid;justify-items:center;gap:6px}
-#kombo{background:var(--sort);border-radius:8px;padding:8px 13px 9px;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:4px 9px;min-width:132px;justify-content:space-between;font-weight:800;font-size:16px;line-height:1.1}#kombo b{color:var(--gul);font-size:24px;font-weight:900;line-height:.9}#kombo i{grid-column:1/-1;height:5px;background:#ffffff30;border-radius:2px;overflow:hidden}#kombo u{display:block;height:100%;background:var(--gul);transform-origin:0 0}#kombo.klar{background:var(--gronn)}
+#kombo{background:var(--sort);border-radius:8px;padding:8px 13px 9px;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:4px 9px;min-width:132px;justify-content:space-between;font-weight:800;font-size:16px;line-height:1.1}#kombo b{color:var(--gul);font-size:24px;font-weight:900;line-height:.9}#kombo i{grid-column:1/-1;height:5px;background:#ffffff30;border-radius:2px;overflow:hidden}#kombo u{display:block;height:100%;background:var(--gul);transform-origin:0 0}#kombo.klar{background:var(--gronn)}#kombo.super{background:var(--rod)}#pop .super,#pop .mega{background:var(--gul);color:var(--sort);font-size:23px;font-weight:900;padding:10px 18px 6px;box-shadow:inset 0 0 0 2px var(--gul),inset 0 0 0 4px var(--sort)}#pop .mega{font-size:28px}#pop .super em,#pop .mega em{color:var(--rod)}
 #pop{display:flex;flex-direction:column;align-items:center;gap:5px}
 #pop div{background:var(--sort);border-radius:8px;padding:7px 13px 4px;font-weight:800;font-size:18px;line-height:1.15;animation:opp 1.9s both}#pop em{font-style:normal;color:var(--gul);margin-left:8px}
 @keyframes opp{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:none}80%{opacity:1}to{opacity:0}}
@@ -89,7 +89,9 @@ a{color:inherit;text-decoration:none}
 #lyd{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media (orientation:landscape) and (max-height:460px){.plate{padding:18px 24px 16px;width:min(520px,100%)}.plate h2{font-size:26px}.plate p{margin:2px 0 6px}.plate dl{font-size:15px;row-gap:0;margin-bottom:10px}.plate .sum{font-size:19px;padding-top:4px;margin-top:3px}.rad .gronn,.sek{min-height:48px}}
 @media (orientation:portrait){.hud{grid-template-columns:1fr auto;gap:8px}.hoy{grid-column:2;grid-row:1}.tank{grid-column:1/-1;width:100%}#midt{top:calc(var(--t) + 108px)}}
-#fri{text-align:center}.penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
+#fri{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:wrap}#fri{align-content:flex-start;position:relative}#tekst{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;background:#14161ab8;border-radius:8px;padding:6px 12px 4px;font-size:14px;line-height:1.25;text-align:center;max-width:min(330px,100%)}#toppKn{pointer-events:auto;background:var(--sort);border-radius:8px;min-height:44px;padding:3px 14px 0;font-weight:800;box-shadow:0 0 0 1px #ffffff40}
+#tL{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px;font-weight:700}#tL th{text-align:right;font-size:13px;font-weight:600}#tL td{text-align:right;padding:6px 0 3px;border-top:2px solid #14161a40}#tL td:first-child{text-align:left}#tL tr:nth-child(2) td{font-weight:900;font-size:18px}.plate #tLukk{width:100%}#tP{font-size:14px!important}
+.penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
 #test{display:inline-block;background:var(--rod);font-size:12px;font-weight:700;padding:3px 9px 1px;border-radius:5px;pointer-events:none}
 #feil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px}
 @media (prefers-reduced-motion:reduce){.tank.lav{animation:none}#pop div{animation:none}}
@@ -99,7 +101,7 @@ a{color:inherit;text-decoration:none}
 <section id="garasje" class="lag">
  <div class="topp"><a href="../../#games">← Verktøy</a><h1 class="logo"><svg viewBox="0 0 38 34" aria-hidden="true"><path d="M19 3 36 31H2z" fill="#fff" stroke="#d3222f" stroke-width="4.500" stroke-linejoin="round"/><path d="M11 27h17V15.500z" fill="#14161a"/></svg><b>Kneika</b></h1><div class="penger" id="kr"></div></div>
  <div id="baner" role="group" aria-label="Velg bane"></div>
- <div id="fri"><span id="test" hidden>Testmodus: egen lagring</span></div>
+ <div id="fri"><button id="toppKn">Toppliste</button><p id="tekst"></p><span id="test" hidden>Testmodus: egen lagring</span></div>
  <div id="hoyre"><div id="deler"></div><button id="start" class="gronn"></button></div>
 </section>
 
@@ -113,8 +115,9 @@ a{color:inherit;text-decoration:none}
  <div class="pedal" id="pB">Brems</div><div class="pedal" id="pG">Gass</div>
 </section>
 
-<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>På PC: pil opp gir gass, pil ned bremser, venstre og høyre vipper bilen. W, A, S og D virker også. Gjør et nytt triks før kombolinja er tom, så ganges pengene opp til fem ganger.</p><div class="rad"><button class="sek" id="avslutt">Avslutt</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>På PC: pil opp gir gass, pil ned bremser, venstre og høyre vipper bilen. W, A, S og D virker også. Gjør et nytt triks før kombolinja er tom, så ganges pengene opp til fem ganger. Land et triks på bakhjulene for superkombo, eller på forhjulene for megakombo.</p><div class="rad"><button class="sek" id="avslutt">Avslutt</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
 
 <section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button class="sek" id="tilG">Garasjen</button><button class="gronn" id="igjen">Kjør igjen</button></div></div></section>
-<script src="spill.js?v=4" defer></script>
+<section id="topp" class="lag ark" hidden><div class="plate"><h2 id="tH"></h2><table id="tL"></table><p id="tP"></p><button class="gronn" id="tLukk">Lukk</button></div></section>
+<script src="spill.js?v=6" defer></script>
 </body></html>
