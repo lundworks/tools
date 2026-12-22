@@ -1,5 +1,5 @@
 // Kneika: menyer, styring, lyd og lagring
-import {Tur,BANER,DELER,MAKS,KOMBO_TID,KOMBO_MAKS,HJUL_MIN,pris,DT} from './sim.js';
+import {Tur,BANER,DELER,MAKS,KOMBO_TID,KOMBO_MAKS,HJUL_MIN,SUPER_MIN,pris,DT} from './sim.js';
 import {Bilde} from './bilde.js';
 const $=i=>document.getElementById(i),tall=n=>Math.floor(n).toLocaleString('nb-NO').replace(/\u00a0|\u202f/g,' '),kr=n=>tall(n)+' kr';
 const TEST=new URLSearchParams(location.search).has('test'),KEY=TEST?'kneika-test':'kneika1';
@@ -97,7 +97,7 @@ addEventListener('blur',()=>{tast.clear();P.clear();oppdater()});
 function stor(){B.stor(innerWidth,innerHeight)}
 function hud(){const m=tall(tur.maks)+' m',k=kr(tur.kr);if(siste.m!==m)$('m').textContent=siste.m=m;if(siste.k!==k)$('turkr').textContent=siste.k=k;
  $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;for(const b of BANER)if(b.km&&L.km<b.km&&L.km+tur.maks>=b.km&&!siste['a'+b.id]){siste['a'+b.id]=1;pop(b.navn+' er åpnet!',0,3500,'super')}
- const H=tur.hj,Q=tur.sup,ty=(Q||H||{}).type,min=HJUL_MIN[ty],hm=H?H.m:0,paa=!tur.krasj&&(Q||hm>2),X=Math.min(tur.kombo+(Q?(tur.vent?3:2):paa?1:0),KOMBO_MAKS),vis=X>0||paa;
+ const H=tur.hj,Q=tur.sup,ty=(Q||H||{}).type,min=(Q?SUPER_MIN:HJUL_MIN)[ty],hm=Q?Q.m:H?H.m:0,paa=!tur.krasj&&(Q||hm>2),X=Math.min(tur.kombo+(Q?(tur.vent?3:2):paa?1:0),KOMBO_MAKS),vis=X>0||paa;
  if(siste.kv!==vis)$('kombo').hidden=!(siste.kv=vis);if(vis){const tx=paa?`${Q?(ty==='bak'?'Superkombo':'Megakombo'):ty==='bak'?'Bakhjul':'Forhjul'} ${Math.floor(hm)} m`:'Kombo';if(siste.ktx!==tx)$('ktx').textContent=siste.ktx=tx;if(siste.kX!==X){$('kx').textContent=X?'×'+X:'';siste.kX=X}$('kbar').style.transform=`scaleX(${paa?Math.min(1,hm/min):tur.kt/KOMBO_TID})`;const kl=!!paa&&hm>=min;if(siste.ks!==!!Q)$('kombo').classList.toggle('super',siste.ks=!!Q);if(siste.kl!==kl)$('kombo').classList.toggle('klar',siste.kl=kl)}else siste.kx=0;
  const lav=tur.bensin<.25;if(siste.lav!==lav)$('tank').classList.toggle('lav',siste.lav=lav);if(lav&&tur.bensin>0&&!tur.krasj&&tur.t-(siste.pip||-9)>.9){siste.pip=tur.t;pip(740,700,.09,'square',.03)}}
 function frem(dt){if(modus==='kjor'||(modus==='slutt'&&tur.krasj)){igjen+=dt;while(igjen>=DT){igjen-=DT;tur.steg(inn.gass,inn.brems,inn.vipp);if(tur.ferdig)break}hendelser();if(modus==='kjor')hud()}}

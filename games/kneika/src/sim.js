@@ -21,7 +21,7 @@ export const BANER=[
   helning:[.16,.5],over:700,tank:1.05,len:[10,20],ru:.012,hopp:0,vask:.08,krater:0,blokk:.34,trapp:.2,bh:[.42,1.0],ht:[.3,.6]},
 ];
 
-export const MAKS=10, KOMBO_TID=3.5, KOMBO_MAKS=5, HJUL_MIN={bak:8,fram:5};   // sekunder på bakken mellom triks, og høyeste ganger
+export const MAKS=10, KOMBO_TID=3.5, KOMBO_MAKS=5, HJUL_MIN={bak:8,fram:5}, SUPER_MIN={bak:8,fram:3};   // sekunder på bakken mellom triks, og høyeste ganger
 export const DELER=[
  {id:'motor',navn:'Motor',tekst:'Mer kraft og høyere toppfart',pris:220},
  {id:'dekk',navn:'Dekk',tekst:'Bedre grep i bratte bakker',pris:180},
@@ -141,7 +141,7 @@ export class Tur{
    c.setAngularDamping(vipp?.1:1.6)}
   else{this.vippet=0;c.setAngularDamping(.3+s.ro);if(vipp&&!this.tak){const aktiv=vipp>0?gass:brems;c.applyTorque(vipp*b.g*(aktiv?(hb.k&&hf.k?3.4:2.3):(hb.k&&hf.k?1.2:1.7)),true)}
    // Lander du triks på ett hjulpar og holder rett knapp, demper det smellet som ellers slår de andre hjulene ned
-   const S=this.sup;if(S&&S.t<.6&&vipp===(S.type==='bak'?1:-1)&&w*vipp<.2)c.applyTorque(vipp*Math.min(170,(.25-w*vipp)*95)*Math.sqrt(b.g/12.5),true);
+   const S=this.sup;if(S&&S.t<.6&&vipp===(S.type==='bak'?1:-1)&&w*vipp<.2)c.applyTorque(vipp*Math.min(S.type==='bak'?270:320,(.25-w*vipp)*95)*Math.sqrt(b.g/12.5),true);
    // Demper rekylen fra motoren, så bilen kan være kvikk uten å steile
    if(gass&&vipp<=0)c.applyTorque(-s.moment*(fx>s.omega*HJUL_R*.9?0:.8)*((hb.k>0)+(hf.k>0)*.6),true);
    // Hjelp mot å gå rundt bakover på bakhjulene: jo høyere nese, jo mer hold igjen
@@ -170,7 +170,7 @@ export class Tur{
   else if(this.luft>0){
    if(this.luft>.12){const n=Math.floor((Math.abs(this.rot)+.75)/(2*Math.PI));if(n||this.luft>terskel){this.vent={luft:this.luft,n,fram:this.rot<0,t:0,begge:0};
      // Lander du et triks på bare ett hjulpar, er super- eller megakombo i spill
-     if(!(hb.k>0&&hf.k>0))this.sup={type:hb.k>0?'bak':'fram',verdi:(45*n*(n+1)+10*this.luft)*(b.triks||1),fart:v.x,t:0}}}
+     if(!(hb.k>0&&hf.k>0))this.sup={type:hb.k>0?'bak':'fram',verdi:(45*n*(n+1)+10*this.luft)*(b.triks||1),fart:v.x,t:0,m:0,opp:0}}}
    this.luft=0;this.rot=0}
   if(this.vent&&liv){const q=this.vent;q.t+=DT;if(hb.k>0&&hf.k>0&&q.t<.13)q.begge=1;
    if(this.tak)this.vent=null;else if(q.t>.45&&naa){this.vent=null;
@@ -188,9 +188,9 @@ export class Tur{
    const h=this.hj;if(h&&h.pause>.3){this.hj=null;if(!this.tak)this.hjulferdig(h)}
   }else this.hj=null;
   const S=this.sup;
-  if(S){S.t+=DT;const annet=S.type==='bak'?hf.k>0:hb.k>0,h=this.hj;
-   if(!liv||annet||this.tak||(S.t>.7&&!h)||(h&&h.type!==S.type))this.sup=null;
-   else if(h&&h.m>=HJUL_MIN[S.type]&&!this.vent){this.sup=null;this.ant.super++;const tapt=Math.max(0,S.fart-v.x);
+  if(S){S.t+=DT;const annet=S.type==='bak'?hf.k>0:hb.k>0;S.m+=Math.max(0,v.x)*DT;S.opp=naa?0:S.opp+DT; // et lite sprett er lov, så lenge de andre hjulene ikke treffer
+   if(!liv||annet||this.tak||S.opp>.55||S.t>3)this.sup=null;
+   else if(naa&&S.m>=SUPER_MIN[S.type]&&!this.vent){this.sup=null;this.ant.super++;const tapt=Math.max(0,S.fart-v.x);
     this.triks([S.type==='bak'?[100+S.verdi,{t:'super'}]:[250+2*S.verdi+12*tapt,{t:'mega'}]],2);if(S.type==='fram')this.turbo=Math.min(9,3+tapt*.7)}}
   // Megakombo gir tilbake fart når du er nede på alle fire
   if(this.turbo>0&&liv&&hb.k>0&&hf.k>0){if(!this.turboT){this.turboT=.5;this.hend.push({t:'turbo'})}}
