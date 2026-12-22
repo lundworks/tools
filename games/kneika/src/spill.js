@@ -3,11 +3,11 @@ import {Tur,BANER,DELER,MAKS,pris,DT} from './sim.js';
 import {Bilde} from './bilde.js';
 const $=i=>document.getElementById(i),tall=n=>Math.floor(n).toLocaleString('nb-NO').replace(/\u00a0|\u202f/g,' '),kr=n=>tall(n)+' kr';
 const TEST=new URLSearchParams(location.search).has('test'),KEY=TEST?'kneika-test':'kneika1';
-let L={kr:TEST?500000:0,niv:Object.fromEntries(DELER.map(d=>[d.id,0])),eier:['lista'],rek:{},bane:'lista',lyd:1,snu:0};
+let L={kr:TEST?500000:0,niv:Object.fromEntries(DELER.map(d=>[d.id,0])),eier:['lista'],rek:{},bane:'lista',lyd:1,hint:0};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.niv)L={...L,...o,niv:{...L.niv,...o.niv}}}catch(e){}
 const lagre=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
 $('test').hidden=!TEST;
-let B,tur,modus='garasje',inn={gass:false,brems:false},igjen=0,sist=0,treg=0,siste={};
+let B,tur,modus='garasje',inn={gass:false,brems:false,vipp:0},igjen=0,sist=0,treg=0,siste={};
 try{B=new Bilde($('lerret'))}catch(e){console.error(e);$('garasje').hidden=true;document.body.insertAdjacentHTML('beforeend','<div id="feil">Spillet trenger 3D-grafikk (WebGL), og nettleseren din har det slått av. Prøv en annen nettleser.</div>')}
 const bane=()=>BANER.find(b=>b.id===L.bane)||BANER[0];
 
@@ -21,7 +21,7 @@ function motorlyd(){if(!A)return;const paa=modus==='kjor'&&L.lyd&&tur&&!tur.kras
 const rist=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 
 // --- Garasjen ---
-function nyTur(){tur=new Tur(bane(),L.niv,L.snu);igjen=0;B.verden(tur,L.niv,L.rek[L.bane]||0);for(let i=0;i<50;i++)tur.steg(false,false);tur.bensin=1;tur.t=0}
+function nyTur(){tur=new Tur(bane(),L.niv);igjen=0;B.verden(tur,L.niv,L.rek[L.bane]||0);for(let i=0;i<50;i++)tur.steg(false,false);tur.bensin=1;tur.t=0}
 function garasje(){modus='garasje';vis('garasje');if(!L.eier.includes(L.bane))L.bane='lista';nyTur();tegnGarasje();document.querySelector('.skilt[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
 function vis(...a){for(const i of['garasje','kjor','stopp','slutt'])$(i).hidden=!a.includes(i)}
 function tegnGarasje(){
@@ -35,8 +35,8 @@ $('deler').onclick=e=>{const k=e.target.closest('[data-d]');if(!k||k.disabled)re
 $('start').onclick=()=>{lydPaa();const b=bane();if(!L.eier.includes(b.id)){if(L.kr<b.pris)return;L.kr-=b.pris;L.eier.push(b.id);lagre();tegnGarasje();pip(392,784,.3,'square',.05);return}kjor()};
 
 // --- Turen ---
-function kjor(){lydPaa();if(modus!=='garasje')nyTur();else tur=null,nyTur();lagre();modus='kjor';inn.gass=inn.brems=false;P.clear();tast.clear();oppdater();siste={};$('kjor').classList.remove('luft');$('pop').textContent='';vis('kjor');$('rek').textContent=L.rek[L.bane]?`Rekord ${tall(L.rek[L.bane])} m`:bane().navn;document.activeElement?.blur?.()}
-function pop(t,k){const d=document.createElement('div');d.textContent=t;if(k){const e=document.createElement('em');e.textContent='+'+kr(k);d.append(e)}const p=$('pop');p.append(d);while(p.children.length>3)p.firstChild.remove();setTimeout(()=>d.remove(),1900)}
+function kjor(){lydPaa();if(modus!=='garasje')nyTur();else tur=null,nyTur();lagre();modus='kjor';inn.gass=inn.brems=false;P.clear();tast.clear();oppdater();siste={};$('pop').textContent='';if(L.hint<3){L.hint++;lagre();pop(matchMedia('(hover:hover) and (pointer:fine)').matches?'Pil opp gir gass, venstre og høyre vipper bilen':'Venstre tommel vipper, høyre tommel kjører',0,4500)}vis('kjor');$('rek').textContent=L.rek[L.bane]?`Rekord ${tall(L.rek[L.bane])} m`:bane().navn;document.activeElement?.blur?.()}
+function pop(t,k,ms=1900){const d=document.createElement('div');d.textContent=t;if(k){const e=document.createElement('em');e.textContent='+'+kr(k);d.append(e)}const p=$('pop');p.append(d);while(p.children.length>3)p.firstChild.remove();d.style.animationDuration=ms+'ms';setTimeout(()=>d.remove(),ms)}
 const GANG=['','','Dobbel ','Trippel ','Firedobbel '];
 function hendelser(){for(const e of tur.hend){B.hendelse(e);
   if(e.t==='mynt'){siste.my=(tur.t-(siste.mt||-9)<.5?(siste.my||0)+1:0);siste.mt=tur.t;const f=880*2**(Math.min(siste.my,9)/12);pip(f,f*1.5,.12,'square',.035)}
@@ -58,22 +58,22 @@ function resultat(){
  const s=tur.sum;$('sL').innerHTML=[['Avstand',s.avstand],['Mynter',s.mynter],['Triks',s.triks],['Etapper',s.etapper]].map(([a,b])=>`<dt>${a}</dt><dd>${kr(b)}</dd>`).join('')+`<dt class="sum">Tjent</dt><dd class="sum">${kr(tur.kr)}</dd>`;
  vis('kjor','slutt');$('igjen').focus({preventScroll:true})}
 $('igjen').onclick=kjor;$('tilG').onclick=garasje;
-const lydTekst=()=>{$('lyd').textContent=L.lyd?'Slå av lyden':'Slå på lyden';$('snu').textContent=L.snu?'I lufta: høyre vipper framover':'I lufta: høyre vipper bakover';for(const [id,h] of[['pB',0],['pG',1]])$(id).classList.toggle('mot',!!h!==!!L.snu)};
-lydTekst();$('snu').onclick=()=>{L.snu=L.snu?0:1;if(tur)tur.snu=L.snu?-1:1;lagre();lydTekst()};
+const lydTekst=()=>$('lyd').textContent=L.lyd?'Slå av lyden':'Slå på lyden';
 function pause(){if(modus!=='kjor')return;modus='pause';P.clear();tast.clear();oppdater();lydTekst();vis('kjor','stopp');$('fortsett').focus({preventScroll:true})}
 function fortsett(){modus='kjor';vis('kjor');lydPaa();document.activeElement?.blur?.()}
 $('pause').onclick=pause;$('fortsett').onclick=fortsett;$('avslutt').onclick=()=>{tur.slutt();tur.hend.length=0;resultat()};$('lyd').onclick=()=>{L.lyd=L.lyd?0:1;lagre();lydTekst();lydPaa()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();A?.suspend?.()}else if(L.lyd)A?.resume?.()});
 
-// --- Styring: venstre halvdel bremser, høyre halvdel gir gass ---
-const P=new Map(),tast=new Set(),S=$('soner');
-function oppdater(){const p=[...P.values()];inn.brems=p.includes(0)||tast.has('b');inn.gass=p.includes(1)||tast.has('g');$('pB').classList.toggle('ned',inn.brems);$('pG').classList.toggle('ned',inn.gass)}
-const side=e=>e.clientX>innerWidth/2?1:0;
-S.onpointerdown=e=>{e.preventDefault();lydPaa();try{S.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,side(e));oppdater()};
-S.onpointermove=e=>{if(P.has(e.pointerId)){P.set(e.pointerId,side(e));oppdater()}};
+// --- Styring: gass og brems for seg, venstre og høyre bare for rotasjon ---
+const P=new Map(),tast=new Set(),S=$('soner'),KNAPP=[['v','pV'],['h','pH'],['b','pB'],['g','pG']];
+function oppdater(){const p=new Set([...P.values(),...tast]);inn.gass=p.has('g');inn.brems=p.has('b');inn.vipp=(p.has('v')?1:0)-(p.has('h')?1:0);for(const [k,id] of KNAPP)$(id).classList.toggle('ned',p.has(k))}
+// Nærmeste knapp gjelder, så du trenger ikke treffe nøyaktig
+function knapp(e){let b='',d=1e9;for(const [k,id] of KNAPP){const r=$(id).getBoundingClientRect(),x=Math.abs(e.clientX-r.left-r.width/2);if(x<d&&x<r.width*1.3&&e.clientY>r.top-r.height*1.6){d=x;b=k}}return b}
+S.onpointerdown=e=>{e.preventDefault();lydPaa();try{S.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,knapp(e));oppdater()};
+S.onpointermove=e=>{if(P.has(e.pointerId)){P.set(e.pointerId,knapp(e));oppdater()}};
 S.onpointerup=S.onpointercancel=S.onlostpointercapture=e=>{P.delete(e.pointerId);oppdater()};
 addEventListener('contextmenu',e=>e.preventDefault());
-const KN={ArrowRight:'g',ArrowUp:'g',KeyD:'g',KeyW:'g',ArrowLeft:'b',ArrowDown:'b',KeyA:'b',KeyS:'b'};
+const KN={ArrowUp:'g',KeyW:'g',Space:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'v',KeyA:'v',ArrowRight:'h',KeyD:'h'};
 addEventListener('keydown',e=>{const k=KN[e.code];if(modus==='kjor'&&k){e.preventDefault();lydPaa();tast.add(k);oppdater()}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(modus==='kjor')pause();else if(modus==='pause')fortsett()}});
 addEventListener('keyup',e=>{const k=KN[e.code];if(k){tast.delete(k);oppdater()}});
 addEventListener('blur',()=>{tast.clear();P.clear();oppdater()});
@@ -81,8 +81,8 @@ addEventListener('blur',()=>{tast.clear();P.clear();oppdater()});
 // --- Løkke ---
 function stor(){B.stor(innerWidth,innerHeight)}
 function hud(){const m=tall(tur.maks)+' m',k=kr(tur.kr);if(siste.m!==m)$('m').textContent=siste.m=m;if(siste.k!==k)$('turkr').textContent=siste.k=k;
- $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;const iL=tur.luft>.14&&!tur.krasj;if(siste.iL!==iL)$('kjor').classList.toggle('luft',siste.iL=iL);const lav=tur.bensin<.25;if(siste.lav!==lav)$('tank').classList.toggle('lav',siste.lav=lav);if(lav&&tur.bensin>0&&!tur.krasj&&tur.t-(siste.pip||-9)>.9){siste.pip=tur.t;pip(740,700,.09,'square',.03)}}
-function frem(dt){if(modus==='kjor'||(modus==='slutt'&&tur.krasj)){igjen+=dt;while(igjen>=DT){igjen-=DT;tur.steg(inn.gass,inn.brems);if(tur.ferdig)break}hendelser();if(modus==='kjor')hud()}}
+ $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;const lav=tur.bensin<.25;if(siste.lav!==lav)$('tank').classList.toggle('lav',siste.lav=lav);if(lav&&tur.bensin>0&&!tur.krasj&&tur.t-(siste.pip||-9)>.9){siste.pip=tur.t;pip(740,700,.09,'square',.03)}}
+function frem(dt){if(modus==='kjor'||(modus==='slutt'&&tur.krasj)){igjen+=dt;while(igjen>=DT){igjen-=DT;tur.steg(inn.gass,inn.brems,inn.vipp);if(tur.ferdig)break}hendelser();if(modus==='kjor')hud()}}
 function tegn(dt){const r=modus==='garasje'?$('fri').getBoundingClientRect():0;B.tegn(modus==='pause'?0:dt,modus==='garasje'?1:Math.min(1,igjen/DT),modus==='garasje'?'garasje':'kjor',inn,r&&[r.left+r.width/2,r.top+r.height*.56])}
 function runde(t){requestAnimationFrame(runde);if(window.__stopp)return;const ms=t-sist;sist=t;const dt=Math.min(.05,Math.max(0,ms/1000));frem(dt);tegn(dt);motorlyd();if(modus==='kjor')B.maal(ms)}
 if(B){addEventListener('resize',stor);stor();document.fonts?.load?.('800 20px Overpass').catch(()=>{}).finally?.(()=>{garasje();requestAnimationFrame(runde)});

@@ -27,7 +27,7 @@ export const pris=(del,n)=>n>=MAKS?Infinity:Math.round(del.pris*1.5**n/10)*10;
 export const spek=n=>({
  moment:8.6+n.motor*.95, omega:33+n.motor*3.1, mu:.95+n.dekk*.17,
  hz:2.3+n.demping*.15, demp:.45+n.demping*.042, ro:.25+n.demping*.09,
- tank:19+n.tank*2.6, luft:12+n.balanse*1.3, rotfart:4.6+n.balanse*.28,
+ tank:19+n.tank*2.6, luft:19+n.balanse*1.4, rotfart:4.4+n.balanse*.28,
 });
 
 export const etappe=n=>n<=0?0:100*n+25*n*(n+1);   // 150, 350, 600, 900 ...
@@ -76,8 +76,8 @@ export class Terreng{
 
 // --- Én tur ---
 export class Tur{
- constructor(bane,niv,snu){
-  this.snu=snu?-1:1;this.b=bane;this.s=spek(niv);if(bane.g<10)this.s.moment*=bane.g/10*1.15; // ellers steiler bilen på månen
+ constructor(bane,niv){
+  this.b=bane;this.s=spek(niv);if(bane.g<10)this.s.moment*=bane.g/10*1.15; // ellers steiler bilen på månen
   this.T=new Terreng(bane);this.w=new World({gravity:new Vec2(0,-bane.g)});
   this.jord=new Map();this.hend=[];this.t=0;this.ferdig=false;this.krasj=0;this.tom=0;this.aarsak='';
   this.maks=0;this.bensin=1;this.kr=0;this.sum={avstand:0,mynter:0,triks:0,etapper:0};this.ant={salto:0,luft:0,mynter:0};
@@ -106,26 +106,29 @@ export class Tur{
  // a = hvor langt vi er mellom forrige og dette steget (jevn bevegelse på alle skjermer)
  pos(a){return[this.c,this.hb,this.hf].map((b,i)=>{const p=b.getPosition(),f=this.f[i];return[f[0]+(p.x-f[0])*a,f[1]+(p.y-f[1])*a,f[2]+(b.getAngle()-f[2])*a]})}
  inn(type,kr,ekstra){kr=Math.round(kr);this.kr+=kr;this.sum[type]+=kr;if(ekstra)this.hend.push({kr,...ekstra})}
- steg(gass,brems){
+ steg(gass,brems,vipp=0){
   if(this.ferdig)return;this.lagre();this.t+=DT;const {c,hb,hf,s,b}=this,liv=!this.krasj,kraft=liv&&this.bensin>0;
-  const vipp=((gass?1:0)-(brems?1:0))*this.snu;gass=gass&&kraft;brems=brems&&liv;
+  gass=gass&&kraft;brems=brems&&liv;
   const bakke=hb.k>0||hf.k>0,v=c.getLinearVelocity(),fx=v.x*Math.cos(c.getAngle())+v.y*Math.sin(c.getAngle());
   let ms=0,mt=.12;
   if(gass){ms=-s.omega;mt=s.moment}
   else if(brems){if(fx>1.2||!kraft){ms=0;mt=14}else{ms=s.omega*.42;mt=s.moment*.8}}
-  for(const [j,del] of[[this.jb,1.12],[this.jf,.88]]){j.setMotorSpeed(ms);j.setMaxMotorTorque(mt*del);
+  for(const [j,h,del] of[[this.jb,hb,1.12],[this.jf,hf,.88]]){
+   if(bakke){j.setMotorSpeed(ms);j.setMaxMotorTorque(mt*del)}
+   else{ // I lufta følger hjulene farten til bilen, uten rekyl i karosseriet og uten rykk når du lander
+    j.setMaxMotorTorque(0);const rull=v.x/HJUL_R,maal=brems?0:gass?-Math.min(s.omega,Math.max(0,rull)+9):-rull,o=h.getAngularVelocity();h.setAngularVelocity(o+klem(maal-o,-140*DT,140*DT))}
    // Fjæra stivner mot endene, så hjulet aldri går gjennom karosseriet
    const u=j.getJointTranslation(),e=Math.max(0,Math.abs(u)-.17);j.setSpringFrequencyHz(s.hz*(1+e*14));}
-  const w=c.getAngularVelocity();
+  const w=c.getAngularVelocity();vipp=liv?vipp:0;
+  // Vipp: +1 løfter nesa, -1 senker den. Virker med en gang i lufta, og som lett vektflytting på bakken.
   if(!bakke&&liv&&!this.tak){
-   // I lufta styrer knappene rotasjonen direkte: rask respons opp til en fast rotasjonsfart
-   // Er knappen holdt inne siden bakken, kommer rotasjonen gradvis, så små hopp ikke velter bilen. Nytt trykk i lufta gir full kraft med en gang.
-   if(vipp!==this.holdt)this.holdt=0;const k=vipp&&this.holdt===vipp?.12+.88*glatt(klem((this.luft*Math.sqrt(b.g/10)-.45)/.7,0,1)):1;
-   if(vipp){const mangler=vipp*s.rotfart*k-w;if(mangler*vipp>0)c.applyTorque(vipp*Math.min(s.luft*k,Math.abs(mangler)*14)*3.1,true)}
-   c.setAngularDamping(vipp?.1+(1-k)*1.6:2.6)}
-  else{this.holdt=vipp;c.setAngularDamping(.3+s.ro);
+   if(vipp){const mangler=vipp*s.rotfart-w;if(mangler*vipp>0)c.applyTorque(vipp*Math.min(s.luft,Math.abs(mangler)*30)*3.1,true)}
+   // Slipper du knappen, stopper rotasjonen raskt. Har du ikke rørt den, beholder bilen den naturlige rotasjonen fra hoppet.
+   if(vipp)this.vippet=1;else if(this.vippet)c.applyTorque(-Math.sign(w)*Math.min(s.luft*1.1,Math.abs(w)*11)*3.1,true);
+   c.setAngularDamping(vipp?.1:1.6)}
+  else{this.vippet=0;c.setAngularDamping(.3+s.ro);if(vipp&&!this.tak)c.applyTorque(vipp*b.g*(hb.k&&hf.k?.75:1.3),true);
    // Demper rekylen fra motoren, så bilen kan være kvikk uten å steile
-   if(gass&&bakke)c.applyTorque(-s.moment*(fx>s.omega*HJUL_R*.9?0:.8)*((hb.k>0)+(hf.k>0)*.6),true);
+   if(gass)c.applyTorque(-s.moment*(fx>s.omega*HJUL_R*.9?0:.8)*((hb.k>0)+(hf.k>0)*.6),true);
    // Hjelp mot å gå rundt bakover på bakhjulene: jo høyere nese, jo mer hold igjen
    if(gass&&hb.k&&!hf.k){const p=c.getPosition(),n=c.getAngle()-Math.atan(this.T.helning(p.x));if(n>.3)c.applyTorque(-Math.min(1.1,(n-.3)*1.7)*b.g*3,true)}}
   this.smell=0;this.w.step(DT,8,4);
