@@ -186,7 +186,7 @@ export class Bilde{
   if(e.t==='kanne')for(let i=0;i<9;i++)this.puff(e.o.x,e.o.y,0,(r()-.5)*6+3,r()*5,.16,.6,i%2?'#d3222f':'#fff1d2',7);
   if(e.t==='smell'){const n=Math.min(12,e.v*1.6|0);this.rist=Math.min(.5,this.rist+e.v*.018);for(let i=0;i<n;i++)this.puff(p.x+(r()-.5)*2.6,this.T.h(p.x)+.1,(r()-.5)*1.6,(r()-.5)*5,r()*2.4,.34,.7,this.P.vei[0],2)}
   if(e.t==='krasj'){this.rist=.7;for(let i=0;i<26;i++)this.puff(p.x+(r()-.5)*2,p.y,(r()-.5)*1.5,(r()-.5)*9,r()*7,.1+r()*.22,1.1,['#13a89a','#fff1d2','#20242a','#ffcf1a'][i%4],9)}
-  if(e.t==='salto'||e.t==='perfekt')for(let i=0;i<16;i++)this.puff(p.x,p.y+1,0,(r()-.5)*8+3,3+r()*5,.13,1,['#ffcf1a','#13a89a','#fff','#d3222f'][i%4],9)}
+  if(e.t==='salto'||e.t==='perfekt'||e.t==='hjul')for(let i=0;i<16;i++)this.puff(p.x,p.y+1,0,(r()-.5)*8+3,3+r()*5,.13,1,['#ffcf1a','#13a89a','#fff','#d3222f'][i%4],9)}
  // modus: 'kjor' eller 'garasje'. fri = [cx,cy] midten av den ledige delen av skjermen
  tegn(dt,a,modus,inn,fri){
   const T=this.T,t=this.tur,k=this.k,pos=t.pos(a),[cx,cy,ca]=pos[0],v=t.c.getLinearVelocity(),P=this.P;this.fase+=dt;
