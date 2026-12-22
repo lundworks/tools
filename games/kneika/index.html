@@ -71,6 +71,7 @@ a{color:inherit;text-decoration:none}
 @keyframes opp{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:none}80%{opacity:1}to{opacity:0}}
 .pedal{position:absolute;bottom:calc(var(--b) + 6px);width:clamp(84px,21vw,118px);height:clamp(84px,22vw,112px);border-radius:14px;background:#14161aa6;border:3px solid #ffffffd0;display:grid;place-items:end center;padding-bottom:9px;font-size:15px;font-weight:800;line-height:1}
 .pedal::before{content:"";position:absolute;inset:13px 17px 33px;background:repeating-linear-gradient(#fff 0 5px,transparent 5px 13px);opacity:.85}
+.pedal svg{position:absolute;inset:8px 0 auto;margin:auto;width:58%;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;display:none}.pedal:not(.mot) svg{transform:scaleX(-1)}.pedal .v,.luft .pedal span{display:none}.luft .pedal .v,.luft .pedal svg{display:block}.luft .pedal::before{display:none}
 .pedal.ned{background:var(--gul);color:var(--sort);border-color:var(--sort);transform:scale(.95)}.pedal.ned::before{filter:invert(1)}
 #pB{left:calc(var(--l) + 4px)}#pG{right:calc(var(--r) + 4px)}
 @media (hover:hover) and (pointer:fine){.pedal{opacity:.6;width:84px;height:84px}}
@@ -83,7 +84,7 @@ a{color:inherit;text-decoration:none}
 .plate dl{margin:0 0 16px;display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:17px;font-weight:600}.plate dd{margin:0;text-align:right}.plate .sum{border-top:3px solid;padding-top:7px;margin-top:5px;font-weight:900;font-size:23px}
 .rad{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.sek{background:var(--sort);color:#fff;border-radius:10px;font-weight:800;font-size:18px;min-height:56px;padding:4px 10px 0}
 .rad .gronn{min-height:56px;font-size:20px;padding-inline:10px}
-#lyd{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.valg{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:8px}#lyd,#snu{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media (orientation:landscape) and (max-height:460px){.plate{padding:18px 24px 16px;width:min(520px,100%)}.plate h2{font-size:26px}.plate p{margin:2px 0 6px}.plate dl{font-size:15px;row-gap:0;margin-bottom:10px}.plate .sum{font-size:19px;padding-top:4px;margin-top:3px}.rad .gronn,.sek{min-height:48px}}
 @media (orientation:portrait){.hud{grid-template-columns:1fr auto;gap:8px}.hoy{grid-column:2;grid-row:1}.tank{grid-column:1/-1;width:100%}#pop{top:calc(var(--t) + 112px)}}
 #fri{text-align:center}.penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
@@ -106,11 +107,11 @@ a{color:inherit;text-decoration:none}
   <div class="tank" id="tank" role="img" aria-label="Drivstoff"><svg viewBox="0 0 17 20"><path d="M1 2q0-2 2-2h5q2 0 2 2v7h1q2 0 2 2v4q0 1 .8 1t.8-1V8L12 5.500l1.200-1.300L16.300 7q.7.700.7 1.700V15q0 2.700-2.300 2.700T12.300 15v-4H10v9H1zm2 1v4h5V3z"/></svg><div><i id="bensin"></i></div></div>
   <div class="hoy"><div class="penger" id="turkr">0 kr</div><button id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button></div></div>
  <div id="pop" role="status"></div>
- <div class="pedal" id="pB">Brems</div><div class="pedal" id="pG">Gass</div>
+ <div class="pedal" id="pB"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 27a15 15 0 1 0 6-14"/><path d="M19 4l-5 10 11 3"/></svg><span>Brems</span><span class="v">Vipp</span></div><div class="pedal" id="pG"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 27a15 15 0 1 0 6-14"/><path d="M19 4l-5 10 11 3"/></svg><span>Gass</span><span class="v">Vipp</span></div>
 </section>
 
-<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>Piltaster eller A og D virker også. I lufta vipper gass bilen bakover og brems framover.</p><div class="rad"><button class="sek" id="avslutt">Avslutt turen</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>I lufta roterer knappene bilen. Slipp og trykk på nytt for å rotere med full kraft. Piltaster eller A og D virker også.</p><div class="rad"><button class="sek" id="avslutt">Avslutt turen</button><button class="gronn" id="fortsett">Fortsett</button></div><div class="valg"><button id="snu"></button><button id="lyd"></button></div></div></section>
 
 <section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button class="sek" id="tilG">Garasjen</button><button class="gronn" id="igjen">Kjør igjen</button></div></div></section>
-<script src="spill.js" defer></script>
+<script src="spill.js?v=2" defer></script>
 </body></html>
