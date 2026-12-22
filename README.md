@@ -11,6 +11,10 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 | Bordkart (rom, bord og bordplassering) | [/tools/bordkart/](https://lundworks.github.io/tools/bordkart/) | `bordkart/` |
 | Japanskreisen (læringsplan og kana-trener) | [/tools/japansk/](https://lundworks.github.io/tools/japansk/) | `japansk/` |
 
+| Games | Adresse | Kilde |
+|---|---|---|
+| Floken (pilpuslespill) | [/tools/games/floken/](https://lundworks.github.io/tools/games/floken/) | `games/floken/` |
+
 ## Oppbygning
 
 - `index.html`: forsiden.
@@ -20,6 +24,8 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 - `stjernedod/`: animasjon av en stjernes siste faser, fra heliumfusjon til hvit dverg, nøytronstjerne eller roterende sort hull, pluss teorier om universer født i sorte hull. Én HTML-fil og egne skrifter, ingen server.
 - `bordkart/`: rom og saler med bord, deltakerliste (også innliming fra Excel), automatisk og manuell bordplassering, og utskrift av bordkart, navneliste, bordlister, bordkort, bordnummer og kjøkkenliste. «Finn plassen din»-skjerm for nettbrett ved inngangen. Én HTML-fil og egen skrift, ingen server. Lagrer i nettleseren og kan lagre/åpne arrangementet som fil.
 - `japansk/`: læringsplan for japansk i fire nivåer (kana, N5, N4, N3) med avkrysning, fremgang som stasjoner opp Fuji og kana-trener. `japansk/n5/` er Grunnmur-kurset for Nivå 1 (JLPT N5): 13 leksjoner med grammatikk, eksempelsetninger, ord, kanji med furigana, øvinger og lesetekster, og det krysser av g3 og g4. `japansk/kana/` er kana-kurset for Nivå 0: 18 leksjoner med huskeregler, talesyntese, øvinger, ord, repetisjon med mellomrom, lesetekster og mestertest. Kurset krysser av stegene k1–k4 på planen (samme localStorage). To HTML-filer og egne skrifter (delmengder av Figtree og Zen Maru Gothic), ingen server. Lagrer fremgangen i nettleseren.
+- `games/`: spill, med egen del på forsiden. `games/index.html` sender videre dit.
+- `games/floken/`: pilpuslespill med 20 baner. Én HTML-fil og egen skrift, ingen server. Lagrer fremgangen i nettleseren.
 - `server/poker/`: valgfri synk-server for å styre fra telefon og vise på flere skjermer samtidig. Kjøres på egen maskin, for eksempel Synology. Se `server/poker/README.md`.
 
-Alt under rota publiseres med GitHub Pages fra `main`. Nytt verktøy: lag en mappe med en `index.html`, og legg til et kort på forsiden.
+Alt under rota publiseres med GitHub Pages fra `main`. Nytt verktøy: lag en mappe med en `index.html`, og legg til et kort på forsiden. Nytt spill: samme oppskrift, men mappen ligger under `games/` og kortet under «Games».
