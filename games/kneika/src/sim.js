@@ -1,0 +1,154 @@
+// Kneika: fysikk, baner og økonomi. Ingen grafikk her, så alt kan testes i Node.
+import {World,Vec2,Chain,Box,Polygon,Circle,WheelJoint} from 'planck';
+
+export const DT=1/120, STEG=.5, CHUNK=48, HJUL_R=.44, HJUL_X=1.15, HJUL_Y=-.5;
+
+// helning: [start, maks] (stigningstall), ru: småhumper, hopp/vask/krater: hvor ofte de dukker opp
+export const BANER=[
+ {id:'lista',navn:'Lista',tekst:'Jorder og sanddyner. Fin å lære på.',pris:0,g:12,grep:1,mult:1,seed:71,
+  helning:[.36,1.15],over:1000,tank:1,len:[8,17],ru:.03,hopp:.2,vask:.12,krater:0},
+ {id:'heia',navn:'Heia',tekst:'Bratte kneiker og røtter i stien.',pris:2500,g:12,grep:.92,mult:1.4,seed:29,
+  helning:[.5,1.3],over:950,tank:1.12,len:[7,15],ru:.075,hopp:.2,vask:.2,krater:0},
+ {id:'vidda',navn:'Vidda',tekst:'Is og snø. Dårlig grep, lange sklier.',pris:9000,g:12,grep:.36,mult:1.9,seed:44,
+  helning:[.42,1.15],over:1000,tank:1,len:[10,22],ru:.02,hopp:.24,vask:.1,krater:0},
+ {id:'maanen',navn:'Månen',tekst:'Lav tyngdekraft. Høye hopp, tid til salto.',pris:20000,g:4.2,grep:1.05,mult:2.6,seed:90,
+  helning:[.45,1.25],over:1100,tank:1.5,len:[11,24],ru:.04,hopp:.3,vask:.05,krater:.22},
+];
+
+export const MAKS=10;
+export const DELER=[
+ {id:'motor',navn:'Motor',tekst:'Mer kraft og høyere toppfart',pris:220},
+ {id:'dekk',navn:'Dekk',tekst:'Bedre grep i bratte bakker',pris:180},
+ {id:'demping',navn:'Demping',tekst:'Mykere landinger',pris:180},
+ {id:'tank',navn:'Tank',tekst:'Kjør lenger på hver fylling',pris:200},
+ {id:'balanse',navn:'Balanse',tekst:'Roter raskere i lufta',pris:150},
+];
+export const pris=(del,n)=>n>=MAKS?Infinity:Math.round(del.pris*1.5**n/10)*10;
+export const spek=n=>({
+ moment:5.4+n.motor*1.15, omega:29+n.motor*3.3, mu:.95+n.dekk*.17,
+ hz:2.0+n.demping*.17, demp:.42+n.demping*.045, ro:.25+n.demping*.09,
+ tank:19+n.tank*2.6, luft:9.5+n.balanse*1.9,
+});
+
+export const etappe=n=>n<=0?0:100*n+25*n*(n+1);   // 150, 350, 600, 900 ...
+export const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const klem=(v,a,b)=>v<a?a:v>b?b:v, glatt=t=>t*t*(3-2*t);
+
+// --- Terreng: en rekke segmenter som lages etter hvert som du kjører ---
+export class Terreng{
+ constructor(b){this.b=b;this.R=rng(b.seed*7919);this.S=[{x:-60,L:78,y:0,dy:0,t:'s'}];this.opp=true;this.mynter=[];this.kanner=[];this.nesteMynt=26;this.nesteKanne=105;this.c=new Map();this.i=0}
+ slutt(){const s=this.S[this.S.length-1];return[s.x+s.L,s.y+(s.t==='s'||s.t==='r'?s.dy:0)]}
+ lag(til){
+  const {b,R}=this;
+  for(;;){const [x,y]=this.slutt();if(x>til)return;
+   const v=klem(x/b.over,0,1.2),m=b.helning[0]+(b.helning[1]-b.helning[0])*v**.8,L=b.len[0]+R()*(b.len[1]-b.len[0]);let s;
+   const q=R(),kan=x>60&&this.S[this.S.length-1].t==='s';
+   if(kan&&q<b.krater)s={x,L:L*.9,y,dy:-Math.min(5.5,L*.9*m/3.6),t:'k'};
+   else if(kan&&q<b.krater+b.vask)s={x,L:3.4*(3+(R()*3|0)),y,dy:.32+.34*v,t:'w'};
+   else{
+    let opp=this.opp;if(y>13)opp=false;if(y<-13)opp=true;this.opp=!opp;
+    const k=m*(.5+R()*.5);
+    if(opp&&x>45&&R()<b.hopp){const l=L*.62;s={x,L:l,y,dy:l*Math.min(k,.85)/2,t:'r'}}
+    else s={x,L,y,dy:(opp?1:-1)*L*k/1.5,t:'s'};
+   }
+   this.S.push(s);
+  }}
+ raa(x){
+  this.lag(x+2);const S=this.S;let i=this.i;if(i>=S.length||S[i].x>x)i=0;while(i<S.length-1&&S[i].x+S[i].L<=x)i++;this.i=i;
+  const s=S[i],t=klem((x-s.x)/s.L,0,1);let y=s.y;
+  if(s.t==='s')y+=s.dy*glatt(t);else if(s.t==='r')y+=s.dy*t*t;else if(s.t==='k')y+=s.dy*Math.sin(Math.PI*t)**1.5;else y+=s.dy*(1-Math.cos(2*Math.PI*Math.round(s.L/3.4)*t))/2;
+  const f=klem((x-20)/60,0,1)*this.b.ru;return y+f*(Math.sin(x*2.3)+Math.sin(x*3.9+1.3)*.7+Math.sin(x*1.1+.5))}
+ // Høyde på rutenettet (samme punkter brukes av fysikk og grafikk)
+ pkt(i){let v=this.c.get(i);if(v===undefined){v=this.raa(i*STEG);if(this.c.size>6000)this.c.clear();this.c.set(i,v)}return v}
+ h(x){const i=Math.floor(x/STEG),f=x/STEG-i;return this.pkt(i)*(1-f)+this.pkt(i+1)*f}
+ helning(x){return(this.h(x+.6)-this.h(x-.6))/1.2}
+ ting(til){
+  const R=this.Rt??=rng(this.b.seed*131+7);
+  while(this.nesteMynt<til){
+   const x0=this.nesteMynt,n=5+(R()*4|0),v=x0<500?5:x0<1200?(R()<.5?10:5):(R()<.4?20:10);
+   const s=this.S.find(s=>s.x<=x0+20&&s.x+s.L>x0&&s.t==='r'),hopp=s&&s.x>30,a=hopp?s.x+s.L-1:x0;
+   for(let i=0;i<n;i++){const x=a+i*1.7,bue=hopp?Math.sin(Math.PI*(i+.5)/n)*1.6:0;const y=hopp?Math.max(this.h(x)+1.1,this.h(a)+1.1+bue-i*.22):this.h(x)+1.05;this.mynter.push({x,y,v,id:this.mynter.length})}
+   this.nesteMynt=Math.max(x0,a)+n*1.7+26+R()*34;
+  }
+  while(this.nesteKanne<til){const x=this.nesteKanne;this.kanner.push({x,y:this.h(x)+1.1,id:this.kanner.length});this.nesteKanne+=95+Math.min(260,x*.16)+R()*20}
+ }
+}
+
+// --- Én tur ---
+export class Tur{
+ constructor(bane,niv){
+  this.b=bane;this.s=spek(niv);if(bane.g<12)this.s.moment*=bane.g/12*1.12; // ellers steiler bilen på månen
+  this.T=new Terreng(bane);this.w=new World({gravity:new Vec2(0,-bane.g)});
+  this.jord=new Map();this.hend=[];this.t=0;this.ferdig=false;this.krasj=0;this.tom=0;this.aarsak='';
+  this.maks=0;this.bensin=1;this.kr=0;this.sum={avstand:0,mynter:0,triks:0,etapper:0};this.ant={salto:0,luft:0,mynter:0};
+  this.et=1;this.luft=0;this.rot=0;this.vent=null;this.takT=0;this.tak=0;this.bakhjul=0;this.rest=0;
+  const y0=.94+.02,gr={filterGroupIndex:-1};
+  const c=this.c=this.w.createBody({type:'dynamic',position:new Vec2(0,y0),linearDamping:.03,angularDamping:.4});
+  c.createFixture(new Box(1.68,.27,new Vec2(0,.02),0),{density:1.15,friction:.25,restitution:.05,...gr});
+  c.createFixture(new Polygon([new Vec2(-.6,.29),new Vec2(.78,.29),new Vec2(.34,1.22),new Vec2(-.55,1.22)]),{density:.12,friction:.25,...gr});
+  this.takF=c.createFixture(new Box(.5,.06,new Vec2(-.09,1.29),0),{density:.1,friction:.3,...gr});
+  const hj=(x,d)=>{const h=this.w.createBody({type:'dynamic',position:new Vec2(x,y0+HJUL_Y)});h.createFixture(new Circle(HJUL_R),{density:.75,friction:this.s.mu,restitution:.08,...gr});
+   const j=this.w.createJoint(new WheelJoint({motorSpeed:0,maxMotorTorque:1,enableMotor:true,frequencyHz:this.s.hz,dampingRatio:this.s.demp},c,h,h.getPosition(),new Vec2(0,1)));h.k=0;return[h,j]};
+  [this.hb,this.jb]=hj(-HJUL_X);[this.hf,this.jf]=hj(HJUL_X);
+  const teller=d=>k=>{const a=k.getFixtureA(),b=k.getFixtureB();for(const f of[a,b]){const B=f.getBody();if(B===this.hb||B===this.hf)B.k+=d;else if(f===this.takF){this.tak+=d;if(d>0)this.takFart=Math.hypot(c.getLinearVelocity().x,c.getLinearVelocity().y)}}};
+  this.w.on('begin-contact',teller(1));this.w.on('end-contact',teller(-1));
+  this.w.on('post-solve',(k,i)=>{const n=i.normalImpulses[0]||0;if(n>this.smell)this.smell=n});this.smell=0;
+  this.mark();this.lagre();
+ }
+ mark(){const x=this.c.getPosition().x,a=Math.floor((x-60)/CHUNK),b=Math.floor((x+170)/CHUNK);
+  for(let i=Math.max(-1,a);i<=b;i++)if(!this.jord.has(i)){const p=[],s=i*CHUNK/STEG;for(let j=0;j<=CHUNK/STEG;j++)p.push(new Vec2((s+j)*STEG,this.T.pkt(s+j)));
+   const B=this.w.createBody(),ch=new Chain(p,false);ch.setPrevVertex(new Vec2((s-1)*STEG,this.T.pkt(s-1)));ch.setNextVertex(new Vec2((s+CHUNK/STEG+1)*STEG,this.T.pkt(s+CHUNK/STEG+1)));
+   B.createFixture(ch,{friction:this.b.grep});this.jord.set(i,B)}
+  for(const [i,B] of this.jord)if(i<a-1){this.w.destroyBody(B);this.jord.delete(i)}
+  if(!this.vegg){this.vegg=this.w.createBody();this.vegg.createFixture(new Box(.5,20,new Vec2(-14,10),0),{friction:0})}
+  this.T.ting(x+170)}
+ lagre(){this.f=[this.c,this.hb,this.hf].map(b=>[b.getPosition().x,b.getPosition().y,b.getAngle()])}
+ // a = hvor langt vi er mellom forrige og dette steget (jevn bevegelse på alle skjermer)
+ pos(a){return[this.c,this.hb,this.hf].map((b,i)=>{const p=b.getPosition(),f=this.f[i];return[f[0]+(p.x-f[0])*a,f[1]+(p.y-f[1])*a,f[2]+(b.getAngle()-f[2])*a]})}
+ inn(type,kr,ekstra){kr=Math.round(kr);this.kr+=kr;this.sum[type]+=kr;if(ekstra)this.hend.push({kr,...ekstra})}
+ steg(gass,brems){
+  if(this.ferdig)return;this.lagre();this.t+=DT;const {c,hb,hf,s,b}=this,liv=!this.krasj,kraft=liv&&this.bensin>0;
+  gass=gass&&kraft;brems=brems&&liv;
+  const bakke=hb.k>0||hf.k>0,v=c.getLinearVelocity(),fx=v.x*Math.cos(c.getAngle())+v.y*Math.sin(c.getAngle());
+  let ms=0,mt=.25;
+  if(gass){ms=-s.omega;mt=s.moment}
+  else if(brems){if(fx>1.2||!kraft){ms=0;mt=14}else{ms=s.omega*.42;mt=s.moment*.8}}
+  for(const [j,del] of[[this.jb,1.12],[this.jf,.88]]){j.setMotorSpeed(ms);j.setMaxMotorTorque(mt*del);
+   // Fjæra stivner mot endene, så hjulet aldri går gjennom karosseriet
+   const u=j.getJointTranslation(),e=Math.max(0,Math.abs(u)-.17);j.setSpringFrequencyHz(s.hz*(1+e*14));}
+  const w=c.getAngularVelocity();
+  if(!bakke&&liv&&!this.tak){const d=(gass?1:0)-(brems?1:0);if(d&&w*d<6.4)c.applyTorque(d*s.luft,true);c.setAngularDamping(d?.35:1.7)}else c.setAngularDamping(.25+s.ro);
+  this.smell=0;this.w.step(DT,8,4);
+  if(this.smell>3.2&&(this.sistSmell||0)<this.t-.15){this.sistSmell=this.t;this.hend.push({t:'smell',v:this.smell})}
+  const p=c.getPosition(),vinkel=c.getAngle();
+  // Drivstoff
+  if(liv){this.bensin=Math.max(0,this.bensin-DT/(s.tank*b.tank)*(gass||brems?1:.45));}
+  // Avstand og etapper
+  if(liv&&p.x>this.maks){const m=Math.floor(p.x),g=Math.floor(this.maks);this.maks=p.x;if(m>g){this.rest+=(m-g)*b.mult;const k=Math.floor(this.rest);this.rest-=k;this.inn('avstand',k)}
+   while(this.maks>=etappe(this.et)){this.inn('etapper',30*this.et*b.mult,{t:'etappe',n:this.et});this.et++}}
+  // Mynter og kanner
+  const co=Math.cos(vinkel),si=Math.sin(vinkel),naer=o=>{const dx=o.x-p.x,dy=o.y-p.y,lx=dx*co+dy*si,ly=-dx*si+dy*co;return Math.abs(lx)<2.15&&ly>-1.2&&ly<1.6};
+  if(liv){
+   for(const o of this.T.mynter)if(!o.tatt&&Math.abs(o.x-p.x)<3&&naer(o)){o.tatt=1;this.ant.mynter++;const kr=Math.round(o.v*b.mult);this.inn('mynter',kr,{t:'mynt',o})}
+   for(const o of this.T.kanner)if(!o.tatt&&Math.abs(o.x-p.x)<3&&naer(o)){o.tatt=1;this.bensin=1;this.tom=0;this.hend.push({t:'kanne',o})}
+  }
+  // Luft og triks. Pengene kommer først når du har landet på hjulene.
+  const naa=hb.k>0||hf.k>0,terskel=b.g<8?1.9:.95;
+  if(liv&&!naa&&!this.tak){this.luft+=DT;this.rot+=c.getAngularVelocity()*DT;this.land=0}
+  else if(this.luft>0){
+   if(this.luft>.12){const n=Math.floor((Math.abs(this.rot)+.75)/(2*Math.PI));if(n||this.luft>terskel)this.vent={luft:this.luft,n,fram:this.rot<0,t:0,begge:0}}
+   this.luft=0;this.rot=0}
+  if(this.vent&&liv){const q=this.vent;q.t+=DT;if(hb.k>0&&hf.k>0&&q.t<.13)q.begge=1;
+   if(this.tak)this.vent=null;else if(q.t>.45&&naa){this.vent=null;
+    if(q.n){this.ant.salto+=q.n;this.inn('triks',90*q.n*q.n*b.mult,{t:'salto',n:q.n,fram:q.fram})}
+    if(q.luft>terskel){this.ant.luft=Math.max(this.ant.luft,q.luft);this.inn('triks',10*q.luft*b.mult,{t:'luft',s:q.luft})}
+    if(q.begge&&(q.n||q.luft>terskel))this.inn('triks',15*b.mult,{t:'perfekt'})}}
+  if(liv&&hb.k>0&&!hf.k&&v.x>3){this.bakhjul+=DT;if(this.bakhjul>1.3){this.bakhjul=-1.2;this.inn('triks',20*b.mult,{t:'bakhjul'})}}else if(this.bakhjul>0)this.bakhjul=0;else if(naa&&this.bakhjul<0)this.bakhjul=Math.min(0,this.bakhjul+DT);
+  // Slutt
+  if(this.tak){this.takT+=DT;if(liv&&(this.takFart>4.5&&Math.cos(vinkel)<.5||this.takT>.55)){this.krasj=DT;this.aarsak='tak';this.vent=null;this.hend.push({t:'krasj'})}}else this.takT=0;
+  if(this.krasj){this.krasj+=DT;if(this.krasj>1.9)this.slutt()}
+  else if(this.bensin<=0){if(!this.tomMeldt){this.tomMeldt=1;this.hend.push({t:'tom'})}this.tom+=DT;const f=Math.hypot(v.x,v.y);this.staa=f<.5?(this.staa||0)+DT:0;if(this.staa>1.1||this.tom>9){this.aarsak='tom';this.slutt()}}else{this.tomMeldt=0;this.staa=0}
+  if((this.nm=(this.nm||0)+1)%30===0)this.mark();
+ }
+ slutt(){if(!this.ferdig){this.ferdig=true;this.aarsak||='stopp';this.hend.push({t:'slutt'})}}
+}

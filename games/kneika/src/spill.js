@@ -1,0 +1,88 @@
+// Kneika: menyer, styring, lyd og lagring
+import {Tur,BANER,DELER,MAKS,pris,DT} from './sim.js';
+import {Bilde} from './bilde.js';
+const $=i=>document.getElementById(i),tall=n=>Math.floor(n).toLocaleString('nb-NO').replace(/\u00a0|\u202f/g,' '),kr=n=>tall(n)+' kr';
+const TEST=new URLSearchParams(location.search).has('test'),KEY=TEST?'kneika-test':'kneika1';
+let L={kr:TEST?500000:0,niv:Object.fromEntries(DELER.map(d=>[d.id,0])),eier:['lista'],rek:{},bane:'lista',lyd:1};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.niv)L={...L,...o,niv:{...L.niv,...o.niv}}}catch(e){}
+const lagre=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+$('test').hidden=!TEST;
+let B,tur,modus='garasje',inn={gass:false,brems:false},igjen=0,sist=0,treg=0,siste={};
+try{B=new Bilde($('lerret'))}catch(e){console.error(e);$('garasje').hidden=true;document.body.insertAdjacentHTML('beforeend','<div id="feil">Spillet trenger 3D-grafikk (WebGL), og nettleseren din har det slått av. Prøv en annen nettleser.</div>')}
+const bane=()=>BANER.find(b=>b.id===L.bane)||BANER[0];
+
+// --- Lyd ---
+let A,mo,mf,mg,sus;
+function lydPaa(){if(!L.lyd)return;try{if(!A){A=new (window.AudioContext||window.webkitAudioContext)();mg=A.createGain();mg.gain.value=0;mf=A.createBiquadFilter();mf.type='lowpass';mf.frequency.value=500;mo=[A.createOscillator(),A.createOscillator()];mo[0].type='sawtooth';mo[1].type='square';mo.forEach(o=>{o.connect(mf);o.start()});mf.connect(mg).connect(A.destination);
+  const n=A.sampleRate*.5,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1);sus=b}if(A.state!=='running')A.resume()}catch(e){}}
+function pip(f,til,len,type='triangle',vol=.1,vent=0){if(!L.lyd||!A)return;const t=A.currentTime+vent,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(til,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(A.destination);o.start(t);o.stop(t+len)}
+function dunk(vol,frek=240,len=.22){if(!L.lyd||!A)return;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=sus;f.type='lowpass';f.frequency.value=frek;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(A.destination);s.start();s.stop(t+len)}
+function motorlyd(){if(!A)return;const paa=modus==='kjor'&&L.lyd&&tur&&!tur.krasj&&tur.bensin>0,o=paa?Math.min(1,Math.abs(tur.hb.getAngularVelocity())/62):0,f=44+o*120+(inn.gass?12:0),t=A.currentTime;mo[0].frequency.setTargetAtTime(f,t,.06);mo[1].frequency.setTargetAtTime(f*.503,t,.06);mf.frequency.setTargetAtTime(260+o*900+(inn.gass?420:0),t,.08);mg.gain.setTargetAtTime(paa?(inn.gass?.075:.04):0,t,.07)}
+const rist=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+
+// --- Garasjen ---
+function nyTur(){tur=new Tur(bane(),L.niv);igjen=0;B.verden(tur,L.niv,L.rek[L.bane]||0);for(let i=0;i<50;i++)tur.steg(false,false);tur.bensin=1;tur.t=0}
+function garasje(){modus='garasje';vis('garasje');if(!L.eier.includes(L.bane))L.bane='lista';nyTur();tegnGarasje();document.querySelector('.skilt[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}
+function vis(...a){for(const i of['garasje','kjor','stopp','slutt'])$(i).hidden=!a.includes(i)}
+function tegnGarasje(){
+ $('kr').textContent=kr(L.kr);
+ $('baner').innerHTML=BANER.map(b=>{const e=L.eier.includes(b.id);return`<button class="skilt ${e?'':'laast'}" data-b="${b.id}" aria-pressed="${b.id===L.bane}"><b>${b.navn}</b><small>${e?(L.rek[b.id]?'Rekord '+tall(L.rek[b.id])+' m':'Ikke kjørt ennå'):'Koster '+kr(b.pris)}</small></button>`}).join('');
+ $('deler').innerHTML=DELER.map(d=>{const n=L.niv[d.id],p=pris(d,n);return`<div class="del"><div class="n">${d.navn}<span>${d.tekst}</span></div><div class="midt" role="img" aria-label="Nivå ${n} av ${MAKS}">${Array.from({length:MAKS},(_,i)=>`<i class="${i<n?'paa':''}"></i>`).join('')}</div><button class="kjop" data-d="${d.id}" ${n>=MAKS||p>L.kr?'disabled':''} aria-label="Kjøp ${d.navn}">${n>=MAKS?'Maks':kr(p)}</button></div>`}).join('');
+ const b=bane(),e=L.eier.includes(b.id);$('start').textContent=e?`Kjør ${b.navn}`:`Kjøp ${b.navn}, ${kr(b.pris)}`;$('start').disabled=!e&&L.kr<b.pris;
+}
+$('baner').onclick=e=>{const k=e.target.closest('[data-b]');if(!k||k.dataset.b===L.bane)return;L.bane=k.dataset.b;const s=$('baner'),x=s.scrollLeft,y=s.scrollTop;nyTur();tegnGarasje();s.scrollLeft=x;s.scrollTop=y;s.querySelector(`[data-b=${L.bane}]`).focus({preventScroll:true})};
+$('deler').onclick=e=>{const k=e.target.closest('[data-d]');if(!k||k.disabled)return;lydPaa();const d=DELER.find(d=>d.id===k.dataset.d),p=pris(d,L.niv[d.id]);if(p>L.kr)return;L.kr-=p;L.niv[d.id]++;lagre();const s=$('deler').scrollTop;tegnGarasje();$('deler').scrollTop=s;$('deler').querySelector(`[data-d=${d.id}]`).focus({preventScroll:true});B.bil.utstyr(L.niv);pip(330,660,.12,'square',.04);pip(660,990,.16,'square',.04,.09)};
+$('start').onclick=()=>{lydPaa();const b=bane();if(!L.eier.includes(b.id)){if(L.kr<b.pris)return;L.kr-=b.pris;L.eier.push(b.id);lagre();tegnGarasje();pip(392,784,.3,'square',.05);return}kjor()};
+
+// --- Turen ---
+function kjor(){lydPaa();if(modus!=='garasje')nyTur();else tur=null,nyTur();lagre();modus='kjor';inn.gass=inn.brems=false;P.clear();tast.clear();oppdater();siste={};$('pop').textContent='';vis('kjor');$('rek').textContent=L.rek[L.bane]?`Rekord ${tall(L.rek[L.bane])} m`:bane().navn;document.activeElement?.blur?.()}
+function pop(t,k){const d=document.createElement('div');d.textContent=t;if(k){const e=document.createElement('em');e.textContent='+'+kr(k);d.append(e)}const p=$('pop');p.append(d);while(p.children.length>3)p.firstChild.remove();setTimeout(()=>d.remove(),1900)}
+const GANG=['','','Dobbel ','Trippel ','Firedobbel '];
+function hendelser(){for(const e of tur.hend){B.hendelse(e);
+  if(e.t==='mynt'){siste.my=(tur.t-(siste.mt||-9)<.5?(siste.my||0)+1:0);siste.mt=tur.t;const f=880*2**(Math.min(siste.my,9)/12);pip(f,f*1.5,.12,'square',.035)}
+  if(e.t==='kanne'){pop('Full tank');pip(260,520,.28,'triangle',.13)}
+  if(e.t==='salto'){pop((GANG[e.n]??e.n+'x ')+(e.n>1?'':'')+(e.fram?'forlengs salto':'baklengs salto'),e.kr);for(let i=0;i<4;i++)pip(440*2**(i*4/12),440*2**(i*4/12),.16,'square',.04,i*.07)}
+  if(e.t==='luft')pop(`${e.s.toFixed(1).replace('.',',')} s i lufta`,e.kr);
+  if(e.t==='perfekt')pop('Landet på alle fire',e.kr);
+  if(e.t==='bakhjul')pop('På bakhjulene',e.kr);
+  if(e.t==='etappe'){pop(`Etappe ${e.n}`,e.kr);pip(523,523,.12,'square',.05);pip(784,784,.22,'square',.05,.11)}
+  if(e.t==='smell'){dunk(Math.min(.5,e.v*.06),200+e.v*20);if(e.v>6)rist(25)}
+  if(e.t==='krasj'){dunk(.7,1500,.5);pip(150,40,.5,'sawtooth',.12);rist([70,40,90])}
+  if(e.t==='tom')pop('Tom tank');
+  if(e.t==='slutt')resultat()}
+ tur.hend.length=0}
+function resultat(){
+ if(modus==='slutt')return;modus='slutt';const m=Math.floor(tur.maks),g=L.rek[L.bane]||0,ny=m>g&&m>20;if(ny)L.rek[L.bane]=m;L.kr+=tur.kr;lagre();
+ $('sH').textContent=tur.aarsak==='tak'?'Taket i bakken':tur.aarsak==='tom'?'Tom tank':'Turen er avsluttet';
+ $('sP').textContent=`${bane().navn}, ${tall(m)} m. ${ny?(g?`Ny rekord, ${tall(m-g)} m lenger enn sist.`:'Første rekord er satt.'):`Rekorden er ${tall(g)} m.`}`;
+ const s=tur.sum;$('sL').innerHTML=[['Avstand',s.avstand],['Mynter',s.mynter],['Triks',s.triks],['Etapper',s.etapper]].map(([a,b])=>`<dt>${a}</dt><dd>${kr(b)}</dd>`).join('')+`<dt class="sum">Tjent</dt><dd class="sum">${kr(tur.kr)}</dd>`;
+ vis('kjor','slutt');$('igjen').focus({preventScroll:true})}
+$('igjen').onclick=kjor;$('tilG').onclick=garasje;
+const lydTekst=()=>$('lyd').textContent=L.lyd?'Slå av lyden':'Slå på lyden';
+function pause(){if(modus!=='kjor')return;modus='pause';P.clear();tast.clear();oppdater();lydTekst();vis('kjor','stopp');$('fortsett').focus({preventScroll:true})}
+function fortsett(){modus='kjor';vis('kjor');lydPaa();document.activeElement?.blur?.()}
+$('pause').onclick=pause;$('fortsett').onclick=fortsett;$('avslutt').onclick=()=>{tur.slutt();tur.hend.length=0;resultat()};$('lyd').onclick=()=>{L.lyd=L.lyd?0:1;lagre();lydTekst();lydPaa()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();A?.suspend?.()}else if(L.lyd)A?.resume?.()});
+
+// --- Styring: venstre halvdel bremser, høyre halvdel gir gass ---
+const P=new Map(),tast=new Set(),S=$('soner');
+function oppdater(){const p=[...P.values()];inn.brems=p.includes(0)||tast.has('b');inn.gass=p.includes(1)||tast.has('g');$('pB').classList.toggle('ned',inn.brems);$('pG').classList.toggle('ned',inn.gass)}
+const side=e=>e.clientX>innerWidth/2?1:0;
+S.onpointerdown=e=>{e.preventDefault();lydPaa();try{S.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,side(e));oppdater()};
+S.onpointermove=e=>{if(P.has(e.pointerId)){P.set(e.pointerId,side(e));oppdater()}};
+S.onpointerup=S.onpointercancel=S.onlostpointercapture=e=>{P.delete(e.pointerId);oppdater()};
+addEventListener('contextmenu',e=>e.preventDefault());
+const KN={ArrowRight:'g',ArrowUp:'g',KeyD:'g',KeyW:'g',ArrowLeft:'b',ArrowDown:'b',KeyA:'b',KeyS:'b'};
+addEventListener('keydown',e=>{const k=KN[e.code];if(modus==='kjor'&&k){e.preventDefault();lydPaa();tast.add(k);oppdater()}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(modus==='kjor')pause();else if(modus==='pause')fortsett()}});
+addEventListener('keyup',e=>{const k=KN[e.code];if(k){tast.delete(k);oppdater()}});
+addEventListener('blur',()=>{tast.clear();P.clear();oppdater()});
+
+// --- Løkke ---
+function stor(){B.stor(innerWidth,innerHeight)}
+function hud(){const m=tall(tur.maks)+' m',k=kr(tur.kr);if(siste.m!==m)$('m').textContent=siste.m=m;if(siste.k!==k)$('turkr').textContent=siste.k=k;
+ $('bensin').style.transform=`scaleX(${tur.bensin.toFixed(3)})`;const lav=tur.bensin<.25;if(siste.lav!==lav)$('tank').classList.toggle('lav',siste.lav=lav);if(lav&&tur.bensin>0&&!tur.krasj&&tur.t-(siste.pip||-9)>.9){siste.pip=tur.t;pip(740,700,.09,'square',.03)}}
+function frem(dt){if(modus==='kjor'||(modus==='slutt'&&tur.krasj)){igjen+=dt;while(igjen>=DT){igjen-=DT;tur.steg(inn.gass,inn.brems);if(tur.ferdig)break}hendelser();if(modus==='kjor')hud()}}
+function tegn(dt){const r=modus==='garasje'?$('fri').getBoundingClientRect():0;B.tegn(modus==='pause'?0:dt,modus==='garasje'?1:Math.min(1,igjen/DT),modus==='garasje'?'garasje':'kjor',inn,r&&[r.left+r.width/2,r.top+r.height*.56])}
+function runde(t){requestAnimationFrame(runde);if(window.__stopp)return;const ms=t-sist;sist=t;const dt=Math.min(.05,Math.max(0,ms/1000));frem(dt);tegn(dt);motorlyd();if(modus==='kjor')B.maal(ms)}
+if(B){addEventListener('resize',stor);stor();document.fonts?.load?.('800 20px Overpass').catch(()=>{}).finally?.(()=>{garasje();requestAnimationFrame(runde)});
+ if(TEST)window.kneika={get tur(){return tur},inn,frem,tegn,B,L,hent:()=>modus}}

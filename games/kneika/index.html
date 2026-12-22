@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Kneika</title>
+<meta name="description" content="Kjør pickupen Rusken over bakker, is og måne. Tjen kroner, kjøp oppgraderinger og kom lenger.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#22262b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 28H2z' fill='%23fff' stroke='%23d3222f' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M9 24.500h14V15z' fill='%2314161a'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Overpass;font-display:swap;font-weight:100 900;src:url(fonts/overpass-latin.woff2) format("woff2")}
+:root{color-scheme:dark;--gul:#ffcf1a;--sort:#14161a;--gronn:#006b47;--rod:#d3222f;--hvit:#fff;--asfalt:#24282dee;--asfalt2:#31363d;--dus:#c3cad1;--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#22262b;color:var(--hvit);font:600 16px/1.3 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #7fd8ff;outline-offset:2px}
+[hidden]{display:none!important}
+#lerret{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lag{position:fixed;inset:0}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+
+/* Garasjen */
+#garasje{display:grid;grid-template:"topp topp topp" auto "baner fri deler" minmax(0,1fr)/minmax(200px,250px) minmax(0,1fr) minmax(290px,340px);gap:8px 12px;padding:var(--t) var(--r) var(--b) var(--l);pointer-events:none}
+#garasje>*{pointer-events:auto}#fri{grid-area:fri;pointer-events:none!important}
+.topp{grid-area:topp;display:flex;align-items:center;gap:14px}
+.topp a{font-size:15px;padding:10px 8px 10px 0;text-shadow:0 1px 4px #0009}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.02em;text-shadow:0 2px 6px #0007;flex:1}
+.logo svg{width:38px;height:34px;flex:none}
+.logo b{font-weight:900;padding-top:.12em}
+.penger{background:var(--sort);border-radius:8px;padding:9px 13px 7px;font-size:20px;font-weight:800;line-height:1;white-space:nowrap}
+#baner{grid-area:baner;display:flex;flex-direction:column;gap:7px;overflow:auto;align-content:start;scrollbar-width:none}
+.skilt{position:relative;flex:none;display:block;text-align:left;color:var(--sort);padding:9px 34px 7px 15px;min-height:54px;isolation:isolate;--f:var(--gul);--k:var(--sort)}
+.skilt::before,.skilt::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--k);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%)}
+.skilt::after{inset:3px 5px 3px 3px;background:var(--f);z-index:-1}
+.skilt b{display:block;font-size:19px;font-weight:800;line-height:1.15}.skilt small{display:block;font-size:13.5px;font-weight:600;line-height:1.2}
+.skilt.laast{--f:#d9dde0;--k:#5c646c}
+.skilt[aria-pressed=true]{--k:#fff}.skilt[aria-pressed=true]::before{inset:-3px -5px -3px -3px}
+#hoyre{grid-area:deler;display:flex;flex-direction:column;gap:8px;min-height:0;justify-content:flex-end}
+#deler{background:var(--asfalt);border-radius:12px;padding:2px 12px;overflow:auto;scrollbar-width:none;min-height:0}
+.del{display:grid;grid-template:"n k" auto "m k" auto/minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0 8px}
+.del+.del{border-top:1px solid #ffffff1c}
+.del .n{grid-area:n;line-height:1.1;font-weight:800;font-size:16px}.del .n span{font-weight:500;font-size:13.5px;color:var(--dus);margin-left:7px}
+.midt{grid-area:m;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:5px}.midt i{background:#ffffff2b;border-radius:1px}.midt .paa{background:var(--gul)}
+.kjop{grid-area:k;background:var(--gul);color:var(--sort);border-radius:7px;font-weight:800;min-height:44px;min-width:88px;padding:4px 9px 1px;font-size:16px}
+.kjop:disabled{background:var(--asfalt2);color:#aab2ba;cursor:default}
+.gronn{background:var(--gronn);color:#fff;border-radius:10px;box-shadow:inset 0 0 0 3px var(--gronn),inset 0 0 0 5.5px #fff;min-height:60px;padding:6px 22px 2px;font-size:23px;font-weight:800;flex:none}
+.gronn:disabled{filter:grayscale(1) brightness(.75);cursor:default}
+.gronn:active,.kjop:active:not(:disabled){transform:translateY(1px)}
+@media (orientation:landscape) and (max-height:460px){.del{padding:4px 0 5px;gap:2px 12px}.del .n span{display:none}.kjop{min-height:38px}.gronn{min-height:50px;font-size:21px}.skilt{min-height:44px;padding:6px 30px 4px 13px}.skilt b{font-size:17px}.skilt small{font-size:12.5px}.logo{font-size:25px}.logo svg{height:28px;width:31px}#garasje{gap:4px 12px}}
+@media (orientation:landscape) and (max-width:780px){#garasje{grid-template-columns:168px minmax(0,1fr) 262px}.midt{gap:3px}.kjop{min-width:78px}}
+@media (orientation:portrait){
+ #garasje{grid-template:"topp" auto "fri" minmax(0,1fr) "baner" auto "deler" auto/minmax(0,1fr);gap:10px}
+ #baner{flex-direction:row;margin:0 calc(-1*var(--r)) 0 calc(-1*var(--l));padding:5px var(--r) 5px var(--l);scroll-snap-type:x proximity;scroll-padding:0 var(--l)}.skilt{width:min(230px,62vw);scroll-snap-align:start}
+ .topp{gap:8px}.logo{font-size:25px;gap:6px}.logo svg{width:31px;height:28px}.penger{font-size:17px;padding:9px 10px 6px}
+ #hoyre{max-height:60vh;max-height:60dvh}
+}
+@media (orientation:portrait) and (max-height:700px){.del .n span{display:none}}
+
+/* Kjøring */
+#kjor{pointer-events:none}
+#soner{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.hud{position:absolute;top:var(--t);left:var(--l);right:var(--r);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:10px}
+.meter{justify-self:start;background:var(--gul);color:var(--sort);border-radius:8px;box-shadow:inset 0 0 0 2px var(--gul),inset 0 0 0 4px var(--sort);padding:9px 13px 5px;line-height:1;font-size:25px;font-weight:900;white-space:nowrap}
+.meter small{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.hoy{justify-self:end;display:flex;gap:8px;align-items:center}
+#pause{pointer-events:auto;width:44px;height:44px;border-radius:8px;background:var(--sort);display:grid;place-items:center}#pause svg{width:20px;fill:#fff}
+.tank{display:flex;align-items:center;gap:8px;background:var(--sort);border-radius:8px;padding:0 11px;height:36px;width:clamp(110px,26vw,250px)}
+.tank svg{width:17px;height:20px;fill:#fff;flex:none}.tank div{flex:1;height:10px;background:#ffffff30;border-radius:2px;overflow:hidden}.tank i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0}
+.tank.lav{background:var(--rod);animation:blink .5s steps(2,jump-none) infinite}@keyframes blink{to{background:var(--sort)}}
+#pop{position:absolute;left:0;right:0;top:calc(var(--t) + 62px);display:flex;flex-direction:column;align-items:center;gap:5px}
+#pop div{background:var(--sort);border-radius:8px;padding:7px 13px 4px;font-weight:800;font-size:18px;line-height:1.15;animation:opp 1.9s both}#pop em{font-style:normal;color:var(--gul);margin-left:8px}
+@keyframes opp{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:none}80%{opacity:1}to{opacity:0}}
+.pedal{position:absolute;bottom:calc(var(--b) + 6px);width:clamp(84px,21vw,118px);height:clamp(84px,22vw,112px);border-radius:14px;background:#14161aa6;border:3px solid #ffffffd0;display:grid;place-items:end center;padding-bottom:9px;font-size:15px;font-weight:800;line-height:1}
+.pedal::before{content:"";position:absolute;inset:13px 17px 33px;background:repeating-linear-gradient(#fff 0 5px,transparent 5px 13px);opacity:.85}
+.pedal.ned{background:var(--gul);color:var(--sort);border-color:var(--sort);transform:scale(.95)}.pedal.ned::before{filter:invert(1)}
+#pB{left:calc(var(--l) + 4px)}#pG{right:calc(var(--r) + 4px)}
+@media (hover:hover) and (pointer:fine){.pedal{opacity:.6;width:84px;height:84px}}
+
+/* Pause og resultat */
+.ark{background:#14161a8c;display:grid;place-items:center;padding:var(--t) var(--r) var(--b) var(--l);overflow:auto}
+.plate{background:var(--gul);color:var(--sort);border-radius:18px;box-shadow:inset 0 0 0 5px var(--gul),inset 0 0 0 9px var(--sort);padding:26px 28px 24px;width:min(430px,100%)}
+.plate h2{font-size:32px;font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.plate p{font-weight:600;font-size:16px;margin:4px 0 12px}
+.plate dl{margin:0 0 16px;display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:17px;font-weight:600}.plate dd{margin:0;text-align:right}.plate .sum{border-top:3px solid;padding-top:7px;margin-top:5px;font-weight:900;font-size:23px}
+.rad{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.sek{background:var(--sort);color:#fff;border-radius:10px;font-weight:800;font-size:18px;min-height:56px;padding:4px 10px 0}
+.rad .gronn{min-height:56px;font-size:20px;padding-inline:10px}
+#lyd{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (orientation:landscape) and (max-height:460px){.plate{padding:18px 24px 16px;width:min(520px,100%)}.plate h2{font-size:26px}.plate p{margin:2px 0 6px}.plate dl{font-size:15px;row-gap:0;margin-bottom:10px}.plate .sum{font-size:19px;padding-top:4px;margin-top:3px}.rad .gronn,.sek{min-height:48px}}
+@media (orientation:portrait){.hud{grid-template-columns:1fr auto;gap:8px}.hoy{grid-column:2;grid-row:1}.tank{grid-column:1/-1;width:100%}#pop{top:calc(var(--t) + 112px)}}
+#fri{text-align:center}.penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
+#test{display:inline-block;background:var(--rod);font-size:12px;font-weight:700;padding:3px 9px 1px;border-radius:5px;pointer-events:none}
+#feil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.tank.lav{animation:none}#pop div{animation:none}}
+</style></head><body>
+<canvas id="lerret" aria-label="Spillet"></canvas>
+
+<section id="garasje" class="lag">
+ <div class="topp"><a href="../../#games">← Verktøy</a><h1 class="logo"><svg viewBox="0 0 38 34" aria-hidden="true"><path d="M19 3 36 31H2z" fill="#fff" stroke="#d3222f" stroke-width="4.500" stroke-linejoin="round"/><path d="M11 27h17V15.500z" fill="#14161a"/></svg><b>Kneika</b></h1><div class="penger" id="kr"></div></div>
+ <div id="baner" role="group" aria-label="Velg bane"></div>
+ <div id="fri"><span id="test" hidden>Testmodus: egen lagring</span></div>
+ <div id="hoyre"><div id="deler"></div><button id="start" class="gronn"></button></div>
+</section>
+
+<section id="kjor" class="lag" hidden>
+ <div id="soner"></div>
+ <div class="hud"><div class="meter"><span id="m">0 m</span><small id="rek"></small></div>
+  <div class="tank" id="tank" role="img" aria-label="Drivstoff"><svg viewBox="0 0 17 20"><path d="M1 2q0-2 2-2h5q2 0 2 2v7h1q2 0 2 2v4q0 1 .8 1t.8-1V8L12 5.500l1.200-1.300L16.300 7q.7.700.7 1.700V15q0 2.700-2.300 2.700T12.300 15v-4H10v9H1zm2 1v4h5V3z"/></svg><div><i id="bensin"></i></div></div>
+  <div class="hoy"><div class="penger" id="turkr">0 kr</div><button id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button></div></div>
+ <div id="pop" role="status"></div>
+ <div class="pedal" id="pB">Brems</div><div class="pedal" id="pG">Gass</div>
+</section>
+
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>Piltaster eller A og D virker også. I lufta vipper gass bilen bakover og brems framover.</p><div class="rad"><button class="sek" id="avslutt">Avslutt turen</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
+
+<section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button class="sek" id="tilG">Garasjen</button><button class="gronn" id="igjen">Kjør igjen</button></div></div></section>
+<script src="spill.js" defer></script>
+</body></html>

@@ -1,2 +1,3 @@
 server/poker/data/*
 !server/poker/data/.gitkeep
+node_modules/
