@@ -34,7 +34,7 @@ export const KJORETOY=[
  {id:'traktor',navn:'Traktor',tekst:'Sterk og seig, men ingen racer',pris:8000,H:1.05,R:[.78,.46],x:[-.78,1.05],skrog:[1.15,.24,.1,1.0],tak:[.42,.06,-.55,2.42],kropp:[[-.75,1.2],[-.2,1.2],[-.3,2.0],[-.75,2.0]],kraft:1.55,fart:.72,grep:1.6,hz:1.1,rot:.8,tank:1.5,rekyl:1.15,eks:[.6,1.1],lyd:.55},
  {id:'cross',navn:'Crossykkel',tekst:'Lang fjæring og kvikk i lufta',pris:25000,H:.86,R:[.43,.45],x:[-.72,.76],skrog:[.42,.15,.02,.72],tak:[.15,.14,.06,2.02],kropp:[[-.35,.95],[.25,.95],[.12,1.75],[-.2,1.75]],hjulto:1,kraft:1.12,fart:1.12,grep:1.25,hz:.95,vandring:.24,rot:1.25,rotkraft:1.35,tank:.95,rekyl:1.35,triks:1.25,eks:[-.8,.05],lyd:1.7},
  {id:'scooter',navn:'Snøscooter',tekst:'Biter seg fast i is og snø',pris:60000,H:.66,R:[.32,.32],x:[-.8,.85],skrog:[.95,.14,.0,.56],tak:[.15,.14,-.2,1.78],kropp:[[-.6,.75],[.3,.75],[-.05,1.5],[-.4,1.5]],kraft:1.2,fart:1.22,grep:.95,is:2.6,hz:1.1,vandring:.2,rot:1.05,tank:1.1,rekyl:1.2,belte:1,eks:[-.9,.1],lyd:1.5},
- {id:'monster',navn:'Monstertruck',tekst:'Kan steile lenge på bakhjulene',pris:150000,H:1.5,R:[.84,.84],x:[-1.35,1.35],skrog:[1.5,.24,0,1.42],tak:[.55,.07,-.1,2.95],kropp:[[-.7,1.75],[.85,1.75],[.4,2.8],[-.65,2.8]],kraft:1.45,fart:1.02,grep:1.7,hz:.8,demp:1.1,vandring:.36,rot:.92,tank:1.05,rekyl:1.2,hjulvekt:1.5,steiler:1,eks:[-1.6,.2],lyd:.75},
+ {id:'monster',navn:'Monstertruck',tekst:'Lander lett på to hjul',pris:150000,H:1.5,R:[.84,.84],x:[-1.35,1.35],skrog:[1.5,.24,0,1.42],tak:[.55,.07,-.1,2.95],kropp:[[-.7,1.75],[.85,1.75],[.4,2.8],[-.65,2.8]],kraft:1.45,fart:1.02,grep:1.7,hz:.8,demp:1.1,vandring:.36,rot:.92,tank:1.05,rekyl:1.2,hjulvekt:1.5,steiler:1,eks:[-1.6,.2],lyd:.75},
  {id:'racer',navn:'Racerbil',tekst:'Suger seg fast til bakken i høy fart',pris:400000,H:.44,R:[.38,.36],x:[-1.35,1.45],skrog:[1.6,.08,0,.42],tak:[.2,.1,-.32,1.14],kropp:[[-1.1,.5],[.5,.5],[.1,.8],[-.7,1.0]],kraft:1.8,fart:2.0,grep:1.9,sug:[.2,125,14],hz:1.5,demp:1.2,vandring:.12,rot:1.0,tank:1.05,rekyl:.8,marktrykk:1.7,eks:[-1.6,.1],lyd:1.9},
  {id:'racing',navn:'Racingsykkel',tekst:'Raskest av alle, og lett å velte',pris:1000000,H:.66,R:[.42,.42],x:[-.74,.78],skrog:[.45,.14,0,.6],tak:[.15,.13,.36,1.42],kropp:[[-.45,.8],[.45,.8],[.3,1.25],[-.35,1.15]],hjulto:1,kraft:1.4,fart:1.75,grep:1.5,hz:1.25,vandring:.12,rot:1.15,rotkraft:1.2,tank:1,rekyl:1.45,triks:1.25,eks:[-.75,.1],lyd:2.2},
  {id:'rakett',navn:'Rakettrusken',tekst:'Rusken i gull, med rakett på planet',pris:3000000,H:.94,R:[.44,.44],x:[-1.15,1.15],skrog:[1.68,.27,0,.96],tak:[.5,.06,-.09,2.23],kropp:[[-.6,1.23],[.78,1.23],[.34,2.16],[-.55,2.16]],kraft:1.6,fart:1.9,grep:1.8,demp:1.25,rot:1.35,tank:1.35,rekyl:1.2,triks:1.5,marktrykk:1.3,boost:1.6,eks:[-1.95,.45],lyd:1.3},
@@ -217,8 +217,8 @@ export class Tur{
   const bakke=hb.k>0||hf.k>0,v=c.getLinearVelocity(),fx=v.x*Math.cos(c.getAngle())+v.y*Math.sin(c.getAngle());
   const px=c.getPosition().x,py=c.getPosition().y;
   let ms=0,mt=.12; // ms er fart langs bakken, mt er moment for et hjul på størrelse med Ruskens
-  const vm=this.steil>0?Math.min(s.vmaks,17):s.vmaks; // litt roligere fart på bakhjulene
-  if(gass){ms=-vm;mt=fx>vm?(this.steil>0?2:.5):s.moment} // over toppfart (utfor eller etter boost) triller den fritt
+  const vm=s.vmaks;
+  if(gass){ms=-vm;mt=fx>vm?.5:s.moment} // over toppfart (utfor eller etter boost) triller den fritt
   else if(brems){if(fx>1.2||!kraft){ms=0;mt=14}else{ms=s.vmaks*.42;mt=s.moment*.8}}
   for(const [j,h,del] of[[this.jb,hb,1.12],[this.jf,hf,.88]]){
    const R=h.R;if(bakke){j.setMotorSpeed(ms/R);j.setMaxMotorTorque(mt*del*R/HJUL_R)}
@@ -241,7 +241,7 @@ export class Tur{
    // Demper rekylen fra motoren, så bilen kan være kvikk uten å steile
    if(gass&&vipp<=0)c.applyTorque(-s.moment*(fx>s.vmaks*.9?0:.8*(this.K.rekyl||1))*((hb.k>0)+(hf.k>0)*.6),true);
    // Hjelp mot å gå rundt bakover på bakhjulene: jo høyere nese, jo mer hold igjen
-   if(gass&&vipp<=0&&hb.k&&!hf.k){const p=c.getPosition(),n=c.getAngle()-Math.atan(this.T.helning(p.x));if(n>.3)c.applyTorque(-Math.min(1.1,(n-.3)*1.7)*b.g*3*this.arm,true)}}
+   if(gass&&vipp<=0&&hb.k&&!hf.k){const p=c.getPosition(),n=c.getAngle()-Math.atan(this.T.helning(p.x));if(n>.3)c.applyTorque(-Math.min(1.1,(n-.3)*1.7)*b.g*(K.steiler?3.0:3)*this.arm,true)}}
   // Vindkast: sterkest i lufta, og snur mellom medvind og motvind
   if(b.vind){const mv=b.medvind??.25,sv=1-mv;this.vind=b.vind*(mv+Math.sin(this.t*.55)*.8*sv+Math.sin(this.t*1.37+2)*.45*sv);if(liv&&this.T&&p0(this)>25)c.applyForceToCenter(new Vec2(this.vind*(bakke?.4:1),0),true)}
   // Vinger som suger bilen fast: holder den nede over bakketopper så lenge farten og kurven ikke blir for mye.
@@ -249,13 +249,14 @@ export class Tur{
   this.trykk=0;
   if(this.sug&&liv){const rett=Math.abs(c.getAngle()-Math.atan(this.T.helning(px)))<.3;this.feste=bakke&&rett?this.feste+DT*(hb.k&&hf.k?3:2):Math.max(0,this.feste-DT*2);if(!bakke&&this.fri>.14)this.feste=0;this.feste=Math.min(.35,this.feste);
    if(this.feste>.1)this.press(Math.min(this.sugMaks,this.sug*(v.x*v.x+v.y*v.y)),v)}
-  else if(this.steil>0)this.press(70,v);
+  else if(this.steil>0&&this.landT>0)this.press(60,v);
   this.trykkVis=Math.max((this.trykkVis||0)*(1-DT*3),Math.min(1.2,this.trykk));
   // Marktrykk rett etter at hjulene slipper: bilen følger bakken over småkuler, men letter fortsatt på ordentlige hopp
   this.fri=bakke?0:(this.fri||0)+DT;if(liv&&this.fri<.16&&!this.tak&&Math.cos(c.getAngle())>.5)c.applyForceToCenter(new Vec2(0,-b.g*(bakke?.5:1.5)*2.9*(this.K.marktrykk||1)),true);
-  // Steilekontroll: med gass holder bilen vinkelen selv. Venstre løfter nesa, høyre senker den. Løfter du for langt, går den rundt.
-  if(K.steiler){const n=c.getAngle()-Math.atan(this.T.helning(px)),_=hf.k?this.vilSteile=vipp>0&&gass:vipp>0&&hb.k&&gass&&(this.vilSteile=true),paa=liv&&gass&&this.vilSteile&&!hf.k&&!this.tak&&n>.13&&n<1.4;this.steil=paa&&hb.k?.55:paa?Math.max(0,this.steil-DT):0;
-   if(this.steil>0){const f=.07*v.x+1.2,hd=(Math.atan(this.T.helning(px+f+.8))-Math.atan(this.T.helning(px-.4)))/(f+1.2)*v.x,maal=klem(hd,-2.4,2.4)+(vipp?vipp*.95:klem((.62-n)*.5,-.2,.2)); // hd: følger svingningene i bakken
+  // Monstertruck på bakhjulene: venstre og høyre styrer vinkelen direkte, og uten trykk synker nesa rolig. Ingen fartsgrense.
+  // Lander den på bakhjulene, hjelper den til en liten stund, så smellet ikke slår forhjulene ned.
+  if(K.steiler){this.landT=Math.max(0,(this.landT||0)-DT);if(hf.k){this.landT=0;this.oppe=false}if(gass&&hb.k&&(vipp>0||this.landT>0))this.oppe=true;const n=c.getAngle()-Math.atan(this.T.helning(px)),paa=liv&&gass&&!hf.k&&!this.tak&&n>.05&&n<1.45&&this.oppe;this.steil=paa&&hb.k?.18:paa?Math.max(0,this.steil-DT):0;
+   if(this.steil>0){const f=.07*v.x+1.2,hd=(Math.atan(this.T.helning(px+f+.8))-Math.atan(this.T.helning(px-.4)))/(f+1.2)*v.x,maal=klem(hd,-2.4,2.4)+(vipp?vipp*1.15:this.landT>0?0:-.24);
     c.setAngularDamping(0);c.applyTorque(klem((maal-c.getAngularVelocity())*26,-34,34)*this.I,true)}}
   // Ballonger: halve vekten i lufta, og aldri for hard landing
   if(liv&&!bakke&&this.kp.ballong>0)c.applyForceToCenter(new Vec2(0,VEKT*(b.g*.55+(v.y<-7?(-7-v.y)*3:0))),true);
@@ -264,6 +265,8 @@ export class Tur{
   // Smelte: treg å kjøre i, og stopper du blir det slutt
   let iSmelta=false;if(liv)for(const o of this.T.smelte)if(px>o.x0-.5&&px<o.x1+.5&&(hb.getPosition().y-hb.R<o.y&&hb.getPosition().x>o.x0||hf.getPosition().y-hf.R<o.y&&hf.getPosition().x<o.x1)){iSmelta=true;if(v.x>6)c.applyForceToCenter(new Vec2(-v.x*.55*VEKT,0),true)}
   if(iSmelta){this.brent+=DT;if(!this.sprutT||this.sprutT<this.t-.12){this.sprutT=this.t;this.hend.push({t:'sprut'})}}else this.brent=Math.max(0,this.brent-DT*2);
+  // Når vingene slipper taket, skal ikke bilen arve rotasjonen fra bakketoppen
+  if(this.sug){if(!bakke&&this.fri<DT*1.5)this.slapp=.4;if(bakke)this.slapp=0;if(this.slapp>0){this.slapp-=DT;if(!vipp&&!this.vippet)c.applyTorque(-klem(c.getAngularVelocity()*32,-150,150)*this.I,true)}}
   // Trampoliner og trampolineskyer
   if(liv&&bakke&&this.sprettT<=0&&Math.cos(c.getAngle())>0)for(const o of this.T.sprett)if(px>o.x0&&px<o.x1){const ned=Math.max(0,-(this.fvy||0)),opp=Math.min(o.kick*1.9,Math.max(o.kick,ned*.95+o.kick*.35));this.sprettT=.4;for(const q of[c,hb,hf]){const u=q.getLinearVelocity();q.setLinearVelocity(new Vec2(u.x,opp))}c.setAngularVelocity(w*.3);this.hend.push({t:'sprett',o,v:opp});break}
   this.sprettT-=DT;
@@ -307,6 +310,7 @@ export class Tur{
    if(Math.cos(vinkel)<-.35)this.inv+=DT;else{if(this.inv>(b.g<8?1.6:.9))this.reddet={s:this.inv,t:0};this.inv=0}
    if(this.reddet)this.reddet.t+=DT}
   else if(this.luft>0){
+   if(this.K.steiler&&this.luft>.3&&hb.k>0&&!hf.k)this.landT=1.4;
    this.rundt(this.ytter-this.ref);const n=this.nB+this.nF,begge=this.nB>0&&this.nF>0,red=this.reddet&&this.reddet.t<(b.g<8?1.3:.8)?this.reddet.s:0;
    if(this.luft>.12&&(n||red||this.luft>terskel)){this.vent={luft:this.luft,n,fram:this.nF>this.nB,veksel:begge,red,t:0,begge:0};
      // Lander du et triks på bare ett hjulpar, er super- eller megakombo i spill
@@ -327,7 +331,7 @@ export class Tur{
    const nese=vinkel-Math.atan(this.T.helning(p.x)),type=bak&&nese>.1?'bak':fram&&nese<-.1?'fram':'';
    if(type&&v.x>1.5&&!this.tak){if(H&&H.type===type){H.m+=v.x*DT;H.pause=0}else if(!H||H.pause>.12)this.hj={type,m:0,pause:0}}
    else if(H)H.pause+=DT;
-   const h=this.hj;if(h&&h.pause>(this.steil>0?.6:.3)){this.hj=null;if(!this.tak)this.hjulferdig(h)}
+   const h=this.hj;if(h&&h.pause>(this.K.steiler?.45:.3)){this.hj=null;if(!this.tak)this.hjulferdig(h)}
   }else this.hj=null;
   const S=this.sup;
   if(S){S.t+=DT;const annet=S.type==='bak'?hf.k>0:hb.k>0;S.m+=Math.max(0,v.x)*DT;S.opp=naa?0:S.opp+DT; // et lite sprett er lov, så lenge de andre hjulene ikke treffer
