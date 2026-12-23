@@ -93,12 +93,15 @@ a{color:inherit;text-decoration:none}
 #velger button{display:grid;place-items:center;min-height:56px}#velger svg{width:24px;fill:none;stroke:var(--gul);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#velger>div{padding:7px 0 7px;line-height:1.15}#velger b{display:block;font-size:18px;font-weight:800}#velger span{display:block;font-size:13px;color:var(--dus)}
 #kjP{display:flex;gap:5px;justify-content:center;margin-top:5px}#kjP i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8d969f}#kjP .har{background:#8d969f}#kjP .na{background:var(--gul);box-shadow:none}
 .skilt .om{display:none}@media (orientation:landscape){.skilt[aria-pressed=true] .om{display:block;margin-top:2px}}
+#kraft{position:absolute;left:var(--l);top:calc(var(--t) + 62px);display:grid;gap:6px}#kraft>div{width:44px;height:44px;background:var(--sort);border-radius:8px;box-shadow:0 0 0 1px #ffffff40;display:grid;place-items:center;padding-bottom:6px;position:relative;overflow:hidden}#kraft svg{width:25px;height:25px}#kraft b{color:var(--gul);font-size:20px;font-weight:900;line-height:1;padding-top:5px}#kraft i{position:absolute;left:0;bottom:0;width:100%;height:5px;background:var(--gul);transform-origin:0 0}#kraft .snart{animation:blink .4s steps(2,jump-none) infinite}
+@media (orientation:portrait){#kraft{top:calc(var(--t) + 108px)}}
+#pop .k-magnet{background:#c4291f}#pop .k-ballong{background:#c22b6b}#pop .k-skjold{background:#0b6f96}#pop .k-dobbel{background:var(--gul);color:var(--sort)}
 #pop .boost{background:#0b5d78;color:#fff;font-size:22px;font-weight:900}#toppKn{pointer-events:auto;background:var(--sort);border-radius:8px;min-height:44px;padding:3px 14px 0;font-weight:800;box-shadow:0 0 0 1px #ffffff40}
 #tL{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px;font-weight:700}#tL th{text-align:right;font-size:13px;font-weight:600}#tL td{text-align:right;padding:6px 0 3px;border-top:2px solid #14161a40}#tL td:first-child{text-align:left}#tL tr:nth-child(2) td{font-weight:900;font-size:18px}.plate #tLukk{width:100%}#tP{font-size:14px!important}
 .penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
 #test{display:inline-block;background:var(--rod);font-size:12px;font-weight:700;padding:3px 9px 1px;border-radius:5px;pointer-events:none}
 #feil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px}
-@media (prefers-reduced-motion:reduce){.tank.lav{animation:none}#pop div{animation:none}}
+@media (prefers-reduced-motion:reduce){.tank.lav,#kraft .snart{animation:none}#pop div{animation:none}}
 </style></head><body>
 <canvas id="lerret" aria-label="Spillet"></canvas>
 
@@ -114,14 +117,15 @@ a{color:inherit;text-decoration:none}
  <div class="hud"><div class="meter"><span id="m">0 m</span><small id="rek"></small></div>
   <div class="tank" id="tank" role="img" aria-label="Drivstoff"><svg viewBox="0 0 17 20"><path d="M1 2q0-2 2-2h5q2 0 2 2v7h1q2 0 2 2v4q0 1 .8 1t.8-1V8L12 5.500l1.200-1.300L16.300 7q.7.700.7 1.700V15q0 2.700-2.300 2.700T12.300 15v-4H10v9H1zm2 1v4h5V3z"/></svg><div><i id="bensin"></i></div></div>
   <div class="hoy"><div class="penger" id="turkr">0 kr</div><button id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button></div></div>
+ <div id="kraft"><div id="k-magnet" hidden aria-label="Magnet"><svg viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4" fill="none" stroke="#ff5a4a" stroke-width="4.600"/><path d="M2.700 3h4.600v4H2.700zM16.700 3h4.600v4h-4.600z" fill="#fff"/></svg><i></i></div><div id="k-ballong" hidden aria-label="Ballonger"><svg viewBox="0 0 24 24"><path d="M12 16v7" stroke="#fff" stroke-width="1.600"/><ellipse cx="12" cy="9" rx="7" ry="8" fill="#ff5d9e"/><path d="M10 18l2-2.500 2 2.500z" fill="#ff5d9e"/></svg><i></i></div><div id="k-skjold" hidden aria-label="Skjold"><svg viewBox="0 0 24 24"><path d="M12 1.500c3 2 6 2.500 9 2.500 0 9-3 15-9 18.500C6 19 3 13 3 4c3 0 6-.5 9-2.500z" fill="#3fc7e8"/><path d="M12 6v11M7.500 10h9" stroke="#fff" stroke-width="2.600"/></svg><i></i></div><div id="k-dobbel" hidden aria-label="Dobbel trikspenge"><b>×2</b><i></i></div></div>
  <div id="midt"><div id="kombo" hidden><span id="ktx"></span><b id="kx"></b><i><u id="kbar"></u></i></div><div id="pop" role="status"></div></div>
  <div class="pedal rot" id="pV"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 27a15 15 0 1 0 6-14"/><path d="M19 4l-5 10 11 3"/></svg>Bakover</div><div class="pedal rot" id="pH"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 27a15 15 0 1 0 6-14"/><path d="M19 4l-5 10 11 3"/></svg>Framover</div>
  <div class="pedal" id="pB">Brems</div><div class="pedal" id="pG">Gass</div>
 </section>
 
-<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>På PC: pil opp gir gass, pil ned bremser, venstre og høyre vipper bilen. W, A, S og D virker også. Gjør et nytt triks før kombolinja er tom, så ganges pengene opp til fem ganger. Land et triks på bakhjulene for superkombo, eller på forhjulene for megakombo.</p><div class="rad"><button class="sek" id="avslutt">Avslutt</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p>På PC: pil opp gir gass, pil ned bremser, venstre og høyre vipper bilen. W, A, S og D virker også. Gjør et nytt triks før kombolinja er tom, så ganges pengene opp til fem ganger. Land et triks på bakhjulene for superkombo, eller på forhjulene for megakombo. Har du skjold, kan du smelle i taket med vilje.</p><div class="rad"><button class="sek" id="avslutt">Avslutt</button><button class="gronn" id="fortsett">Fortsett</button></div><button id="lyd"></button></div></section>
 
 <section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button class="sek" id="tilG">Garasjen</button><button class="gronn" id="igjen">Kjør igjen</button></div></div></section>
 <section id="topp" class="lag ark" hidden><div class="plate"><h2 id="tH"></h2><table id="tL"></table><p id="tP"></p><button class="gronn" id="tLukk">Lukk</button></div></section>
-<script src="spill.js?v=8" defer></script>
+<script src="spill.js?v=9" defer></script>
 </body></html>
