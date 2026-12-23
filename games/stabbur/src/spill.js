@@ -3,8 +3,9 @@ import {Spill,RUTER} from './motor.js';
 import {Bot} from './bot.js';
 import {Bilde,FARGE} from './bilde.js';
 import {STEDER} from './steder.js';
+import {Musikk,tempo} from './musikk.js';
 const $=i=>document.getElementById(i),KEY='stabbur1',tall=n=>Math.round(n).toLocaleString('nb-NO').replace(/[\s\u00a0\u202f]/g,'\u00a0'),tid=t=>{const m=t/60|0,s=t-m*60;return m+':'+(s<10?'0':'')+(Math.floor(s*10)/10).toFixed(1).replace('.',',')};
-let L={lyd:1,modus:'maraton',niv:1,hint:0,topp:{maraton:[],sprint:[]},lagret:null};
+let L={lyd:1,mus:1,modus:'maraton',niv:1,hint:0,topp:{maraton:[],sprint:[]},lagret:null};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.topp)L={...L,...o,topp:{...L.topp,...o.topp}}}catch(e){}
 const lagre=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
 const rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -12,8 +13,10 @@ let bilde;try{bilde=new Bilde($('lerret'),rolig)}catch(e){$('feil').hidden=false
 let modus='meny',s=null,demo=null,bot=new Bot(.13),nedtelling=0,sist=0,demoVent=0,vist={};
 
 // Lyd: korte tretoner laget i nettleseren
-let A=null,ut=null,stoy=null;
-function lydPaa(){if(!L.lyd)return;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();ut=A.createDynamicsCompressor();const g=A.createGain();g.gain.value=.55;ut.connect(g).connect(A.destination);stoy=A.createBuffer(1,A.sampleRate*.3,A.sampleRate);const d=stoy.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/A.sampleRate*22)}if(A.state==='suspended')A.resume()}catch(e){}}
+let A=null,ut=null,stoy=null,mu=null;
+function lydPaa(){if(!L.lyd&&!L.mus)return;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();ut=A.createDynamicsCompressor();const g=A.createGain();g.gain.value=.55;ut.connect(g).connect(A.destination);stoy=A.createBuffer(1,A.sampleRate*.3,A.sampleRate);const d=stoy.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/A.sampleRate*22)}if(A.state==='suspended')A.resume()}catch(e){}}
+// Musikken går bare mens du spiller, og tempoet følger nivået
+function musikk(fraStart){if(!L.mus||!A||modus!=='spill'||!s||s.slutt)return mu?.stopp();try{mu||(mu=new Musikk(A,ut));mu.bpm=tempo(s.niv,s.modus==='sprint');mu.start(fraStart)}catch(e){}}
 function tone(f,l,v,type='triangle',naar=0,til=0){if(!A||!L.lyd)return;const t=A.currentTime+naar,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(til)o.frequency.exponentialRampToValueAtTime(til,t+l);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(ut);o.start(t);o.stop(t+l+.02)}
 function dunk(f,v,k=900){if(!A||!L.lyd)return;const t=A.currentTime,b=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();b.buffer=stoy;fl.type='lowpass';fl.frequency.value=k;g.gain.value=v;b.connect(fl).connect(g).connect(ut);b.start(t);tone(f,.13,v,'sine',0,f*.6)}
 const SKALA=[392,440,494,587,659,784,880,988,1175,1319];
@@ -41,14 +44,15 @@ function hendelser(sp,ekte){for(const e of sp.ut){bilde.hendelse(e);if(!ekte)con
   if(e.type==='ny'){drar&&(drar.brukt=true)}
   if(e.type==='slipp')rist(12);
   if(e.type==='rens'){rist(e.n===4?[25,30,45]:20);const n=e.tv?(e.tv===1?'Liten T-vri':'T-vri')+(e.n?' '+NAVN[e.n].toLowerCase():''):NAVN[e.n];pop(`${n}<em>+${tall(e.po)}</em>`,e.n===4||e.tv&&e.n?'stor':'');if(e.tomt)pop('Tomt stabbur!','stor');if(e.kombo>0||e.b2b)pop([e.kombo>0?`Kombo ×${e.kombo+1}`:'',e.b2b?'Stor på rad ×1,5':''].filter(Boolean).join(', '))}
-  if(e.type==='nivaa'){pop(`Nivå ${e.niv}: ${STEDER[stedNr(e.niv)].navn}`,'nytt');bilde.settSted(stedNr(e.niv))}
-  if(e.type==='slutt'){L.lagret=null;lagre();rist(60);const sp0=s;setTimeout(()=>{if(s===sp0&&modus==='spill')ferdig()},e.h==='maal'?500:1300)}}sp.ut.length=0}
+  if(e.type==='nivaa'){pop(`Nivå ${e.niv}: ${STEDER[stedNr(e.niv)].navn}`,'nytt');bilde.settSted(stedNr(e.niv));if(mu)mu.bpm=tempo(e.niv,false)}
+  if(e.type==='slutt'){mu?.stopp(.25);L.lagret=null;lagre();rist(60);const sp0=s;setTimeout(()=>{if(s===sp0&&modus==='spill')ferdig()},e.h==='maal'?500:1300)}}sp.ut.length=0}
 
-function start(fra){lydPaa();s=fra||new Spill(L.modus,L.modus==='maraton'?L.niv:1);L.lagret=null;modus='spill';slippAlt();bilde.nytt();bilde.settSted(stedNr(s.niv));$('pop').textContent='';oppdaterHud(true);vis('spill');nedtelling=fra?1.5:0;$('hint').hidden=!!(fra||L.hint>1||!matchMedia('(pointer:coarse)').matches);if(!$('hint').hidden){L.hint++;nedtelling=0}lagre();document.activeElement?.blur()}
-function meny(){modus='meny';slippAlt();s=null;demo=null;bilde.nytt();menyTekst();vis('meny');maalFelt()}
+function start(fra){lydPaa();s=fra||new Spill(L.modus,L.modus==='maraton'?L.niv:1);L.lagret=null;modus='spill';slippAlt();bilde.nytt();bilde.settSted(stedNr(s.niv));$('pop').textContent='';oppdaterHud(true);vis('spill');nedtelling=fra?1.5:0;$('hint').hidden=!!(fra||L.hint>1||!matchMedia('(pointer:coarse)').matches);if(!$('hint').hidden){L.hint++;nedtelling=0}lagre();document.activeElement?.blur();musikk(true)}
+function meny(){modus='meny';mu?.stopp();slippAlt();s=null;demo=null;bilde.nytt();menyTekst();vis('meny');maalFelt()}
 function menyTekst(){for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===L.modus);$('niva').hidden=L.modus!=='maraton';$('nT').textContent='Start på nivå '+L.niv;$('nS').textContent=STEDER[stedNr(L.niv)].navn;$('nN').disabled=L.niv<2;$('nO').disabled=L.niv>19;const g=L.lagret;$('forts').hidden=!g;if(g)$('forts').textContent=g.modus==='sprint'?`Fortsett, ${Math.max(0,40-g.linjer)} linjer igjen`:`Fortsett med ${tall(g.poeng)} poeng`;bilde.settSted(L.modus==='maraton'?stedNr(L.niv):0);lagre();maalFelt()}
-function pause(){if(modus!=='spill'||!s||s.slutt)return;modus='pause';slippAlt();L.lagret=s.lagre();lagre();$('pT').textContent=s.modus==='sprint'?`${Math.max(0,40-s.linjer)} linjer igjen, ${tid(s.t)}`:`${tall(s.poeng)} poeng, ${s.linjer} linjer`;$('lyd').textContent=L.lyd?'Slå av lyden':'Slå på lyden';vis('spill','stopp');$('pForts').focus({preventScroll:true})}
-function fortsett(){lydPaa();modus='spill';nedtelling=1.5;L.lagret=null;lagre();vis('spill');document.activeElement?.blur()}
+function pause(){if(modus!=='spill'||!s||s.slutt)return;modus='pause';mu?.stopp();slippAlt();L.lagret=s.lagre();lagre();$('pT').textContent=s.modus==='sprint'?`${Math.max(0,40-s.linjer)} linjer igjen, ${tid(s.t)}`:`${tall(s.poeng)} poeng, ${s.linjer} linjer`;lydTekst();vis('spill','stopp');$('pForts').focus({preventScroll:true})}
+function fortsett(){lydPaa();modus='spill';nedtelling=1.5;L.lagret=null;lagre();vis('spill');document.activeElement?.blur();musikk()}
+const lydTekst=()=>{$('mus').setAttribute('aria-pressed',!!L.mus);$('lyd').setAttribute('aria-pressed',!!L.lyd)};
 function ferdig(){modus='slutt';slippAlt();const sp=s.modus==='sprint',l=L.topp[s.modus],r={p:s.poeng,l:s.linjer,n:s.niv,t:s.t,d:Date.now()};let plass=0,gml=l[0];
  if(sp?s.slutt==='maal':s.poeng>0){l.push(r);l.sort(sp?(a,b)=>a.t-b.t:(a,b)=>b.p-a.p);l.length=Math.min(5,l.length);plass=l.indexOf(r)+1}lagre();
  $('sH').textContent=s.slutt==='maal'?'40 linjer er i hus!':'Stabburet er fullt';$('sP').textContent=plass===1&&gml?'Ny rekord!':plass===1?'Første plass på topplista.':plass?`Nummer ${plass} på topplista.`:sp&&s.slutt!=='maal'?`${Math.max(0,40-s.linjer)} linjer igjen.`:gml?`Rekorden er ${tall(gml.p)}.`:'';
@@ -79,7 +83,7 @@ addEventListener('keydown',e=>{const k=TAST[e.code];if(modus==='spill'&&k){e.pre
 addEventListener('keyup',e=>opp(e.code));addEventListener('blur',()=>{slippAlt()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('pagehide',pause);
 $('start').onclick=()=>start();$('forts').onclick=()=>{try{start(Spill.last(L.lagret))}catch(e){L.lagret=null;menyTekst()}};$('pause').onclick=pause;$('pause').addEventListener('pointerup',e=>{e.preventDefault();pause()});$('pForts').onclick=fortsett;$('pMeny').onclick=meny;$('sMeny').onclick=meny;$('sIgjen').onclick=()=>{L.modus=s.modus;start()};$('visT').onclick=visTopp;$('tLukk').onclick=()=>vis('meny');
-$('lyd').onclick=()=>{L.lyd=L.lyd?0:1;lagre();lydPaa();$('lyd').textContent=L.lyd?'Slå av lyden':'Slå på lyden'};
+$('lyd').onclick=()=>{L.lyd=L.lyd?0:1;lagre();lydPaa();lydTekst()};$('mus').onclick=()=>{L.mus=L.mus?0:1;lagre();lydPaa();lydTekst()};
 for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>{L.modus=b.dataset.m;menyTekst()};$('nN').onclick=()=>{L.niv=Math.max(1,L.niv-1);menyTekst()};$('nO').onclick=()=>{L.niv=Math.min(20,L.niv+1);menyTekst()};
 const str=()=>{bilde.storrelse();if(s)oppdaterHud(true);maalFelt(true)};addEventListener('resize',str);
 
@@ -89,4 +93,4 @@ function frem(dt){if(modus==='spill'&&s){if(nedtelling>0){nedtelling-=dt;$('nedt
 const tegn=dt=>bilde.tegn(dt,modus==='meny'?demo:s);
 function runde(t){requestAnimationFrame(runde);if(window.__stopp)return;const dt=Math.min(.05,Math.max(0,(t-sist)/1000));sist=t;frem(dt);tegn(dt)}
 modus='meny';bilde.storrelse();menyTekst();vis('meny');maalFelt(true);requestAnimationFrame(t=>{sist=t;runde(t)});
-window.stabbur={L,frem,tegn,bilde,ned,opp,start,get s(){return s},get modus(){return modus},Bot,Spill};
+window.stabbur={L,Musikk,get mu(){return mu},frem,tegn,bilde,ned,opp,start,get s(){return s},get modus(){return modus},Bot,Spill};

@@ -95,10 +95,10 @@ h1,h2,p{margin:0}a{color:inherit;text-decoration:none}
 .plate h2{font-size:31px;font-weight:900;line-height:1.05;letter-spacing:-.01em}.plate p{margin:5px 0 0}
 .plate dl{margin:14px 0 18px;display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:17px}.plate dd{margin:0;text-align:right;font-weight:800}.plate .sum{border-bottom:3px solid;font-weight:900;font-size:25px;padding-bottom:3px;margin-bottom:5px}
 .rad{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}.rad .gronn,.rad .sek{min-height:56px;font-size:19px;padding-inline:10px}
-.lenke{display:block;width:100%;min-height:46px;font-weight:700;text-decoration:underline;text-underline-offset:3px}#lyd{margin:6px 0 -12px}
+.lenke{display:block;width:100%;min-height:46px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.brytere{display:grid;margin:14px 0 -8px;border-top:2px solid #14161a40}.bryter{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:800;font-size:17px;text-align:left}.bryter i{width:50px;height:28px;border-radius:14px;background:#14161a4d;position:relative;margin-bottom:3px}.bryter i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .12s}.bryter[aria-pressed=true] i{background:var(--gronn)}.bryter[aria-pressed=true] i::after{transform:translateX(22px)}
 table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-weight:700}th{text-align:right;font-size:13.5px;font-weight:600}td{text-align:right;padding:7px 0 4px;border-top:2px solid #14161a40}td:first-child,th:first-child{text-align:left}tr:nth-child(2) td{font-weight:900;font-size:19px}
 .plate h3{margin:16px 0 0;font-size:19px;font-weight:900}#topp .sek{width:100%}
-@media (orientation:landscape) and (max-height:520px){.plate{padding:19px 24px 17px;width:min(520px,100%)}.plate h2{font-size:25px}.plate dl{margin:8px 0 8px;font-size:15px;row-gap:0}.plate .sum{font-size:20px}.rad{margin-top:10px}.rad .gronn,.rad .sek{min-height:48px}}
+@media (orientation:landscape) and (max-height:520px){.brytere{grid-template-columns:1fr 1fr;gap:26px;margin-top:8px}.plate{padding:19px 24px 17px;width:min(520px,100%)}.plate h2{font-size:25px}.plate dl{margin:8px 0 8px;font-size:15px;row-gap:0}.plate .sum{font-size:20px}.rad{margin-top:10px}.rad .gronn,.rad .sek{min-height:48px}}
 @media (prefers-reduced-motion:reduce){:root{transition:none}#pop div{animation-timing-function:steps(1)}}
 #feil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px;background:#22262b}
 </style></head><body>
@@ -124,9 +124,9 @@ table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-weight:700}th{t
  <div id="pop" aria-live="polite"></div><div id="nedt" hidden></div>
  <div id="hint" class="boks" hidden>Dra sidelengs for å flytte.<br>Trykk for å vri.<br>Sveip ned for å slippe.<br>Sveip opp for å holde.</div>
 </section>
-<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p id="pT"></p><div class="rad"><button id="pMeny" class="sek">Meny</button><button id="pForts" class="gronn">Fortsett</button></div><button id="lyd" class="lenke"></button></div></section>
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p id="pT"></p><div class="rad"><button id="pMeny" class="sek">Meny</button><button id="pForts" class="gronn">Fortsett</button></div><div class="brytere"><button id="mus" class="bryter">Musikk<i></i></button><button id="lyd" class="bryter">Lydeffekter<i></i></button></div></div></section>
 <section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button id="sMeny" class="sek">Meny</button><button id="sIgjen" class="gronn">Spill igjen</button></div></div></section>
 <section id="topp" class="lag ark" hidden><div class="plate"><h2>Toppliste</h2><div id="tL"></div><button id="tLukk" class="sek">Lukk</button></div></section>
 <div id="feil" hidden>Spillet trenger WebGL, og det er slått av i denne nettleseren.</div>
-<script src="spill.js?v=1"></script>
+<script src="spill.js?v=2"></script>
 </body></html>
