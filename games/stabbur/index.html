@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Stabbur</title>
+<meta name="description" content="Stable klossene i stabburet. Fulle rader ryddes, og farten øker for hvert nivå.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#4aa9de">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 13 16 3l15 10z' fill='%236f9a3e'/%3E%3Cpath d='M5 13h22v16H5z' fill='%232a2420'/%3E%3Cpath d='M7 22h12v5H7z' fill='%23dc2a36'/%3E%3Cpath d='M19 16h6v11h-6z' fill='%23ffcf1a'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Overpass;font-display:swap;font-weight:100 900;src:url(fonts/overpass-latin.woff2) format("woff2")}
+@property --h1{syntax:"<color>";inherits:true;initial-value:#4aa9de}@property --h2{syntax:"<color>";inherits:true;initial-value:#d5eef4}
+:root{color-scheme:dark;--gul:#ffcf1a;--sort:#14161a;--gronn:#006b47;--rod:#d3222f;--asfalt:#24282d;--asfalt2:#31363d;--dus:#c3cad1;--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--b:max(10px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top));transition:--h1 1s,--h2 1s}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;color:#fff;font:600 16px/1.3 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{background:linear-gradient(var(--h1),var(--h2) 58%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #7fd8ff;outline-offset:2px}
+[hidden]{display:none!important}
+#lerret{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lag{position:fixed;inset:0;padding:var(--t) var(--r) var(--b) var(--l)}
+h1,h2,p{margin:0}a{color:inherit;text-decoration:none}
+.boks{background:var(--sort);border-radius:8px;box-shadow:0 0 0 1px #ffffff40}
+.gronn{background:var(--gronn);color:#fff;border-radius:10px;box-shadow:inset 0 0 0 3px var(--gronn),inset 0 0 0 5.5px #fff;min-height:60px;padding:6px 22px 2px;font-size:23px;font-weight:800}
+.gronn:active,.sek:active{transform:translateY(1px)}
+.sek{background:var(--sort);color:#fff;border-radius:10px;font-weight:800;font-size:17px;min-height:48px;padding:4px 14px 0}
+
+/* Meny */
+#meny{display:grid;grid-template:"topp" auto "fri" minmax(0,1fr) "valg" auto/minmax(0,1fr);gap:8px;justify-items:center}
+.topp{grid-area:topp;justify-self:stretch;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.02em;text-shadow:0 2px 6px #0007;flex:1}
+.logo svg{width:36px;height:34px}.logo b{font-weight:900;padding-top:.12em}
+.topp a{padding:11px 13px 7px;line-height:1.1;font-weight:800;font-size:15px}
+#mfelt{grid-area:fri;width:100%;height:100%}
+#valg{grid-area:valg;width:min(440px,100%);display:grid;gap:9px}
+.moduser{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.skilt{text-align:left;color:var(--sort);background:#d9dde0;border-radius:10px;box-shadow:inset 0 0 0 2.5px #d9dde0,inset 0 0 0 5px #5c646c;padding:11px 14px 8px;line-height:1.15}
+.skilt b{display:block;font-weight:900;font-size:20px}.skilt span{font-size:13.5px}
+.skilt[aria-pressed=true]{background:var(--gul);box-shadow:inset 0 0 0 2.5px var(--gul),inset 0 0 0 5px var(--sort),0 0 0 3px #fff}
+#niva{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;line-height:1.15;min-height:54px}
+#niva svg,.kn svg,#pause svg{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#niva button{display:grid;place-items:center;height:54px;color:var(--gul)}#niva button:disabled{color:#5c646c}#niva svg{width:24px}#niva div{padding-top:5px}
+#niva b{display:block;font-weight:800;font-size:18px}#niva span{font-size:13.5px;color:var(--dus)}
+.to{display:grid;grid-template-columns:auto 1fr;gap:9px}.to .sek{min-height:60px}
+#forts{width:100%}
+
+/* Spill */
+#spill{display:grid;gap:8px;touch-action:none;--kc:26px}
+#spill>*,#side>*{position:relative;z-index:1}
+#spill>#soner{position:absolute;inset:0;z-index:0;touch-action:none}
+#felt{grid-area:felt;pointer-events:none}
+#poeng{grid-area:poeng;justify-self:start;background:var(--gul);color:var(--sort);border-radius:8px;box-shadow:inset 0 0 0 2px var(--gul),inset 0 0 0 4px var(--sort);padding:10px 13px 6px;line-height:1;font-size:25px;font-weight:900;white-space:nowrap;pointer-events:none}
+#poeng small{display:block;font-size:13px;font-weight:700;margin-top:3px}
+#pause{grid-area:pause;justify-self:end;width:48px;height:48px;display:grid;place-items:center}#pause svg{width:22px;stroke-width:4.4}
+#side{grid-area:side;display:flex;flex-direction:column;gap:8px}
+#holdB,#nesteB,#tall{text-align:center;padding:7px 5px;font-size:13.5px;font-weight:700;line-height:1.1;color:var(--dus)}
+#holdB{display:block}#holdB svg,#nesteB svg{display:block;margin:5px auto 2px;width:var(--sw,56px);height:var(--sh,30px)}
+#holdB.brukt svg{opacity:.35}#nesteB svg{margin-top:9px}#nesteB svg:first-of-type{--sw:62px;--sh:34px;margin-top:5px}#nesteB svg:not(:first-of-type){--sw:48px;--sh:26px}
+#tall dl{margin:0}#tall dt{margin-top:7px}#tall dt:first-child{margin-top:0}#tall dd{margin:1px 0 0;color:#fff;font-weight:900;font-size:21px;line-height:1.1}
+#side>:not(#holdB){pointer-events:none}
+#kV,#kH{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#kV{grid-area:kv}#kH{grid-area:kh}
+.kn{height:clamp(62px,10.5dvh,84px);border-radius:12px;background:#14161ac4;border:2.5px solid #ffffffd0;display:grid;place-items:center;touch-action:none}
+.kn svg{width:31px;height:31px}.kn.ned{background:var(--gul);color:var(--sort);border-color:var(--sort);transform:scale(.95)}
+#taster{display:none}
+#spill{grid-template:"poeng poeng pause" auto "felt felt side" minmax(0,1fr) "kv kh kh" auto/minmax(0,1fr) minmax(0,calc(50% - 88px)) 80px;column-gap:6px}
+@media (orientation:portrait) and (max-height:620px){#nesteB svg:nth-of-type(n+3){display:none}#tall dd{font-size:18px}}
+@media (orientation:portrait) and (min-width:600px){#spill{--p:max(0px,calc(50vw - 300px));padding-inline:max(var(--l),var(--p))}}
+@media (orientation:landscape){
+ #meny{grid-template:"topp topp" auto "valg fri" minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr);padding-inline:max(var(--l),calc(50vw - 520px))}#valg{align-self:end}#mfelt{margin-top:-46px;height:calc(100% + 46px)}
+ #side{display:contents}
+ #spill{--bw:calc((100dvh - 20px)*.565);grid-template:"hold poeng felt neste pause" auto "tall tall felt neste ." minmax(0,1fr) "kv kv felt kh kh" auto/88px minmax(0,1fr) var(--bw) minmax(0,1fr) 48px}
+ #holdB{grid-area:hold;align-self:start}#nesteB{grid-area:neste;justify-self:start;align-self:start;min-width:84px}#tall{grid-area:tall;justify-self:start;align-self:start;min-width:88px}
+ #nesteB svg:nth-of-type(n+4){display:block}#tall dl{display:block}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #meny{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.logo{font-size:25px}#valg{gap:7px}.skilt{padding:8px 12px 5px}.skilt b{font-size:18px}.gronn,.to .sek{min-height:50px}#niva,#niva button{min-height:46px;height:46px}
+ #spill{grid-template-rows:auto minmax(0,1fr) auto}#nesteB{display:flex;align-items:center;gap:8px;padding:6px 10px}#nesteB svg,#nesteB svg:first-of-type{margin:0}#nesteB svg:nth-of-type(n+4){display:none}
+ #tall{padding:7px 12px}#tall dl{display:flex;gap:16px}#tall dt{margin:0}.kn{height:min(25dvh,96px)}
+ #nesteB>span{display:none}
+}
+@media (orientation:landscape) and (max-width:700px){#nesteB svg:nth-of-type(n+3){display:none}#poeng{font-size:20px}}
+@media (min-height:521px) and (orientation:landscape){
+ #spill{padding:24px max(24px,calc(50vw - 620px));gap:14px}#poeng{font-size:32px;padding:14px 18px 9px}#spill{grid-template-columns:120px minmax(0,1fr) calc((100dvh - 48px)*.565) minmax(0,1fr) 48px}
+ #holdB,#nesteB,#tall{font-size:15px;padding:12px 14px}#holdB svg,#nesteB svg:first-of-type{--sw:84px;--sh:46px}#nesteB svg:not(:first-of-type){--sw:66px;--sh:36px}#tall dd{font-size:28px}#tall{min-width:120px}
+}
+@media (hover:hover) and (pointer:fine){#kV,#kH{display:none}#taster{display:grid;grid-area:kv;justify-self:start;align-self:end;grid-template-columns:auto auto;gap:3px 14px;padding:14px 16px 10px;font-size:14.5px;line-height:1.35}#taster b{font-weight:800;color:var(--gul)}}
+@media (hover:hover) and (pointer:fine) and (max-height:520px),(hover:hover) and (pointer:fine) and (orientation:portrait){#taster{display:none}}
+#pop{position:fixed;left:0;top:0;width:0;display:grid;justify-items:center;gap:5px;pointer-events:none;z-index:2}
+#pop div{background:var(--sort);border-radius:8px;padding:8px 14px 5px;font-weight:800;font-size:18px;line-height:1.1;white-space:nowrap;text-align:center;animation:opp 1.4s both}#pop em{font-style:normal;color:var(--gul);margin-left:8px}
+#pop .stor{background:var(--gul);font-size:25px;font-weight:900;color:var(--sort);padding:12px 18px 7px;box-shadow:inset 0 0 0 2px var(--gul),inset 0 0 0 4px var(--sort)}#pop .stor em{color:var(--rod)}#pop .nytt{background:var(--gronn);font-size:21px;box-shadow:inset 0 0 0 2px var(--gronn),inset 0 0 0 4px #fff;padding:11px 18px 7px}
+@keyframes opp{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:none}78%{opacity:1}to{opacity:0}}
+#nedt{position:fixed;left:0;top:0;transform:translate(-50%,-50%);font-size:110px;font-weight:900;line-height:1;color:var(--gul);text-shadow:0 4px 0 var(--sort),0 0 22px #000;pointer-events:none;z-index:2}
+#hint{position:fixed;left:0;top:0;transform:translate(-50%,-50%);width:max-content;max-width:min(270px,70vw);padding:13px 16px 10px;text-align:left;font-size:15px;line-height:1.45;pointer-events:none;z-index:2}
+
+/* Ark */
+.ark{background:#14161a8c;display:grid;place-items:center;overflow:auto;z-index:3}
+.plate{background:var(--gul);color:var(--sort);border-radius:18px;box-shadow:inset 0 0 0 5px var(--gul),inset 0 0 0 9px var(--sort);padding:27px 28px 24px;width:min(420px,100%)}
+.plate h2{font-size:31px;font-weight:900;line-height:1.05;letter-spacing:-.01em}.plate p{margin:5px 0 0}
+.plate dl{margin:14px 0 18px;display:grid;grid-template-columns:1fr auto;row-gap:2px;font-size:17px}.plate dd{margin:0;text-align:right;font-weight:800}.plate .sum{border-bottom:3px solid;font-weight:900;font-size:25px;padding-bottom:3px;margin-bottom:5px}
+.rad{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}.rad .gronn,.rad .sek{min-height:56px;font-size:19px;padding-inline:10px}
+.lenke{display:block;width:100%;min-height:46px;font-weight:700;text-decoration:underline;text-underline-offset:3px}#lyd{margin:6px 0 -12px}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-weight:700}th{text-align:right;font-size:13.5px;font-weight:600}td{text-align:right;padding:7px 0 4px;border-top:2px solid #14161a40}td:first-child,th:first-child{text-align:left}tr:nth-child(2) td{font-weight:900;font-size:19px}
+.plate h3{margin:16px 0 0;font-size:19px;font-weight:900}#topp .sek{width:100%}
+@media (orientation:landscape) and (max-height:520px){.plate{padding:19px 24px 17px;width:min(520px,100%)}.plate h2{font-size:25px}.plate dl{margin:8px 0 8px;font-size:15px;row-gap:0}.plate .sum{font-size:20px}.rad{margin-top:10px}.rad .gronn,.rad .sek{min-height:48px}}
+@media (prefers-reduced-motion:reduce){:root{transition:none}#pop div{animation-timing-function:steps(1)}}
+#feil{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:18px;background:#22262b}
+</style></head><body>
+<canvas id="lerret" aria-hidden="true"></canvas>
+<main id="meny" class="lag">
+ <div class="topp"><h1 class="logo"><svg viewBox="0 0 36 34" aria-hidden="true"><path d="M1 14 18 2l17 12z" fill="#7fb04a" stroke="#14161a" stroke-width="2" stroke-linejoin="round"/><path d="M5 14h26v18H5z" fill="#2a2420" stroke="#14161a" stroke-width="2"/><path d="M8 24h7v-7h6v7h-6v6H8z" fill="#dc2a36"/><path d="M15 24h13v6H15z" fill="#ffcf1a"/><path d="M22 17h6v7h-6z" fill="#2374d6"/></svg><b>Stabbur</b></h1><a class="boks" href="../../#games">Alle spill</a></div>
+ <div id="mfelt"></div>
+ <div id="valg">
+  <button id="forts" class="sek" hidden></button>
+  <div class="moduser" role="group" aria-label="Spilltype"><button class="skilt" data-m="maraton"><b>Maraton</b><span>Til det er fullt</span></button><button class="skilt" data-m="sprint"><b>40 linjer</b><span>Så fort du kan</span></button></div>
+  <div id="niva" class="boks"><button id="nN" aria-label="Lavere startnivå"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div aria-live="polite"><b id="nT"></b><span id="nS"></span></div><button id="nO" aria-label="Høyere startnivå"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="to"><button id="visT" class="sek">Toppliste</button><button id="start" class="gronn">Spill</button></div>
+ </div>
+</main>
+<section id="spill" class="lag" hidden aria-label="Spillet">
+ <div id="soner"></div><div id="felt"></div>
+ <div id="poeng"><span id="po">0</span><small id="hvor"></small></div>
+ <button id="pause" class="boks" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+ <div id="side"><button id="holdB" class="boks" aria-label="Hold brikken">Hold<span id="hS"></span></button><div id="nesteB" class="boks"><span>Neste</span></div><div id="tall" class="boks"><dl><dt id="t1n"></dt><dd id="t1"></dd><dt id="t2n"></dt><dd id="t2"></dd></dl></div></div>
+ <div id="kV"><button class="kn" data-k="v" aria-label="Venstre"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><button class="kn" data-k="h" aria-label="Høyre"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button><button class="kn" data-k="n" aria-label="Ned"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 13l7 7 7-7"/></svg></button></div>
+ <div id="kH"><button class="kn" data-k="s" aria-label="Slipp helt ned"><svg viewBox="0 0 24 24"><path d="M12 2v12M6 9l6 6 6-6M4 21h16"/></svg></button><button class="kn" data-k="r-" aria-label="Vri mot klokka"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.500 10a8 8 0 1 1 .3 5.500"/></svg></button><button class="kn" data-k="r+" aria-label="Vri med klokka"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M19.500 10a8 8 0 1 0-.3 5.500"/></svg></button></div>
+ <div id="taster" class="boks"><b>← →</b><span>Flytt</span><b>↑ eller X</b><span>Vri med klokka</span><b>Z</b><span>Vri mot klokka</span><b>↓</b><span>Ned</span><b>Mellomrom</b><span>Slipp helt ned</span><b>C</b><span>Hold</span><b>P</b><span>Pause</span></div>
+ <div id="pop" aria-live="polite"></div><div id="nedt" hidden></div>
+ <div id="hint" class="boks" hidden>Dra sidelengs for å flytte.<br>Trykk for å vri.<br>Sveip ned for å slippe.<br>Sveip opp for å holde.</div>
+</section>
+<section id="stopp" class="lag ark" hidden><div class="plate"><h2>Pause</h2><p id="pT"></p><div class="rad"><button id="pMeny" class="sek">Meny</button><button id="pForts" class="gronn">Fortsett</button></div><button id="lyd" class="lenke"></button></div></section>
+<section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button id="sMeny" class="sek">Meny</button><button id="sIgjen" class="gronn">Spill igjen</button></div></div></section>
+<section id="topp" class="lag ark" hidden><div class="plate"><h2>Toppliste</h2><div id="tL"></div><button id="tLukk" class="sek">Lukk</button></div></section>
+<div id="feil" hidden>Spillet trenger WebGL, og det er slått av i denne nettleseren.</div>
+<script src="spill.js?v=1"></script>
+</body></html>

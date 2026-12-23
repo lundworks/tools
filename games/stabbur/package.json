@@ -1,0 +1,1 @@
+{"name":"stabbur","private":true,"type":"module","scripts":{"bygg":"esbuild src/spill.js --bundle --minify --format=iife --target=es2021 --legal-comments=none --outfile=spill.js"},"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}
