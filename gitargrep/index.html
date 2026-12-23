@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Gitargrep</title>
+<meta name="description" content="Finn gitargrep raskt: alle vanlige akkorder sortert etter grunntone, med alle plassene på halsen, søk og lyd.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8ccbb3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238ccbb3'/%3E%3Cpath d='M6 7h20M6 7v19M12.700 7v19M19.300 7v19M26 7v19M6 13.500h20M6 20h20' stroke='%2313251e' stroke-width='1.700' fill='none'/%3E%3Cpath d='M5 6h22' stroke='%2313251e' stroke-width='3.500'/%3E%3Ccircle cx='12.700' cy='16.800' r='3.400' fill='%23cf2f27'/%3E%3Ccircle cx='19.300' cy='10.400' r='3.400' fill='%2313251e'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Schibsted;font-display:swap;font-weight:400 900;src:url(fonts/schibsted-grotesk.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#eaf3ee;--topp:#8ccbb3;--ink:#13251e;--dus:#4c6258;--linje:#b9cec4;--flate:#fff;--rod:#cf2f27;--rosen:#3b2119;--rosen2:#4a2b21;--perle:#f1ead8;--metall:#a9a598;--l:max(16px,env(safe-area-inset-left));--r:max(16px,env(safe-area-inset-right))}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101b17;--topp:#1d4a3b;--ink:#e9f3ed;--dus:#a3b8ae;--linje:#31463d;--flate:#1a2924;--rod:#e8493f}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 17px/1.4 Schibsted,system-ui,"Segoe UI Symbol",sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #2374d6;outline-offset:2px}[hidden]{display:none!important}
+header{background:var(--topp);padding:max(14px,env(safe-area-inset-top)) var(--r) 0 var(--l)}
+.inn{max-width:1180px;margin:0 auto}
+.tl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-size:32px;font-weight:850;letter-spacing:-.035em;line-height:1.1}
+.tl a{font-weight:600;font-size:15px;padding:10px 0;text-underline-offset:3px}
+#fast{position:sticky;top:0;z-index:3;background:var(--topp);padding:8px var(--r) 0 var(--l)}
+.sok{position:relative}
+#q{width:100%;height:52px;border:2px solid var(--ink);border-radius:8px;background:var(--flate);padding:0 48px 0 14px;font-size:18px;font-weight:550;appearance:none}#q::placeholder{color:var(--dus);font-weight:450;opacity:1}#q::-webkit-search-cancel-button{display:none}
+#tom{position:absolute;right:2px;top:2px;width:48px;height:48px;display:grid;place-items:center}#tom svg{width:18px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+/* Grunntonene ligger på en gitarhals */
+#toner{display:grid;grid-template-columns:repeat(12,1fr);margin:10px calc(-1*var(--r)) 0 calc(-1*var(--l));background:var(--rosen);position:relative;border-top:2px solid var(--ink);border-left:7px solid var(--perle)}
+#toner button{height:56px;color:var(--perle);font-weight:750;font-size:17px;line-height:1.05;border-right:2px solid var(--metall);position:relative}
+#toner small{display:block;font-weight:500;font-size:12px;opacity:.82;margin-top:2px}
+#toner button:nth-child(3)::after,#toner button:nth-child(5)::after,#toner button:nth-child(7)::after,#toner button:nth-child(9)::after,#toner button:nth-child(12)::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--perle);opacity:.65}
+#toner button[aria-pressed=true]{background:var(--rod);color:#fff}
+@media (min-width:1212px){#toner{margin-inline:0;border-radius:4px 4px 0 0;overflow:hidden}}
+main{padding:14px var(--r) 60px var(--l)}
+.kol{display:grid;gap:0 40px}
+#typer{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+#typer a{min-height:40px;padding:0 13px;display:grid;place-items:center;border:1.5px solid var(--linje);border-radius:6px;font-weight:650;font-size:15.5px;text-decoration:none}
+#typer a:active{background:var(--topp)}
+#svar{font-size:17px;padding:8px 0 4px}#svar:empty{display:none}#svar b{font-weight:800}
+.ak{padding:16px 0 12px;border-top:1.5px solid var(--linje)}.ak:first-child{border-top:0}
+.ah{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.ah h2{font-size:29px;font-weight:850;letter-spacing:-.025em;line-height:1.15}.ah span{color:var(--dus);font-size:16px}
+.no{font-weight:650;font-size:15.5px;margin-left:auto}.no i{font-style:normal;color:var(--rod)}
+.rad{display:flex;gap:4px;overflow-x:auto;margin:8px calc(-1*var(--r)) 0 calc(-1*var(--l));padding:2px var(--r) 8px var(--l);scrollbar-width:none;scroll-padding:0 var(--l)}
+.g{flex:none;width:112px;border-radius:8px;padding:6px 4px 7px;text-align:center;font-size:14px;font-weight:600;line-height:1.2;color:var(--dus)}
+.g svg{display:block;width:100%;color:var(--ink)}.g:active{background:var(--topp)}.g[aria-current=true]{background:var(--flate);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.dia text{font-family:Schibsted,system-ui,sans-serif;font-weight:700;text-anchor:middle}
+.mer{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:26px 0 6px;padding-top:18px;border-top:4px solid var(--ink)}
+/* Ett grep, stort */
+#ark{position:fixed;inset:auto 0 0;z-index:5;background:var(--flate);border-top:4px solid var(--ink);padding:12px var(--r) max(14px,env(safe-area-inset-bottom)) var(--l);max-height:92dvh;overflow:auto;box-shadow:0 -14px 40px #0004}
+#slor{position:fixed;inset:0;z-index:4;background:#0b151180}
+.arkt{display:grid;grid-template-columns:1fr auto;align-items:start}.arkt h2{font-size:36px;font-weight:850;letter-spacing:-.03em;line-height:1.05}.arkt p{color:var(--dus);font-size:16px}
+#lukk{width:48px;height:48px;display:grid;place-items:center;margin:-4px -12px 0 0}#lukk svg{width:22px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+.stor{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;margin:2px -8px 0}.stor .dia{width:100%;max-height:min(40dvh,330px);display:block}
+.stor button{height:120px;display:grid;place-items:center;border-radius:8px}.stor button svg{width:26px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#hvor{text-align:center;font-weight:650;font-size:16px;margin:0 0 8px}
+.spill{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.spill button{min-height:54px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:750;font-size:17px;display:flex;align-items:center;justify-content:center;gap:9px}.spill button+button{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.spill svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.spill button:active{transform:translateY(1px)}
+#hals{display:block;width:100%;border-radius:3px}#hals text{font-family:Schibsted,system-ui,sans-serif;font-weight:700;text-anchor:middle}
+#hals .om{cursor:pointer}
+#toneliste{display:flex;gap:16px;justify-content:center;margin:10px 0 0;padding:0;list-style:none;font-weight:750;font-size:17px;text-align:center;line-height:1.15}#toneliste small{display:block;font-weight:500;font-size:13px;color:var(--dus)}#toneliste li:first-child{color:var(--rod)}
+@media (min-width:980px){#slor{display:none}.kol{grid-template-columns:minmax(0,1fr) 400px}#ark{position:sticky;inset:auto;top:138px;align-self:start;z-index:1;border:2px solid var(--ink);border-radius:10px;padding:18px 20px;box-shadow:none;max-height:calc(100dvh - 152px)}#lukk{display:none}#ark[hidden]{display:block!important;visibility:hidden}.rad{margin-inline:0;padding-inline:0;flex-wrap:wrap}.g:hover{background:color-mix(in srgb,var(--topp) 45%,transparent)}#ark .stor .dia{max-height:280px}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:979px){#fast{position:static}html{scroll-padding-top:10px}#ark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 24px}#ark[hidden]{display:none}.arkt,.spill,#hals,#toneliste{grid-column:2}.stor{grid-column:1;grid-row:1/5}#hvor{grid-column:1;grid-row:5}.stor .dia{max-height:70dvh}}
+footer{max-width:1180px;margin:0 auto;padding:0 var(--r) 40px var(--l);color:var(--dus);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header><div class="inn tl"><h1>Gitargrep</h1><a href="../">Alle verktøy</a></div></header>
+<div id="fast"><div class="inn"><div class="sok"><label class="sr" for="q">Søk etter grep</label><input id="q" type="search" placeholder="Søk: Am7, F#m eller G Em C D" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="tom" aria-label="Tøm søket" hidden><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div><div id="toner" role="group" aria-label="Grunntone"></div></div></div>
+<main><div class="inn kol"><div><p id="svar" aria-live="polite"></p><nav id="typer" aria-label="Akkordtyper"></nav><div id="liste"></div></div>
+<aside id="ark" hidden aria-label="Valgt grep"><div class="arkt"><div><h2 id="aN"></h2><p id="aB"></p></div><button id="lukk" aria-label="Lukk"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
+<div class="stor"><button id="forr" aria-label="Forrige plass på halsen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="aD"></div><button id="nest" aria-label="Neste plass på halsen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="hvor" aria-live="polite"></p>
+<div class="spill"><button id="slaa"><svg viewBox="0 0 24 24"><path d="M12 3v16M6 14l6 6 6-6"/></svg>Slå an</button><button id="plukk"><svg viewBox="0 0 24 24"><path d="M4 18h3v-3h4v-4h4V7h5"/></svg>Én og én</button></div>
+<svg id="hals" viewBox="0 0 640 158" role="img" aria-label="Plass på halsen"></svg><ul id="toneliste"></ul></aside></div></main>
+<div id="slor" hidden></div>
+<footer>Røde prikker er grunntonen. Tallene er fingrene: 1 peke, 2 lang, 3 ring, 4 lille. Kryss betyr at strengen ikke spilles, ring at den er løs. Alt er i standard stemming, EADGBE. Tonen H heter B her, slik den gjør i de fleste besifringer.</footer>
+<script src="data.js?v=1"></script>
+<script>
+const $=i=>document.getElementById(i),ST=[40,45,50,55,59,64];
+// Akkordtyper: navn, forklaring og toner som [halvtoner, trinn]
+const t1=[0,1],t2=[2,2],t9=[2,9],b3=[3,3],t3=[4,3],t4=[5,4],b5=[6,5],t5=[7,5],a5=[8,5],t6=[9,6],b7=[10,7],t7=[11,7],b9=[1,9],a9=[3,9],t11=[5,11],t13=[9,13];
+const TYPER=[['','dur',[t1,t3,t5]],['m','moll',[t1,b3,t5]],['7','dominant septim',[t1,t3,t5,b7]],['m7','moll septim',[t1,b3,t5,b7]],['maj7','stor septim',[t1,t3,t5,t7]],['sus2','sekund i stedet for ters',[t1,t2,t5]],['sus4','kvart i stedet for ters',[t1,t4,t5]],['add9','dur med none',[t1,t3,t5,t9]],['5','kraftgrep, uten ters',[t1,t5]],['6','dur med sekst',[t1,t3,t5,t6]],['m6','moll med sekst',[t1,b3,t5,t6]],['dim','forminsket',[t1,b3,b5]],['aug','forstørret',[t1,t3,a5]],
+['9','septim med none',[t1,t3,t5,b7,t9]],['m9','moll septim med none',[t1,b3,t5,b7,t9]],['maj9','stor septim med none',[t1,t3,t5,t7,t9]],['7sus4','septim med kvart',[t1,t4,t5,b7]],['m7b5','halvforminsket',[t1,b3,b5,b7]],['dim7','forminsket septim',[t1,b3,b5,[9,7]]],['69','sekst og none',[t1,t3,t5,t6,t9]],['11','med undesim',[t1,t3,t5,b7,t9,t11]],['m11','moll med undesim',[t1,b3,t5,b7,t9,t11]],['13','med tredesim',[t1,t3,t5,b7,t9,t11,t13]],['7b9','septim med lav none',[t1,t3,t5,b7,b9]],['7#9','septim med høy none',[t1,t3,t5,b7,a9]],['aug7','forstørret septim',[t1,t3,a5,b7]],['7b5','septim med lav kvint',[t1,t3,b5,b7]],['mmaj7','moll med stor septim',[t1,b3,t5,t7]],['madd9','moll med none',[t1,b3,t5,t9]]].map(([id,om,toner])=>({id,om,toner}));
+const TY=Object.fromEntries(TYPER.map(t=>[t.id,t])),VANLIGE=13;
+const KR=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],BE=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],STD=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const pen=s=>s.replace(/#/g,'♯').replace(/b/g,'♭'),vis=(rot,id)=>pen(rot)+(id==='69'?'6/9':id.replace(/#/g,'♯').replace(/b(?=\d)/g,'♭'));
+const pcAv=n=>((PC[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0))+12)%12;
+function tone(rot,[h,tr]){const L='CDEFGAB',b=L[(L.indexOf(rot[0])+tr-1)%7],pc=(pcAv(rot)+h)%12,d=((pc-PC[b]+18)%12)-6,fl=rot[1]==='b'||rot==='F'||d<0;if(Math.abs(d)>1||(d&&['E#','B#','Cb','Fb'].includes(b+(d>0?'#':'b'))))return (fl?BE:KR)[pc];return b+(d>0?'#':d<0?'b':'')}
+const dek=s=>{const v=s.endsWith('*'),f=[...s.slice(0,6)].map(c=>c==='x'?-1:parseInt(c,36)),g=[...s.slice(6,12)].map(Number);return{f,g,v}};
+const hent=(pc,id,bass)=>{const s=GREP[pc]?.[(bass==null?id:id+'/'+bass)+'_'];return s?s.split(' ').map(dek):[]};
+const bunn=g=>{const p=g.f.filter(x=>x>0);return p.length?Math.min(...p):0},topp=g=>Math.max(...g.f),start=g=>topp(g)<=4?1:bunn(g);
+const plass=g=>{const l=g.f.includes(0),b=bunn(g);return l&&topp(g)<=4?'Åpent':b+'. bånd'};
+const barre=g=>[1,2,3,4].flatMap(n=>{const s=g.g.map((x,i)=>x===n?i:-1).filter(i=>i>=0);return s.length>1?[{n,a:s[0],b:s.at(-1),f:g.f[s[0]]}]:[]});
+
+// Grepdiagram
+function dia(g,a,stor){const x0=stor?30:24,dx=stor?21:16,y0=22,dy=stor?25:20,s=start(g),n=Math.max(4,topp(g)-s+1),W=x0+dx*5+(stor?30:16),Hh=y0+dy*n+19,X=i=>x0+i*dx,Y=f=>y0+(f-s+.5)*dy,rp=a.pc;let o='';
+ for(let i=0;i<=n;i++)o+=`<path d="M${X(0)-.6} ${y0+i*dy}H${X(5)+.6}" stroke="currentColor" stroke-width="1.200" opacity=".55"/>`;for(let i=0;i<6;i++)o+=`<path d="M${X(i)} ${y0}V${y0+n*dy}" stroke="currentColor" stroke-width="${1.7-i*.14}"/>`;
+ o+=s===1?`<path d="M${X(0)-1.5} ${y0-1.500}H${X(5)+1.5}" stroke="currentColor" stroke-width="4.500"/>`:`<text x="${X(0)-(stor?16:14)}" y="${Y(s)+4.5}" font-size="${stor?14:13}" fill="currentColor">${s}</text>`;
+ const R=stor?8.6:6.9;for(const b of barre(g))o+=`<path d="M${X(b.a)} ${Y(b.f)}H${X(b.b)}" stroke="currentColor" stroke-width="${R*1.5}" stroke-linecap="round"/>`;
+ g.f.forEach((f,i)=>{const pc=(ST[i]+f)%12,rot=f>=0&&pc===rp,c=rot?'var(--rod)':'currentColor';if(f<0)o+=`<path d="M${X(i)-3.6} ${y0-14.6}l7.200 7.200m0-7.200l-7.200 7.200" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/>`;else{if(f===0)o+=`<circle cx="${X(i)}" cy="${y0-11}" r="4" fill="none" stroke="${c}" stroke-width="1.900"/>`;else o+=`<circle cx="${X(i)}" cy="${Y(f)}" r="${R}" fill="${c}"/>`+(g.g[i]?`<text x="${X(i)}" y="${Y(f)+(stor?4.2:3.7)}" font-size="${stor?11.5:10.5}" fill="${rot?'#fff':'var(--bg)'}">${g.g[i]}</text>`:'');o+=`<text x="${X(i)}" y="${y0+n*dy+14}" font-size="${stor?11:10}" fill="${c}">${pen(a.navn[pc]||KR[pc])}</text>`}});
+ return `<svg class="dia" viewBox="0 0 ${W} ${Hh}" aria-hidden="true">${o}</svg>`}
+// En akkord med alt siden trenger
+function akkord(rot,id,bass){const pc=pcAv(rot),t=TY[id],bp=bass?pcAv(bass):null,navn={};t.toner.forEach(q=>navn[(pc+q[0])%12]=tone(rot,q));if(bass&&!navn[bp])navn[bp]=bass;return{rot,id,pc,bass,t,navn,tit:vis(rot,id)+(bass?'/'+pen(bass):''),om:bass?`${t.om} med ${pen(bass)} i bassen`:t.om,g:hent(pc,id,bp)}}
+let vist=[],valgt=null,rot='C',nr=0;
+const seksjon=(a,i)=>`<section class="ak" id="a${i}"><div class="ah"><h2>${a.tit}</h2><span>${a.om}${a.g.length>1?`, ${a.g.length} plasser`:''}</span><span class="no">${a.t.toner.map((q,j)=>{const n=pen(tone(a.rot,q));return j?n:`<i>${n}</i>`}).join(' ')}</span></div><div class="rad">${a.g.map((g,j)=>`<button class="g" data-a="${i}" data-g="${j}" aria-label="Spill ${a.tit}, ${plass(g).toLowerCase()}">${dia(g,a)}${plass(g)}</button>`).join('')}</div></section>`;
+function tegnListe(l,snarvei,svar=''){vist=l;valgt=null;$('svar').innerHTML=svar;$('typer').hidden=!snarvei;const sk=l.findIndex(a=>a.bass),fl=snarvei?VANLIGE:-1;
+ $('typer').innerHTML=snarvei?l.slice(0,VANLIGE).map((a,i)=>`<a href="#a${i}" data-hopp="${i}">${a.id===''?'dur':a.id==='m'?'moll':a.id}</a>`).join('')+`<a href="#mer" data-hopp="mer">flere</a>`:'';
+ $('liste').innerHTML=l.map((a,i)=>(i===fl?'<h2 class="mer" id="mer">Flere varianter</h2>':'')+(snarvei&&i===sk?'<h2 class="mer">Med annen basstone</h2>':'')+seksjon(a,i)).join('');for(const b of $('toner').children)b.setAttribute('aria-pressed',snarvei&&+b.dataset.pc===pcAv(rot));if(!snarvei&&l.length){const u=new Set(l.map(a=>a.pc));for(const b of $('toner').children)if(u.size===1)b.setAttribute('aria-pressed',u.has(+b.dataset.pc))}
+ if(matchMedia('(min-width:980px)').matches&&l.length)velg(l[0],0,false);else lukk()}
+function visRot(r){rot=r;const pc=pcAv(r),l=TYPER.map(t=>akkord(r,t.id)).filter(a=>a.g.length);const sk=Object.keys(GREP[pc]).filter(k=>k.includes('/')).map(k=>k.slice(0,-1).split('/')).sort((a,b)=>a[0].length-b[0].length||a[1]-b[1]);for(const [id,b] of sk){const u=TY[id].toner.find(q=>(pc+q[0])%12===+b);l.push(akkord(r,id,u?tone(r,u):(r[1]==='b'||r==='F'?BE:KR)[+b]))}tegnListe(l,true)}
+
+// Søk. Godtar flere akkorder på rad, norske tonenavn og bånd som x32010
+const NORSK={ciss:'C#',cis:'C#',dess:'Db',des:'Db',diss:'D#',dis:'D#',ess:'Eb',es:'Eb',fiss:'F#',fis:'F#',gess:'Gb',ges:'Gb',giss:'G#',gis:'G#',ass:'Ab',as:'Ab',aiss:'A#',ais:'A#'};
+const ALIAS={'':'',dur:'',maj:'',major:'',m:'m',mi:'m',min:'m',moll:'m',minor:'m','-':'m','-moll':'m','-dur':'','-m':'m',7:'7',dom7:'7',m7:'m7',min7:'m7',mi7:'m7',moll7:'m7','-7':'m7',maj7:'maj7',ma7:'maj7',j7:'maj7','Δ':'maj7','Δ7':'maj7',major7:'maj7',sus2:'sus2',sus4:'sus4',sus:'sus4',add9:'add9',add2:'add9',2:'add9',5:'5',power:'5',6:'6',maj6:'6',m6:'m6',min6:'m6',dim:'dim','°':'dim',o:'dim',mb5:'dim',aug:'aug','+':'aug','#5':'aug',9:'9',m9:'m9',min9:'m9',maj9:'maj9',ma9:'maj9','7sus4':'7sus4','7sus':'7sus4',m7b5:'m7b5','ø':'m7b5','ø7':'m7b5',halvdim:'m7b5',dim7:'dim7','°7':'dim7',o7:'dim7','69':'69','6/9':'69','6add9':'69',11:'11',m11:'m11',min11:'m11',13:'13','7b9':'7b9','7#9':'7#9',aug7:'aug7','7#5':'aug7','+7':'aug7','7b5':'7b5',mmaj7:'mmaj7',minmaj7:'mmaj7',madd9:'madd9',madd2:'madd9'};
+const rens=s=>s.replace(/♯/g,'#').replace(/♭/g,'b').replace(/[()]/g,'').replace(/([A-Ha-h][#b]?)M(7|9)?$/,(m,a,b)=>a+'maj'+(b||'')).toLowerCase();
+function rotAv(s){const m=/^([a-h])([#b]?)(.*)$/.exec(s),ut=[];if(m){const l=m[1]==='h'?'B':m[1].toUpperCase();if(m[2])ut.push([l+m[2],m[3]]);ut.push([l,m[2]+m[3]])}for(const n in NORSK)if(s.startsWith(n))ut.push([NORSK[n],s.slice(n.length)]);return ut}
+const enkel=n=>({'E#':'F','B#':'C','Cb':'B','Fb':'E'})[n]||n;
+function tolk(ord){const s=rens(ord);const prov=(q,bass)=>{for(const [r,rest] of rotAv(q))if(rest in ALIAS)return{rot:enkel(r),id:ALIAS[rest],bass};return null};const hel=prov(s);if(hel)return hel;const i=s.lastIndexOf('/');if(i>0){const b=rotAv(s.slice(i+1)).find(q=>q[1]==='');if(b)return prov(s.slice(0,i),enkel(b[0]))}return null}
+function baand(s){let m=/^[x\d]{6}$/i.test(s)?[...s]:s.split(/[\s,.-]+/);if(m.length!==6||!m.every(c=>/^(x|\d{1,2})$/i.test(c)))return null;const f=m.map(c=>/x/i.test(c)?-1:+c);return f.filter(x=>x>=0).length>1&&Math.max(...f)<20?f:null}
+function kjenn(f){const l=f.map((x,i)=>x<0?-1:ST[i]+x).filter(x=>x>=0),pcs=[...new Set(l.map(x=>x%12))],tr=[],k=f.map(x=>x<0?'x':x.toString(36)).join('');for(let pc=0;pc<12;pc++)for(const t of TYPER){const i=(GREP[pc][t.id+'_']||'').split(' ').findIndex(g=>g.slice(0,6)===k);const v=t.toner.map(q=>(pc+q[0])%12);if(i>=0||v.length===pcs.length&&pcs.every(q=>v.includes(q)))tr.push([pc,t.id,i,l[0]%12===pc])}for(let pc=0;pc<12;pc++)for(const n in GREP[pc])if(n.includes('/')){const j=GREP[pc][n].split(' ').findIndex(g=>g.slice(0,6)===k);if(j>=0){const [id,b]=n.slice(0,-1).split('/');tr.push([pc,id,j,true,+b])}}return tr.sort((a,b)=>(b[3]-a[3])||(b[2]>=0)-(a[2]>=0))}
+function sok(tekst){const s=tekst.trim();$('tom').hidden=!tekst;const h=s?'#'+encodeURIComponent(s):'#'+encodeURIComponent('='+rot);try{history.replaceState(null,'',h)}catch(e){}if(!s)return visRot(rot);
+ const f=baand(s);if(f){const k=kjenn(f);if(!k.length)return tegnListe([],false,`Kjenner ikke igjen <b>${s.replace(/[<&]/g,'')}</b> som et vanlig grep.`);const l=k.slice(0,4).map(q=>{const a=akkord(STD[q[0]],q[1],q[4]==null?null:STD[q[4]]);if(q[2]<0)a.g=[{f,g:[0,0,0,0,0,0]},...a.g];else a.g=[a.g[q[2]],...a.g.filter((_,i)=>i!==q[2])];return a});return tegnListe(l,false,`<b>${s.replace(/[<&]/g,'')}</b> er ${l.map(a=>'<b>'+a.tit+'</b>').join(' eller ')}.`)}
+ // Slå sammen «a moll» og «c sus 4»
+ const ord=[];for(const o of s.split(/[\s,|;–]+/).filter(Boolean)){const n=ord.length,for_=ord[n-1],l=o.toLowerCase();if(n&&!tolk(o)&&tolk(for_+o))ord[n-1]=for_+o;else if(n&&/^\d+$/.test(o)&&tolk(for_+o))ord[n-1]=for_+o;else if(n&&/^(sus|add|moll|dur|maj|min|dim|aug)$/.test(l)&&tolk(for_+(l==='add'?'add9':l)))ord[n-1]=for_+(l==='add'?'add9':l);else ord.push(o)}
+ const l=[],ukj=[];for(const o of ord){const t=tolk(o);if(!t){ukj.push(o);continue}const a=akkord(t.rot,t.id,t.bass);if(t.bass&&(pcAv(t.bass)===a.pc)){a.bass=null;Object.assign(a,akkord(t.rot,t.id))}if(!a.g.length&&t.bass){const u=akkord(t.rot,t.id);u.tom=a.tit;l.push(u)}else if(!l.some(q=>q.tit===a.tit))l.push(a)}
+ if(!l.length){const w=s.toLowerCase(),id=ALIAS[rens(w)],tr=TYPER.filter(t=>t.id===id&&id!==undefined||t.id&&t.id.startsWith(w)||t.om.includes(w));if(tr.length&&w.length>1||id!==undefined&&w)return tegnListe(tr.map(t=>akkord(rot,t.id)).filter(a=>a.g.length),false,`Viser <b>${s.replace(/[<&]/g,'')}</b> med ${pen(rot)} som grunntone. Skriv for eksempel ${pen(rot==='A'?'D':'A')}${id||tr[0]?.id||''} for en annen.`)}
+ const r=ukj.length?`Fant ikke <b>${ukj.join(', ').replace(/[<&]/g,'')}</b>. Prøv for eksempel Am7, F#m, D/F# eller x32010.`:l.filter(a=>a.tom).map(a=>`Har ikke eget grep for <b>${a.tom}</b>, så her er ${a.tit}.`).join(' ');
+ if(l.length===1&&!ukj.length){rot=l[0].rot;const pc=l[0].pc,a=l[0];if(!a.bass){const nær=TYPER.filter(t=>t.id!==a.id&&(a.id===''?['7','maj7','sus4','add9']:a.id[0]==='m'&&!a.id.startsWith('maj')?['m','m7','m9','m6']:['','7','maj7','9','sus4']).includes(t.id)).map(t=>akkord(a.rot,t.id)).filter(q=>q.g.length);l.push(...nær)}}
+ tegnListe(l,false,r)}
+
+// Ett grep i stort format
+function velg(a,i,lyd=true){valgt={a,i};const g=a.g[i],n=a.g.length;for(const e of document.querySelectorAll('.g[aria-current]'))e.removeAttribute('aria-current');const kn=document.querySelector(`.g[data-a="${vist.indexOf(a)}"][data-g="${i}"]`);kn?.setAttribute('aria-current','true');
+ $('aN').textContent=a.tit;$('aB').textContent=a.om;$('aD').innerHTML=dia(g,a,true);const ba=barre(g).length?', barré':'';$('hvor').textContent=(n>1?`${i+1} av ${n}: `:'')+(plass(g)==='Åpent'?'åpent grep':plass(g)+ba);$('forr').style.visibility=$('nest').style.visibility=n>1?'':'hidden';
+ $('toneliste').innerHTML=a.t.toner.map(q=>`<li>${pen(tone(a.rot,q))}<small>${tr(q)}</small></li>`).join('');hals(a,i);$('ark').hidden=false;$('slor').hidden=matchMedia('(min-width:980px)').matches;if(lyd)spill(g,false)}
+const tr=([h,t])=>{const std={1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:2,11:5,13:9}[t],d=h-std;return t===1?'grunntone':(d===-2?'♭♭':d<0?'♭':d>0?'♯':'')+t};
+function hals(a,i){const W=640,N=15,x0=26,dx=(W-x0-4)/N,y0=10,dy=20,X=f=>f===0?13:x0+(f-.5)*dx,Y=s=>y0+(5-s)*dy;let o=`<rect x="0" y="0" width="${W}" height="120" fill="var(--rosen)"/>`;for(let f=1;f<=N;f++)o+=`<rect x="${x0+f*dx-1.2}" y="0" width="2.400" height="120" fill="var(--metall)"/>`;for(const f of[3,5,7,9,15])o+=`<circle cx="${X(f)}" cy="60" r="6" fill="var(--perle)" opacity=".38"/>`;o+=`<circle cx="${X(12)}" cy="40" r="6" fill="var(--perle)" opacity=".38"/><circle cx="${X(12)}" cy="80" r="6" fill="var(--perle)" opacity=".38"/><rect x="${x0-5}" y="0" width="6" height="120" fill="var(--perle)"/>`;
+ for(let s=0;s<6;s++)o+=`<path d="M0 ${Y(s)}H${W}" stroke="#d8cfae" stroke-width="${3.2-s*.4}"/>`;
+ const spor=[];a.g.forEach((g,j)=>{const b=Math.max(bunn(g),plass(g)==='Åpent'?0:1),t=Math.max(topp(g),b),x1=b===0?1:x0+(b-1)*dx+3,x2=t===0?x0:x0+t*dx-3;spor.push([j,x1,x2])});
+ a.g.forEach((g,j)=>{if(j===i)return;g.f.forEach((f,s)=>{if(f>0)o+=`<circle cx="${X(f)}" cy="${Y(s)}" r="5" fill="none" stroke="#f3b62f" stroke-width="2.200"/>`})});
+ a.g[i].f.forEach((f,s)=>{if(f<0)return;const pc=(ST[s]+f)%12,r=pc===a.pc;o+=`<circle cx="${X(f)}" cy="${Y(s)}" r="10.500" fill="${r?'var(--rod)':'#fff'}" stroke="#13251e" stroke-width="1.500"/><text x="${X(f)}" y="${Y(s)+4.6}" font-size="12.500" fill="${r?'#fff':'#13251e'}">${pen(a.navn[pc]||KR[pc])}</text>`});
+ for(const f of[3,5,7,9,12,15])o+=`<text x="${X(f)}" y="140" font-size="17" fill="var(--dus)">${f}</text>`;
+ // Trykk på et annet sted på halsen for å hoppe til nærmeste grep der
+ o+=`<rect class="om" x="0" y="0" width="${W}" height="150" fill="transparent"/>`;$('hals').innerHTML=o;$('hals').onclick=e=>{const r=$('hals').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let b=i,m=1e9;for(const [j,x1,x2] of spor){const d=Math.abs((x1+x2)/2-x);if(d<m){m=d;b=j}}velg(a,b)}}
+function lukk(){$('ark').hidden=true;$('slor').hidden=true;for(const e of document.querySelectorAll('.g[aria-current]'))e.removeAttribute('aria-current');stopp()}
+
+// Gitarlyd laget i nettleseren: en simulert streng (Karplus-Strong)
+let A=null,ut=null,aktive=[];const buf={};
+function streng(m,SR){const f=440*2**((m-69)/12),p=SR/f,sv=m<52?.5:Math.max(.16,.5-(m-52)*.0125),sek=m<52?3.4:m<64?2.9:2.4,n=Math.floor(SR*sek),y=new Float32Array(n),d=10**(-3/(f*(9-(m-40)*.12))),N=Math.floor(p-sv-.1),fr=p-sv-N,c=(1-fr)/(1+fr);let r=m*7919+1;const rnd=()=>{r=(r*16807)%2147483647;return r/1073741823.5-1};
+ const L=new Float32Array(N);let l=0;for(let i=0;i<N;i++){l+=(rnd()-l)*(m<52?.42:.55);L[i]=l}const pl=Math.floor(N*.18),E=L.map((v,i)=>v-L[(i+pl)%N]*.85);let sn=0;for(const v of E)sn+=v;sn/=N;let mx=0;for(let i=0;i<N;i++){E[i]-=sn;mx=Math.max(mx,Math.abs(E[i]))}for(let i=0;i<N;i++)E[i]/=mx;
+ let k=0,x1=0,ap=0,lx=0;for(let i=0;i<n;i++){const v=E[k];y[i]=v;const lp=(v*(1-sv)+x1*sv)*d;x1=v;const q=c*lp+lx-c*ap;lx=lp;ap=q;E[k]=q;k=k+1===N?0:k+1}
+ const sl=Math.floor(SR*.12);for(let i=0;i<sl;i++)y[n-1-i]*=i/sl;for(let i=0;i<60;i++)y[i]*=i/60;return y}
+function lydPaa(){if(!A){A=new(window.AudioContext||window.webkitAudioContext)();const k=A.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=3;ut=A.createGain();ut.gain.value=.5;let s=ut;for(const [f,q,g,t] of[[105,1.1,4,'peaking'],[215,1.3,3.5,'peaking'],[2600,.8,2.5,'peaking'],[5200,.7,0,'lowpass']]){const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;s.connect(b);s=b}s.connect(k).connect(A.destination)}if(A.state!=='running')A.resume()}
+function stopp(){if(!A)return;for(const [s,g] of aktive){try{g.gain.cancelScheduledValues(A.currentTime);g.gain.setTargetAtTime(0,A.currentTime,.025);s.stop(A.currentTime+.2)}catch(e){}}aktive=[]}
+function spill(g,enkelt){try{lydPaa();stopp();const t0=A.currentTime+.05;let j=0;g.f.forEach((f,i)=>{if(f<0)return;const m=ST[i]+f;if(!buf[m]){const y=streng(m,A.sampleRate),b=A.createBuffer(1,y.length,A.sampleRate);b.copyToChannel(y,0);buf[m]=b}const s=A.createBufferSource(),v=A.createGain();s.buffer=buf[m];v.gain.value=.5*(1-i*.035);s.connect(v).connect(ut);s.start(t0+j*(enkelt?.36:.034));j++;aktive.push([s,v])})}catch(e){}}
+
+// Knapper
+$('toner').innerHTML=[['C'],['C#','Db'],['D'],['Eb','D#'],['E'],['F'],['F#','Gb'],['G'],['Ab','G#'],['A'],['Bb','A#'],['B','H']].map(([a,b],i)=>`<button data-pc="${i}" data-r="${a}">${pen(a)}<small>${b?pen(b):'&nbsp;'}</small></button>`).join('');
+$('toner').onclick=e=>{const b=e.target.closest('button');if(!b)return;rot=b.dataset.r;$('q').value='';sok('');scrollTo({top:Math.min(scrollY,$('fast').previousElementSibling.offsetHeight)})};
+$('liste').onclick=e=>{const b=e.target.closest('.g');if(b)velg(vist[b.dataset.a],+b.dataset.g)};
+$('typer').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();$(a.dataset.hopp==='mer'?'mer':'a'+a.dataset.hopp).scrollIntoView({block:'start'})}};
+let vent;$('q').oninput=()=>{clearTimeout(vent);vent=setTimeout(()=>{sok($('q').value);if(scrollY>80)scrollTo({top:60})},130)};$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(vent);sok($('q').value);$('q').blur()}};
+$('tom').onclick=()=>{$('q').value='';sok('');$('q').focus()};$('lukk').onclick=$('slor').onclick=lukk;
+const bla=d=>{if(valgt){const n=valgt.a.g.length;velg(valgt.a,(valgt.i+d+n)%n)}};$('forr').onclick=()=>bla(-1);$('nest').onclick=()=>bla(1);$('slaa').onclick=()=>valgt&&spill(valgt.a.g[valgt.i],false);$('plukk').onclick=()=>valgt&&spill(valgt.a.g[valgt.i],true);
+addEventListener('keydown',e=>{if(e.target===$('q'))return;if(e.key==='Escape'&&$('lukk').offsetParent)lukk();if(!$('ark').hidden){if(e.key==='ArrowLeft')bla(-1);if(e.key==='ArrowRight')bla(1)}if(e.key==='/'){e.preventDefault();$('q').focus()}});
+let sx=0,sy=0;$('aD').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});$('aD').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.changedTouches[0].clientY-sy)*1.5)bla(d<0?1:-1)});
+function fraAdresse(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(h[0]==='='&&tolk(h.slice(1))){rot=tolk(h.slice(1)).rot;h=''}$('q').value=h;sok(h)}addEventListener('hashchange',fraAdresse);fraAdresse();
+</script></body></html>
