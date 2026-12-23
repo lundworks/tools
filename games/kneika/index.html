@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .gronn:disabled{filter:grayscale(1) brightness(.75);cursor:default}
 .gronn:active,.kjop:active:not(:disabled){transform:translateY(1px)}
 @media (orientation:landscape) and (max-height:460px){.del{padding:4px 0 5px;gap:2px 12px}.del .n span{display:none}.kjop{min-height:38px}.gronn{min-height:50px;font-size:21px}.skilt{min-height:44px;padding:6px 30px 4px 13px}.skilt b{font-size:17px}.skilt small{font-size:12.5px}.logo{font-size:25px}.logo svg{height:28px;width:31px}#garasje{gap:4px 12px}}
-@media (orientation:landscape) and (max-width:780px){#garasje{grid-template-columns:168px minmax(0,1fr) 262px}#tekst{display:none}.midt{gap:3px}.kjop{min-width:78px}}
+@media (orientation:landscape) and (max-width:780px){#garasje{grid-template-columns:168px minmax(0,1fr) 262px}#velger{grid-template-columns:36px minmax(0,1fr) 36px!important}#velger span{font-size:12px!important}.midt{gap:3px}.kjop{min-width:78px}}
 @media (orientation:portrait){
  #garasje{grid-template:"topp" auto "fri" minmax(0,1fr) "baner" auto "deler" auto/minmax(0,1fr);gap:10px}
  #baner{flex-direction:row;margin:0 calc(-1*var(--r)) 0 calc(-1*var(--l));padding:5px var(--r) 5px var(--l);scroll-snap-type:x proximity;scroll-padding:0 var(--l)}.skilt{width:min(230px,62vw);scroll-snap-align:start}
@@ -89,7 +89,11 @@ a{color:inherit;text-decoration:none}
 #lyd{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media (orientation:landscape) and (max-height:460px){.plate{padding:18px 24px 16px;width:min(520px,100%)}.plate h2{font-size:26px}.plate p{margin:2px 0 6px}.plate dl{font-size:15px;row-gap:0;margin-bottom:10px}.plate .sum{font-size:19px;padding-top:4px;margin-top:3px}.rad .gronn,.sek{min-height:48px}}
 @media (orientation:portrait){.hud{grid-template-columns:1fr auto;gap:8px}.hoy{grid-column:2;grid-row:1}.tank{grid-column:1/-1;width:100%}#midt{top:calc(var(--t) + 108px)}}
-#fri{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:wrap}#fri{align-content:flex-start;position:relative}#tekst{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;background:#14161ab8;border-radius:8px;padding:6px 12px 4px;font-size:14px;line-height:1.25;text-align:center;max-width:min(330px,100%)}#toppKn{pointer-events:auto;background:var(--sort);border-radius:8px;min-height:44px;padding:3px 14px 0;font-weight:800;box-shadow:0 0 0 1px #ffffff40}
+#fri{display:flex;gap:8px;justify-content:center;align-items:flex-start;flex-wrap:wrap}#fri{align-content:flex-start;position:relative}#velger{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(340px,100%);background:var(--sort);border-radius:10px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:stretch;text-align:center;pointer-events:auto}
+#velger button{display:grid;place-items:center;min-height:56px}#velger svg{width:24px;fill:none;stroke:var(--gul);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#velger>div{padding:7px 0 7px;line-height:1.15}#velger b{display:block;font-size:18px;font-weight:800}#velger span{display:block;font-size:13px;color:var(--dus)}
+#kjP{display:flex;gap:5px;justify-content:center;margin-top:5px}#kjP i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #8d969f}#kjP .har{background:#8d969f}#kjP .na{background:var(--gul);box-shadow:none}
+.skilt .om{display:none}@media (orientation:landscape){.skilt[aria-pressed=true] .om{display:block;margin-top:2px}}
+#pop .boost{background:#0b5d78;color:#fff;font-size:22px;font-weight:900}#toppKn{pointer-events:auto;background:var(--sort);border-radius:8px;min-height:44px;padding:3px 14px 0;font-weight:800;box-shadow:0 0 0 1px #ffffff40}
 #tL{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px;font-weight:700}#tL th{text-align:right;font-size:13px;font-weight:600}#tL td{text-align:right;padding:6px 0 3px;border-top:2px solid #14161a40}#tL td:first-child{text-align:left}#tL tr:nth-child(2) td{font-weight:900;font-size:18px}.plate #tLukk{width:100%}#tP{font-size:14px!important}
 .penger,.tank,#pause{box-shadow:0 0 0 1px #ffffff40}
 #test{display:inline-block;background:var(--rod);font-size:12px;font-weight:700;padding:3px 9px 1px;border-radius:5px;pointer-events:none}
@@ -101,7 +105,7 @@ a{color:inherit;text-decoration:none}
 <section id="garasje" class="lag">
  <div class="topp"><a href="../../#games">← Verktøy</a><h1 class="logo"><svg viewBox="0 0 38 34" aria-hidden="true"><path d="M19 3 36 31H2z" fill="#fff" stroke="#d3222f" stroke-width="4.500" stroke-linejoin="round"/><path d="M11 27h17V15.500z" fill="#14161a"/></svg><b>Kneika</b></h1><div class="penger" id="kr"></div></div>
  <div id="baner" role="group" aria-label="Velg bane"></div>
- <div id="fri"><button id="toppKn">Toppliste</button><p id="tekst"></p><span id="test" hidden>Testmodus: egen lagring</span></div>
+ <div id="fri"><button id="toppKn">Toppliste</button><div id="velger"><button id="kjF" aria-label="Forrige kjøretøy"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><div aria-live="polite"><b id="kjN"></b><span id="kjT"></span><div id="kjP" aria-hidden="true"></div></div><button id="kjE" aria-label="Neste kjøretøy"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7"/></svg></button></div><span id="test" hidden>Testmodus: egen lagring</span></div>
  <div id="hoyre"><div id="deler"></div><button id="start" class="gronn"></button></div>
 </section>
 
@@ -119,5 +123,5 @@ a{color:inherit;text-decoration:none}
 
 <section id="slutt" class="lag ark" hidden><div class="plate"><h2 id="sH"></h2><p id="sP"></p><dl id="sL"></dl><div class="rad"><button class="sek" id="tilG">Garasjen</button><button class="gronn" id="igjen">Kjør igjen</button></div></div></section>
 <section id="topp" class="lag ark" hidden><div class="plate"><h2 id="tH"></h2><table id="tL"></table><p id="tP"></p><button class="gronn" id="tLukk">Lukk</button></div></section>
-<script src="spill.js?v=7" defer></script>
+<script src="spill.js?v=8" defer></script>
 </body></html>

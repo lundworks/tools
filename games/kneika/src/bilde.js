@@ -1,6 +1,8 @@
 // Kneika: alt som tegnes. Fysikken er 2D (x, y), verden rundt er 3D.
 import {WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,ShaderMaterial,BoxGeometry,ConeGeometry,CylinderGeometry,IcosahedronGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,ExtrudeGeometry,Shape,Path,InstancedMesh,Object3D,Matrix4,Color,Fog,HemisphereLight,DirectionalLight,Vector3,Points,PointsMaterial,CanvasTexture,SRGBColorSpace,BackSide,DoubleSide,PCFShadowMap,DynamicDrawUsage} from 'three';
-import {CHUNK,STEG,HJUL_R,HJUL_X,HJUL_Y,rng,etappe} from './sim.js';
+import {CHUNK,STEG,rng,etappe} from './sim.js';
+import {M,O,C,flat,F,Bygg,matt,lys} from './former.js';
+import {lagKjoretoy} from './kjoretoy.js';
 
 const FARGE={
  lista:{topp:'#3c86c0',midt:'#a9d0d8',hor:'#ffe3b0',sol:'#fff3cf',solPos:[.5,.13,-.8],taake:'#f1d9ad',lys:'#ffe9c2',lysPos:[10,17,13],lysK:2.5,him:'#cfe4f2',jord:'#8a7a4c',himK:1.7,
@@ -11,80 +13,12 @@ const FARGE={
   mark:['#e6edfb','#d3dff5','#f3f6fd','#c5d4f0'],vei:['#a8cdea','#96c0e4'],skrent:['#6d82ad','#4c5e8a','#303e64'],aas:['#7488bd','#8f9fcb'],nord:1,sno:1},
  maanen:{topp:'#020308',midt:'#05060f',hor:'#141626',sol:'#ffffff',solPos:[-.7,.5,-.6],taake:'#1a1b29',lys:'#ffffff',lysPos:[-13,12,12],lysK:4.3,him:'#7c88bd',jord:'#4a4a5c',himK:1.25,
   mark:['#aeabb3','#9895a0','#c3bfc3','#8a8794'],vei:['#8b88a0','#7e7b94'],skrent:['#66646f','#4b4a55','#32313c'],aas:['#4a4a58','#34343f'],stjerner:1,jordklode:1},
- saturn:{topp:'#2b2140',midt:'#8a6470',hor:'#ffe6b0',sol:'#fff6dc',solPos:[-.55,.3,-.8],taake:'#ecca90',lys:'#fff0cc',lysPos:[-9,15,14],lysK:2.3,him:'#ffe9c4',jord:'#a8744a',himK:1.8,
-  mark:['#dcb478','#cb9454','#e6c890','#b67a45'],vei:['#fff8e4','#fbeccb'],skrent:['#d29b62','#b0713f','#7d4a2f'],aas:['#d3a26c','#e4bf8a'],ringer:1,fnugg:{f:'#fff6dd',s:.16,vind:1}},
  sola:{topp:'#1c0206',midt:'#7d1206',hor:'#ff8a1f',sol:'#000000',solPos:[0,-1,0],taake:'#f06a16',lys:'#fff3c4',lysPos:[8,16,13],lysK:1.7,him:'#ffb060',jord:'#ff6a12',himK:2.5,
-  mark:['#ff9a1c','#f2700f','#ffc02e','#d94c0a'],vei:['#ffd84f','#ffcb3a'],skrent:['#f0610c','#b8300a','#6d1208'],aas:['#c9340a','#8f1c08'],hinder:['#5e1a12','#742216'],stjerner:1,flammer:1,fnugg:{f:'#ffe27a',s:.2,vx:1,vy:3.4}}
+  mark:['#ff9a1c','#f2700f','#ffc02e','#d94c0a'],vei:['#ffd84f','#ffcb3a'],skrent:['#f0610c','#b8300a','#6d1208'],aas:['#c9340a','#8f1c08'],hinder:['#5e1a12','#742216'],stjerner:1,flammer:1,fnugg:{f:'#ffe27a',s:.2,vind:1,vy:1.6}}
 };
 FARGE.vidda.fnugg={f:'#ffffff',s:.13,vx:-2.6,vy:-1.9};FARGE.heia.hinder=['#6b4a35','#7d5840'];
 
-// Samler mange små former i én geometri med farge per flate
-const M=new Matrix4(),O=new Object3D(),C=new Color();
-const flat=g=>g.index?g.toNonIndexed():g;
-const F={boks:flat(new BoxGeometry(1,1,1)),kjegle:flat(new ConeGeometry(.5,1,7)),ror:flat(new CylinderGeometry(.5,.5,1,8)),kon:flat(new CylinderGeometry(.34,.5,1,8)),stein:flat(new IcosahedronGeometry(.5,0)),kule:flat(new IcosahedronGeometry(.5,1))};
-class Bygg{
- constructor(){this.p=[];this.f=[]}
- tri(a,b,c,f){this.p.push(...a,...b,...c);for(let i=0;i<3;i++)this.f.push(f.r,f.g,f.b)}
- form(g,x,y,z,sx,sy,sz,farge,rz=0,ry=0,rx=0){O.position.set(x,y,z);O.scale.set(sx,sy,sz);O.rotation.set(rx,ry,rz);O.updateMatrix();this.geo(g,O.matrix,farge);return this}
- geo(g,m,farge){const a=flat(g).attributes.position,v=new Vector3();C.set(farge);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);this.p.push(v.x,v.y,v.z);this.f.push(C.r,C.g,C.b)}return this}
- ferdig(){const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(this.p),3));g.setAttribute('color',new BufferAttribute(new Float32Array(this.f),3));g.computeVertexNormals();return g}
-}
-const matt=new MeshLambertMaterial({vertexColors:true,flatShading:true});
-const lys=new MeshBasicMaterial({vertexColors:true});
-const glass=new MeshLambertMaterial({color:'#bfe6f2',transparent:true,opacity:.28,depthWrite:false,side:DoubleSide});
 const stoy=(x,z)=>Math.sin(x*.21+z*.33)*.5+Math.sin(x*.09-z*.17+2)*.7+Math.sin(x*.47+z*.71+4)*.22;
-
-// --- Bilen «Rusken»: åpen pickup med sjåfør i topplue ---
-export function lagBil(){
- const g=new Group(),kropp=new Group(),del={};g.add(kropp);
- const LAKK='#13a89a',KREM='#fff1d2',MORK='#1d2730',KROM='#c8d0d4';
- const ut=(sh,d,b=.045)=>{const e=new ExtrudeGeometry(sh,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:1,curveSegments:7});e.translate(0,0,-d/2);return e};
- const B=new Bygg(),I=new Matrix4();
- const s=new Shape(),r=.56;s.moveTo(-1.76,-.12);s.lineTo(-1.76,.36);s.lineTo(.74,.36);s.quadraticCurveTo(1.5,.33,1.72,.16);s.lineTo(1.76,-.14);
- s.lineTo(HJUL_X+r*.93,-.2);s.absarc(HJUL_X,HJUL_Y+.06,r,.75,Math.PI-.75,false);s.lineTo(-HJUL_X+r*.73,-.24);s.absarc(-HJUL_X,HJUL_Y+.06,r,.75,Math.PI-.75,false);s.lineTo(-1.76,-.12);
- B.geo(ut(s,1.36),I,LAKK);
- B.form(F.boks,0,-.2,0,3.2,.14,1.0,MORK);
- // Lyst belte langs siden, støtfangere, grill og lykter
- for(const z of[-.735,.735])B.form(F.boks,-.1,.16,z,3.1,.07,.03,KREM);
- B.form(F.boks,1.83,-.12,0,.12,.16,1.5,KROM).form(F.boks,-1.83,-.12,0,.12,.14,1.5,KROM);
- // Lasteplan
- B.form(F.boks,-1.2,.4,0,1.0,.04,1.2,'#0c6d65').form(F.boks,-1.2,.5,.69,1.12,.2,.07,LAKK).form(F.boks,-1.2,.5,-.69,1.12,.2,.07,LAKK).form(F.boks,-1.76,.5,0,.07,.2,1.4,LAKK);
- // Kassen med last
- B.form(F.boks,-1.33,.6,-.18,.5,.36,.62,'#b7824c').form(F.boks,-1.33,.6,-.18,.53,.06,.65,'#8a5c31').form(F.boks,-1.0,.52,.34,.22,.2,.34,'#d9a066');
- // Førerhus: rammer på begge sider, tak og bakvegg
- const h=new Shape();h.moveTo(-.62,.34);h.lineTo(-.58,1.25);h.lineTo(.3,1.25);h.lineTo(.8,.34);h.closePath();
- const v=new Path();v.moveTo(-.5,.46);v.lineTo(.62,.46);v.lineTo(.24,1.18);v.lineTo(-.48,1.18);v.closePath();h.holes.push(v);
- for(const z of[-.64,.64]){const e=ut(h,.06,0);e.translate(0,0,z);B.geo(e,I,LAKK)}
- B.form(F.boks,-.13,1.3,0,1.06,.1,1.4,KREM).form(F.boks,-.6,.55,0,.06,.4,1.26,LAKK).form(F.boks,.05,.4,0,1.2,.08,1.2,MORK);
- // Ratt og sete
- B.form(F.boks,-.4,.58,0,.12,.44,.5,'#5b3a2a').form(F.ror,.42,.62,.05,.34,.03,.34,MORK,1.1);
- const k=new Mesh(B.ferdig(),matt);k.castShadow=true;kropp.add(k);
- const L=new Bygg();for(const z of[-.5,.5])L.form(F.kule,1.7,.12,z,.16,.24,.24,'#fff6c9').form(F.boks,-1.8,.2,z*1.2,.05,.14,.14,'#ff3b30');kropp.add(new Mesh(L.ferdig(),lys));
- const rute=new Mesh(new PlaneGeometry(1.0,1.2),glass);rute.position.set(.56,.8,0);rute.rotation.set(0,Math.PI/2,0);rute.rotateX(-.55);kropp.add(rute);
- // Sjåfør
- const sj=new Bygg();sj.form(F.boks,0,.0,0,.3,.36,.42,'#c8372d').form(F.boks,.2,.02,.2,.36,.1,.1,'#c8372d',-.1).form(F.boks,.2,.02,-.2,.36,.1,.1,'#c8372d',-.1);const kr=new Mesh(sj.ferdig(),matt);kr.position.set(-.16,.58,.16);kropp.add(kr);
- const ho=new Bygg();ho.form(F.kule,0,0,0,.27,.28,.27,'#f1b98e').form(F.boks,.14,-.01,0,.05,.05,.05,'#e39f73').form(F.kule,.0,.08,0,.3,.22,.3,'#27408b').form(F.boks,0,.045,0,.31,.06,.31,'#fff').form(F.kule,-.02,.2,0,.1,.1,.1,'#fff').form(F.boks,.13,.02,.07,.02,.04,.03,MORK).form(F.boks,.13,.02,-.07,.02,.04,.03,MORK);
- const hode=del.hode=new Mesh(ho.ferdig(),matt);hode.position.set(-.13,.9,.16);kropp.add(hode);
- // Synlige oppgraderinger
- const ekstra=(id,f)=>{const b=new Bygg();f(b);const m=new Mesh(b.ferdig(),matt);m.castShadow=true;kropp.add(m);del[id]=m};
- ekstra('motor1',b=>b.form(F.boks,1.12,.4,0,.5,.14,.5,MORK).form(F.boks,1.36,.42,0,.05,.12,.42,KROM));
- ekstra('motor2',b=>b.form(F.ror,-.72,.85,.6,.09,1.0,.09,KROM).form(F.ror,-.72,.85,-.6,.09,1.0,.09,KROM).form(F.ror,-.74,1.38,.6,.11,.12,.11,MORK,.5).form(F.ror,-.74,1.38,-.6,.11,.12,.11,MORK,.5));
- ekstra('tank1',b=>b.form(F.boks,-.86,.66,.4,.2,.42,.34,'#d3222f').form(F.boks,-.86,.9,.4,.08,.06,.2,MORK));
- ekstra('tank2',b=>b.form(F.boks,-.86,.66,-.42,.2,.42,.34,'#d3222f').form(F.boks,-.86,.9,-.42,.08,.06,.2,MORK));
- ekstra('balanse1',b=>b.form(F.boks,-1.78,.86,0,.36,.05,1.5,KREM,.14).form(F.boks,-1.74,.7,.5,.06,.34,.05,MORK).form(F.boks,-1.74,.7,-.5,.06,.34,.05,MORK));
- ekstra('balanse2',b=>{b.form(F.boks,.3,1.4,0,.1,.1,1.2,MORK);for(const z of[-.42,-.14,.14,.42])b.form(F.kule,.36,1.46,z,.13,.2,.2,'#ffe58a')});
- ekstra('demping1',b=>{for(const x of[-HJUL_X,HJUL_X])for(const z of[-.5,.5])b.form(F.ror,x,-.12,z,.15,.42,.15,'#ffcf1a')});
- // Hjul
- const hj=(bred,knott)=>{const b=new Bygg(),n=knott?12:0,R=HJUL_R*2;const e=new CylinderGeometry(HJUL_R,HJUL_R,1,18);e.rotateX(Math.PI/2);b.form(e,0,0,0,1,1,bred,'#20242a');
-  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;b.form(F.boks,Math.cos(a)*HJUL_R*.98,Math.sin(a)*HJUL_R*.98,0,.09,.11,bred*1.04,'#2d3238',a)}
-  const f=new CylinderGeometry(HJUL_R*.6,HJUL_R*.6,1,12);f.rotateX(Math.PI/2);b.form(f,0,0,0,1,1,bred+.03,'#fff1d2');const m=new CylinderGeometry(.1,.1,1,8);m.rotateX(Math.PI/2);b.form(m,0,0,0,1,1,bred+.08,'#d3222f');
-  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;b.form(F.boks,Math.cos(a)*.18,Math.sin(a)*.18,0,.05,.09,bred+.05,'#20242a',a)}return b.ferdig()};
- const geo=[hj(.27,0),hj(.33,1),hj(.42,1)];del.hjul=[];
- for(let i=0;i<2;i++){const G=new Group();for(const z of[-.72,.72]){const m=new Mesh(geo[0],matt);m.position.z=z;m.castShadow=true;G.add(m)}g.add(G);del.hjul.push(G)}
- g.utstyr=n=>{del.motor1.visible=n.motor>=3;del.motor2.visible=n.motor>=7;del.tank1.visible=n.tank>=3;del.tank2.visible=n.tank>=7;del.balanse1.visible=n.balanse>=3;del.balanse2.visible=n.balanse>=7;del.demping1.visible=n.demping>=3;
-  const q=n.dekk>=7?2:n.dekk>=3?1:0;for(const G of del.hjul)for(const m of G.children)m.geometry=geo[q]};
- g.sett=([c,b,f],nikk=0)=>{kropp.position.set(c[0],c[1],0);kropp.rotation.z=c[2];[b,f].forEach((h,i)=>{del.hjul[i].position.set(h[0],h[1],0);del.hjul[i].rotation.z=h[2]});hode.rotation.z=nikk;hode.position.x=-.13-nikk*.12};
- return g}
 
 function lagMynt(v){const b=new Bygg();
  if(v===5){const t=new TorusGeometry(.3,.13,6,16);b.form(t,0,0,0,1,1,.6,'#dfe6ea')}
@@ -97,10 +31,13 @@ export class Bilde{
   this.r=new WebGLRenderer({canvas:lerret,antialias:true,powerPreference:'high-performance'});this.r.shadowMap.enabled=true;this.r.shadowMap.type=PCFShadowMap;
   this.pr=Math.min(devicePixelRatio||1,2);this.r.setPixelRatio(this.pr);
   this.k=new PerspectiveCamera(36,1,1,900);this.k.position.set(0,6,16);this.se=new Vector3();
-  this.bil=lagBil();this.myntG={5:lagMynt(5),10:lagMynt(10),20:lagMynt(20)};this.kanneG=lagKanne();this.skilt=new Map();this.rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  this.garasje={};this.velg('rusken');this.boksG=F.boks;this.myntG={5:lagMynt(5),10:lagMynt(10),20:lagMynt(20)};this.kanneG=lagKanne();this.skilt=new Map();this.rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const rb=new Bygg();for(let i=0;i<3;i++){const a=i/3*Math.PI*2;rb.form(F.boks,Math.cos(a)*2.6,Math.sin(a)*2.6,0,5.2,.34,.1,'#ffffff',a)}rb.form(F.kule,0,0,.1,.7,.7,.7,'#e8ecee');this.rotorG=rb.ferdig();
+  this.pilM=[0,1,2].map(()=>new MeshBasicMaterial({color:'#35f0ff',side:DoubleSide}));
   this.rist=0;this.fase=0;this.ms=16;this.nMs=0;
  }
+ // Bytt kjøretøy. Modellene lages første gang de trengs.
+ velg(id){const ny=this.garasje[id]||=lagKjoretoy(id);if(this.bil&&this.bil!==ny)this.bil.parent?.remove(this.bil);this.bil=ny;if(this.sc)this.sc.add(ny)}
  stor(w,h){this.w=w;this.h=h;this.r.setSize(w,h,false);this.k.aspect=w/h;this.k.updateProjectionMatrix()}
  // Ny bane: bygg himmel, lys og bakgrunn på nytt
  verden(tur,niv,rekord){
@@ -122,25 +59,22 @@ export class Bilde{
   if(P.stjerner){const n=700,a=new Float32Array(n*3),R=rng(5);for(let i=0;i<n;i++){const t=R()*6.28,y=R()*.95+.02,r=Math.sqrt(1-y*y);a.set([Math.cos(t)*r*480,y*480,Math.sin(t)*r*480],i*3)}const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(a,3));this.himmel.add(new Points(g,new PointsMaterial({color:'#fff',size:2,sizeAttenuation:false,fog:false,depthWrite:false})));
    if(P.jordklode){const b=new Bygg();const e=new IcosahedronGeometry(26,3),p=flat(e).attributes.position;for(let i=0;i<p.count;i+=3){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),v=Math.sin(x*.16+1)+Math.sin(y*.21+x*.07)+Math.sin(z*.18+y*.1);const f=new Color(Math.abs(y)>22?'#f4f8ff':v>.75?'#4f9a5b':v<-1.5?'#eaf2ff':'#2f6fc4');b.tri(...[0,1,2].map(j=>[p.getX(i+j),p.getY(i+j),p.getZ(i+j)]),f)}
    const j=new Mesh(b.ferdig(),new MeshLambertMaterial({vertexColors:true,flatShading:true,fog:false}));j.position.set(205,46,-400);this.himmel.add(j);this.jorda=j}else this.jorda=null}else this.jorda=null;
-  if(P.ringer)this.lagRinger();
   if(P.flammer)this.lagBuer();
   if(P.fnugg){const n=P.fnugg.vind?260:420,a=new Float32Array(n*3),R=rng(9);for(let i=0;i<n;i++)a.set([R()*70,R()*34,R()*40-28],i*3);const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(a,3));this.sno=new Points(g,new PointsMaterial({color:P.fnugg.f,size:P.fnugg.s,transparent:true,opacity:.85}));this.sno.frustumCulled=false;s.add(this.sno)}else this.sno=null;
-  s.add(this.bil);this.bil.utstyr(niv);
+  this.velg(tur.K.id);this.bil.utstyr(niv);
+  // Fartsstriper
+  this.strek=new InstancedMesh(F.boks,new MeshBasicMaterial({color:P.stjerner&&!P.flammer?'#9fb4ff':'#ffffff',transparent:true,opacity:.34,depthWrite:false,fog:false}),34);this.strek.frustumCulled=false;this.strek.instanceMatrix.setUsage(DynamicDrawUsage);s.add(this.strek);this.sd=Array.from({length:34},(_,i)=>({x:Math.random()*50,y:Math.random(),z:-7+Math.random()*13,f:.6+Math.random()*.8}));
   this.mynt={};for(const v of[5,10,20]){const m=new InstancedMesh(this.myntG[v],matt,60);m.instanceMatrix.setUsage(DynamicDrawUsage);m.frustumCulled=false;s.add(m);this.mynt[v]=m}
   this.kanner=[0,1,2].map(()=>{const m=new Mesh(this.kanneG,matt);m.castShadow=true;s.add(m);return m});
   this.stov=new InstancedMesh(F.stein,new MeshLambertMaterial({flatShading:true}),150);this.stov.frustumCulled=false;s.add(this.stov);this.st=Array.from({length:150},()=>({l:0}));this.ns=0;for(let i=0;i<150;i++)this.stov.setColorAt(i,C.set('#fff'));
   const x=tur.c.getPosition().x;for(let i=Math.floor((x-60)/CHUNK);i<=Math.floor((x+120)/CHUNK);i++)this.lagChunk(i);
   this.yb=this.T.h(x);this.ny=true;
  }
- // Saturns ringer: flate bånd på skrå over himmelen
- lagRinger(){const b=new Bygg(),n=72,band=[[205,232,'#a88a64'],[236,262,'#f3deb2'],[264,292,'#d8b27c'],[292,300,'#8d6d4c'],[306,336,'#f8ebcb'],[338,352,'#c9a678']];for(const [r0,r1,f] of band){const c=new Color(f);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=(i+1)/n*Math.PI*2,p=(r,q)=>[Math.cos(q)*r,Math.sin(q)*r,0];b.tri(p(r0,a),p(r1,a),p(r1,d),c);b.tri(p(r0,a),p(r1,d),p(r0,d),c)}}
-  const m=new Mesh(b.ferdig(),new MeshBasicMaterial({vertexColors:true,fog:false,depthTest:false,depthWrite:false,side:DoubleSide}));m.renderOrder=-9;m.frustumCulled=false;m.position.set(60,-14,-430);m.rotation.set(-1.17,.12,.13);this.himmel.add(m);
-  const k=new Bygg();k.form(F.kule,-70,118,-420,24,24,24,'#f6e6c6').form(F.kule,150,46,-425,12,12,12,'#d8c4a4');const q=new Mesh(k.ferdig(),new MeshLambertMaterial({vertexColors:true,flatShading:true,fog:false}));this.himmel.add(q)}
  // Glødende buer over horisonten på Sola
  lagBuer(){const b=new Bygg(),I=new Matrix4();for(const [x,y,z,r,t,f] of[[-150,18,-400,46,5,'#ff7a12'],[-150,18,-399,30,3,'#ffc53a'],[120,22,-420,78,7,'#f2560c'],[122,22,-418,58,4,'#ffa61e'],[300,16,-400,34,4,'#ff7a12']]){const g=new TorusGeometry(r,t,5,22,Math.PI);I.makeTranslation(x,y,z);b.geo(g,I,f)}
   const m=new Mesh(b.ferdig(),new MeshBasicMaterial({vertexColors:true,fog:false}));m.frustumCulled=false;this.himmel.add(m);
   const j=new Mesh(new SphereGeometry(3.4,12,8),new MeshBasicMaterial({color:'#7db8ff',fog:false}));j.position.set(40,118,-430);this.himmel.add(j)}
- flate(x,z,hs){const T=this.T,d=Math.abs(z);const w=Math.min(1,Math.max(0,(d-2)/26)),e=w*w*(3-2*w),h=T.h(x);let y=h+(hs-h)*e;y+=stoy(x,z)*Math.min(1,Math.max(0,(d-2.6)/9))*({heia:1.7,saturn:1.9,sola:.8}[this.tur.b.id]||1.2);return y+Math.max(0,d-8)*.02}
+ flate(x,z,hs){const T=this.T,d=Math.abs(z);const w=Math.min(1,Math.max(0,(d-2)/26)),e=w*w*(3-2*w),h=T.h(x);let y=h+(hs-h)*e;y+=stoy(x,z)*Math.min(1,Math.max(0,(d-2.6)/9))*({heia:1.7,sola:1.3}[this.tur.b.id]||1.2);return y+Math.max(0,d-8)*.02}
  jevn(x){let s=0;for(let k=-4;k<=4;k++)s+=this.T.h(x+k*5);return s/9}
  lagChunk(i){
   const P=this.P,T=this.T,x0=i*CHUNK,B=new Bygg(),R=rng(i*7177+this.tur.b.seed*31),G=new Group();T.lag(x0+CHUNK+40);
@@ -159,6 +93,12 @@ export class Bilde{
     const n=Math.floor((stoy(x*.8+30,u*1.4)+1.4)*1.5+R()*.8),f=mk[Math.max(0,Math.min(3,n))],k=.95+R()*.09;B.tri(p,r,s,tmp.copy(f).multiplyScalar(k));B.tri(p,s,t,tmp.copy(f).multiplyScalar(k*.98))}
   const m=new Mesh(B.ferdig(),matt);m.receiveShadow=true;m.userData.egen=1;G.add(m);
   this.pynt(G,x0,R,fl);
+  // Boost-felt: mørk plate med lysende piler som løper framover
+  for(const o of T.felt)if(o.x0>=x0&&o.x0<x0+CHUNK){const pl=new Bygg(),mk=new Color('#1b1f33'),gl=['#35f0ff','#ffffff'].map(c=>new Color(c)),Y=(x,h)=>T.h(x)+h;for(let x=o.x0;x<o.x1-.01;x+=.25)pl.tri([x,Y(x,.03),1.7],[x+.25,Y(x+.25,.03),1.7],[x+.25,Y(x+.25,.03),-1.7],mk).tri([x,Y(x,.03),1.7],[x+.25,Y(x+.25,.03),-1.7],[x,Y(x,.03),-1.7],mk);
+   const m=new Mesh(pl.ferdig(),lys);m.userData.egen=1;G.add(m);const n=Math.max(2,Math.floor((o.x1-o.x0)/1.05));
+   for(let i=0;i<n;i++){const b=new Bygg(),x=o.x0+.2+i*1.02,q=.42,v=.55;for(const s of[1,-1]){const A=[x,Y(x,.07),s*1.45],B2=[x+q,Y(x+q,.07),s*1.45],D=[x+v+q,Y(x+v+q,.07),0],E=[x+v,Y(x+v,.07),0];if(s>0)b.tri(A,B2,D,gl[0]).tri(A,D,E,gl[0]);else b.tri(A,D,B2,gl[0]).tri(A,E,D,gl[0])}const e=new Mesh(b.ferdig(),this.pilM[i%3]);e.userData.egen=1;G.add(e)}
+   // Lysstolper på hver side, så feltet synes på avstand
+   const b=new Bygg();for(const x of[o.x0,o.x1])b.form(F.boks,x,Y(x,.55),-1.95,.12,1.1,.12,'#35f0ff');const e=new Mesh(b.ferdig(),lys);e.userData.egen=1;G.add(e)}
   // Skilt for etapper og rekord
   for(let n=1;etappe(n)<x0+CHUNK;n++)if(etappe(n)>=x0)this.settSkilt(G,etappe(n),`Etappe ${n}`,etappe(n)+' m');
   if(this.rekord>30&&this.rekord>=x0&&this.rekord<x0+CHUNK)this.settSkilt(G,this.rekord,'Rekord',Math.floor(this.rekord)+' m',1);
@@ -189,11 +129,6 @@ export class Bilde{
    for(let i=0;i<16;i++){const x=X(),z=Zz(3.4,60),s=v(1,3.4);B.form(F.kule,x,y(x,z)-s*.1,z,s*1.8,s*.5,s,'#f2f6fe',0,R()*3)}
    if(start||R()<.35){const x=start?20:X(),z=-v(15,34),h=y(x,z);B.form(F.boks,x,h+.9,z,3.4,2.2,2.8,'#5a3324').form(F.boks,x,h+2.4,z+.75,3.9,.3,2.1,'#f5f8ff',0,0,.7).form(F.boks,x,h+2.4,z-.75,3.9,.3,2.1,'#e3ebfa',0,0,-.7).form(F.boks,x+1,h+2.9,z,.4,1,.4,'#3f4a63');const b=new Bygg();b.form(F.boks,x-.8,h+1.1,z+1.42,.7,.7,.06,'#ffc861').form(F.boks,x+.7,h+1.1,z+1.42,.7,.7,.06,'#ffc861');G.add(new Mesh(b.ferdig(),lys))}
    if(R()<.5){const x=X(),z=-v(5,10),h=y(x,z);for(let k=0;k<5;k++)B.form(F.stein,x+v(-.08,.08),h+.2+k*.32,z,1.3-k*.22,.42,1.2-k*.2,'#5d6b8c',0,R()*3)}
-  }else if(id==='saturn'){
-   // Skytopper og isbiter fra ringene
-   for(let i=0;i<34;i++){const x=X(),z=R()<.2?v(2.6,3.2):Zz(4,66),s=z>0?v(.2,.42):v(.7,z<-20?5.5:2),h=y(x,z);for(let k=0;k<3;k++)B.form(F.kule,x+v(-.9,.9)*s,h+s*.12+k*.08*s,z+v(-.4,.4)*s,s*v(1.1,1.8),s*v(.5,.85),s,['#fff2d2','#f1d5a1','#e6bd80','#fffaf0'][R()*4|0],0,R()*3)}
-   for(let i=0;i<9;i++){const x=X(),z=-v(9,60),s=v(.6,2.6),h=y(x,z)+v(3,13);B.form(F.stein,x,h,z,s*1.3,s,s*1.1,['#cfe3ea','#a9c4d2','#eef7fa'][R()*3|0],R()*3,R()*3,R())}
-   if(start||R()<.4){const x=start?26:X(),z=-v(26,50),h=y(x,z);for(let k=0;k<7;k++)B.form(F.kule,x+Math.sin(k*1.1)*1.3,h+k*2.3,z,(2+k*.95),2.5,(2+k*.95),k%2?'#dba868':'#f0cf98',0,k)}
   }else if(id==='sola'){
    for(let i=0;i<40;i++){const x=X(),z=R()<.2?v(2.3,3.2):Zz(3,60),s=v(.4,z<-15?3.4:1.3);B.form(F.stein,x,y(x,z)+s*.08,z,s*1.7,s*.55,s*1.3,['#ffdf5e','#ff8a14','#e2510c','#8a2210'][R()*4|0],R()*.4,R()*3)}
    for(let i=0;i<4;i++){const x=X(),z=-v(10,60),r=v(2,5);B.form(F.ror,x,y(x,z)+.15,z,r*2.3,.5,r*1.7,'#a62c0a').form(F.ror,x,y(x,z)+.24,z,r*1.4,.5,r*1.05,'#3d0c08')}
@@ -212,17 +147,22 @@ export class Bilde{
   if(e.t==='mynt')for(let i=0;i<5;i++)this.puff(e.o.x,e.o.y,0,(r()-.5)*4+3,r()*4,.12,.45,'#ffe27a',6);
   if(e.t==='kanne')for(let i=0;i<9;i++)this.puff(e.o.x,e.o.y,0,(r()-.5)*6+3,r()*5,.16,.6,i%2?'#d3222f':'#fff1d2',7);
   if(e.t==='smell'){const n=Math.min(12,e.v*1.6|0);this.rist=Math.min(.5,this.rist+e.v*.018);for(let i=0;i<n;i++)this.puff(p.x+(r()-.5)*2.6,this.T.h(p.x)+.1,(r()-.5)*1.6,(r()-.5)*5,r()*2.4,.34,.7,this.P.vei[0],2)}
+  if(e.t==='boost'){this.rist=Math.max(this.rist,.35);this.kikk=1;for(let i=0;i<14;i++)this.puff(p.x-1+r()*2,p.y-.3,(r()-.5)*2,(r()-.5)*6-2,r()*4,.13,.55,i%2?'#35f0ff':'#ffffff',5)}
   if(e.t==='krasj'){this.rist=.7;for(let i=0;i<26;i++)this.puff(p.x+(r()-.5)*2,p.y,(r()-.5)*1.5,(r()-.5)*9,r()*7,.1+r()*.22,1.1,['#13a89a','#fff1d2','#20242a','#ffcf1a'][i%4],9)}
-  if(['salto','perfekt','hjul','super','mega'].includes(e.t))for(let i=0;i<(e.t==='mega'?60:e.t==='super'?40:16);i++)this.puff(p.x,p.y+1,0,(r()-.5)*8+3,3+r()*5,.13,1,['#ffcf1a','#13a89a','#fff','#d3222f'][i%4],9)}
+  if(['salto','veksel','reddet','perfekt','hjul','super','mega'].includes(e.t))for(let i=0;i<(e.t==='mega'?60:e.t==='super'?40:16);i++)this.puff(p.x,p.y+1,0,(r()-.5)*8+3,3+r()*5,.13,1,['#ffcf1a','#13a89a','#fff','#d3222f'][i%4],9)}
  // modus: 'kjor' eller 'garasje'. fri = [cx,cy] midten av den ledige delen av skjermen
  tegn(dt,a,modus,inn,fri){
   const T=this.T,t=this.tur,k=this.k,pos=t.pos(a),[cx,cy,ca]=pos[0],v=t.c.getLinearVelocity(),P=this.P;this.fase+=dt;
   const aks=((v.x-(this.vx??v.x))/Math.max(dt,.004));this.vx=v.x;this.nikk=(this.nikk||0)+((Math.max(-.6,Math.min(.6,aks*.03))+(t.krasj?.5*Math.sin(this.fase*30)*Math.max(0,1-t.krasj):0))-(this.nikk||0))*Math.min(1,dt*9);
   this.bil.sett(pos,this.nikk);
   // Kamera
-  const asp=this.w/this.h,tan=Math.tan(k.fov*Math.PI/360);let d,lx,ly,ox,oy;
-  if(modus==='garasje'){const s=Math.sin(this.fase*.22)*.5;d=asp<1?9.5/(2*tan*asp)*.72:13.5;lx=cx;ly=cy+.1;ox=Math.sin(.55+s*.5)*d*.72;oy=d*.2;d*=.94;if(fri)k.setViewOffset(this.w,this.h,this.w/2-fri[0],this.h/2-fri[1],this.w,this.h)}
-  else{k.clearViewOffset();const f=Math.min(1,Math.max(0,Math.hypot(v.x,v.y)-5)/17),hoyde=Math.min(1,Math.max(0,cy-T.h(cx)-1.5)/7);this.zoom=(this.zoom??0)+((f*.32+hoyde*.38)-(this.zoom??0))*Math.min(1,dt*1.6);d=(asp<1?Math.max(17,11.5/(2*tan*asp)):15)*(1+this.zoom);const bredde=2*tan*d*asp;lx=cx+bredde*.2;ly=cy*.75+T.h(cx+4)*.25+(asp<1?d*.06:d*.085);ox=-d*.2;oy=d*.17}
+  const asp=this.w/this.h,tan=Math.tan(36*Math.PI/360);let d,lx,ly,ox,oy;
+  if(modus==='garasje'){const s=Math.sin(this.fase*.22)*.5;d=(asp<1?9.5/(2*tan*asp)*.72:13.5)*(t.K.id==='monster'?1.16:t.K.hjulto?.84:1);lx=cx;ly=cy-t.K.H+(t.K.id==='monster'?1.5:t.K.hjulto?.95:1.05);ox=Math.sin(.55+s*.5)*d*.72;oy=d*.2;d*=.94;if(fri)k.setViewOffset(this.w,this.h,this.w/2-fri[0],this.h/2-fri[1],this.w,this.h)}
+  else{k.clearViewOffset();const fa=Math.hypot(v.x,v.y),f=Math.min(1,Math.max(0,fa-5)/17)+Math.min(1,Math.max(0,fa-22)/20)*.5,hoyde=Math.min(1,Math.max(0,cy-T.h(cx)-1.5)/7);this.zoom=(this.zoom??0)+((f*.2+hoyde*.36)-(this.zoom??0))*Math.min(1,dt*1.6);d=(asp<1?Math.max(17,11.5/(2*tan*asp)):15)*(1+this.zoom)*(t.K.id==='monster'?1.05:t.K.hjulto?.8:.95);const bredde=2*tan*d*asp;lx=cx+bredde*.2;ly=cy*.75+T.h(cx+4)*.25+(asp<1?d*.06:d*.085);ox=-d*.2;oy=d*.17}
+  // Synsfeltet åpner seg i høy fart og ved boost
+  this.kikk=Math.max(0,(this.kikk||0)-dt*1.3);const fv=Math.min(1,Math.max(0,Math.hypot(v.x,v.y)-13)/22),mal=modus==='garasje'||this.rolig?36:36+fv*13+this.kikk*7;this.fov=(this.fov??36)+(mal-(this.fov??36))*(modus==='garasje'?1:Math.min(1,dt*4));if(Math.abs(k.fov-this.fov)>.02){k.fov=this.fov;k.updateProjectionMatrix()}
+  this.pilM.forEach((m,i)=>m.color.set(Math.floor(this.fase*9)%3===i?'#ffffff':'#19b8d8'));
+  {const sv=modus==='garasje'||this.rolig?0:Math.min(1,Math.max(0,Math.abs(v.x)-15)/16)+(t.boostT>0?.6:0);this.strek.visible=sv>.02;if(this.strek.visible){this.strek.material.opacity=Math.min(.5,sv*.4);const br=2*tan*d*asp+8,ho=2*tan*d;this.sd.forEach((q,i)=>{q.x-=dt*v.x*q.f*.55;if(q.x<0){q.x+=br;q.y=Math.random()}if(q.x>br)q.x%=br;O.position.set(this.se.x-br*.42+q.x,this.se.y-ho*.32+q.y*ho*.85,q.z);O.rotation.set(0,0,0);O.scale.set(1.2+sv*4.5*q.f,.035,.035);O.updateMatrix();this.strek.setMatrixAt(i,O.matrix)});this.strek.instanceMatrix.needsUpdate=true}}
   const m=this.ny||modus==='garasje'?1:Math.min(1,dt*7),mx=this.ny||modus==='garasje'?1:Math.min(1,dt*14);if(this.ny){this.se.set(lx,ly,0);this.kd=d}this.ny=false;this.se.x+=(lx-this.se.x)*mx;this.se.y+=(ly-this.se.y)*m;this.kd=d;
   this.rist=this.rolig?0:Math.max(0,this.rist-dt*1.4);const ri=this.rist*this.rist*1.6,q=this.fase*47;
   k.position.set(this.se.x+ox+Math.sin(q)*ri,this.se.y+oy+Math.cos(q*1.3)*ri,d);k.lookAt(this.se.x+(modus==='garasje'?0:ox*.0),this.se.y,0);
@@ -234,15 +174,16 @@ export class Bilde{
   const lp=P.lysPos;this.sol.position.set(cx+4+lp[0],cy+lp[1],lp[2]);this.sol.target.position.set(cx+4,cy,0);
   const c0=Math.floor((cx-62)/CHUNK),c1=Math.floor((cx+135)/CHUNK);for(let i=c0;i<=c1;i++)if(!this.chunk.has(i)){this.lagChunk(i);break}
   for(const [i,G] of this.chunk){if(i<c0-1||i>c1+2){this.sc.remove(G);G.traverse(o=>{if(o.userData.egen)o.geometry.dispose()});this.chunk.delete(i)}else for(const o of G.children)if(o.userData.snurr)o.rotation.z-=dt*o.userData.snurr}
-  if(this.sno){const A=this.sno.geometry.attributes.position,bx=this.se.x-35,by=this.se.y-14;for(let i=0;i<A.count;i++){const N=P.fnugg,fx=N.vind?(this.tur.vind||0)*2.6*(1+i%5*.12):N.vx*(1+i%5*.15),fy=N.vind?Math.sin(i+this.fase)*.4:N.vy*(1+i%7*.12);let x=A.getX(i)+dt*fx,y=A.getY(i)+dt*fy;x=bx+(((x-bx)%70)+70)%70;y=by+(((y-by)%34)+34)%34;A.setXY(i,x,y)}A.needsUpdate=true}
+  if(this.sno){const A=this.sno.geometry.attributes.position,bx=this.se.x-35,by=this.se.y-14;for(let i=0;i<A.count;i++){const N=P.fnugg,fx=N.vind?(this.tur.vind||0)*2.6*(1+i%5*.12):N.vx*(1+i%5*.15),fy=(N.vind?Math.sin(i+this.fase)*.4:0)+(N.vy||0)*(1+i%7*.12);let x=A.getX(i)+dt*fx,y=A.getY(i)+dt*fy;x=bx+(((x-bx)%70)+70)%70;y=by+(((y-by)%34)+34)%34;A.setXY(i,x,y)}A.needsUpdate=true}
   // Mynter og kanner
   const n={5:0,10:0,20:0};if(modus!=='garasje')for(const o of T.mynter)if(!o.tatt&&o.x>cx-26&&o.x<cx+75&&n[o.v]<60){O.position.set(o.x,o.y+Math.sin(this.fase*2.4+o.x*.6)*.07,0);O.rotation.set(0,this.fase*2.2+o.x*.35,0);O.scale.setScalar(1);O.updateMatrix();this.mynt[o.v].setMatrixAt(n[o.v]++,O.matrix)}
   for(const w of[5,10,20]){this.mynt[w].count=n[w];this.mynt[w].instanceMatrix.needsUpdate=true}
   const syn=modus==='garasje'?[]:T.kanner.filter(o=>!o.tatt&&o.x>cx-26&&o.x<cx+90);this.kanner.forEach((m,i)=>{const o=syn[i];m.visible=!!o;if(o){m.position.set(o.x,o.y+.1+Math.sin(this.fase*2.6)*.1,0);m.rotation.set(0,Math.sin(this.fase*1.4)*.5,.08)}});
   // Støv fra hjulene
-  if(modus!=='garasje'&&dt>0){const sp=Math.abs(v.x);for(const [i,h] of[[1,t.hb],[2,t.hf]]){const sl=Math.abs(h.getAngularVelocity()*HJUL_R+v.x);if(h.k>0&&(inn.gass||inn.brems||sp>9)&&Math.random()<dt*(sl*5+sp*.7))this.puff(pos[i][0]-.2,pos[i][1]-HJUL_R+.06,(Math.random()<.5?-.7:.7),-Math.random()*2-sl*.12*Math.sign(v.x||1),Math.random()*1.7,.17+Math.random()*.17,.55,P.vei[Math.random()*2|0],1.5)}
-   if(t.turboT>0)for(let i=0;i<2;i++)this.puff(cx-1.9*Math.cos(ca),cy-1.9*Math.sin(ca)-.1,(Math.random()-.5)*.9,v.x*.4-5,Math.random()*1.5,.2+Math.random()*.16,.35,['#ffcf1a','#ff7a2e','#fff1d2'][Math.random()*3|0],-2);
-   if(inn.gass&&!t.krasj&&t.bensin>0&&Math.random()<dt*13)this.puff(cx-1.9*Math.cos(ca),cy-1.9*Math.sin(ca)-.2,.4,v.x*.6-1.5,.7,.13,.5,'#6d7278',-1)}
+  if(modus!=='garasje'&&dt>0){const sp=Math.abs(v.x);for(const [i,h] of[[1,t.hb],[2,t.hf]]){const sl=Math.abs(h.getAngularVelocity()*h.R+v.x);if(h.k>0&&(inn.gass||inn.brems||sp>9)&&Math.random()<dt*(sl*5+sp*.7))this.puff(pos[i][0]-.2,pos[i][1]-h.R+.06,(Math.random()<.5?-.7:.7),-Math.random()*2-sl*.12*Math.sign(v.x||1),Math.random()*1.7,.17+Math.random()*.17,.55,P.vei[Math.random()*2|0],1.5)}
+   const ek=t.K.eks||[-.5,-.1],ex=cx+ek[0]*Math.cos(ca)-ek[1]*Math.sin(ca),ey=cy+ek[0]*Math.sin(ca)+ek[1]*Math.cos(ca);
+   if(t.turboT>0||t.boostT>0)for(let i=0;i<2;i++)this.puff(ex,ey,(Math.random()-.5)*.9,v.x*.4-5,Math.random()*1.5,.2+Math.random()*.16,.35,['#ffcf1a','#ff7a2e','#fff1d2'][Math.random()*3|0],-2);
+   if(t.K.eks&&inn.gass&&!t.krasj&&t.bensin>0&&Math.random()<dt*13)this.puff(ex,ey,.4,v.x*.6-1.5,.7,.13,.5,'#6d7278',-1)}
   for(let i=0;i<150;i++){const p=this.st[i];if(p.l>0){p.l-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const h=T.h(p.x)+.04;if(p.y<h){p.y=h;p.vy*=-.3;p.vx*=.6}const s=p.s*2*Math.min(1,p.l/p.l0*1.6);O.position.set(p.x,p.y,p.z);O.scale.setScalar(Math.max(.001,s));O.rotation.set(p.l*4,p.l*3,i)}else{O.position.set(0,-999,0);O.scale.setScalar(.001)}O.updateMatrix();this.stov.setMatrixAt(i,O.matrix)}this.stov.instanceMatrix.needsUpdate=true;
   this.r.render(this.sc,k)}
  // Skru ned oppløsning og skygger på trege enheter
