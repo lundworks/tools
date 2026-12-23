@@ -1,6 +1,6 @@
 // Kneika: alt som tegnes. Fysikken er 2D (x, y), verden rundt er 3D.
 import {WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,BufferGeometry,BufferAttribute,MeshLambertMaterial,MeshBasicMaterial,ShaderMaterial,BoxGeometry,ConeGeometry,CylinderGeometry,IcosahedronGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,ExtrudeGeometry,Shape,Path,InstancedMesh,Object3D,Matrix4,Color,Fog,HemisphereLight,DirectionalLight,Vector3,Points,PointsMaterial,CanvasTexture,SRGBColorSpace,BackSide,DoubleSide,PCFShadowMap,DynamicDrawUsage} from 'three';
-import {CHUNK,STEG,LOOP_R,rng,etappe} from './sim.js';
+import {CHUNK,STEG,loopFart,rng,etappe} from './sim.js';
 import {M,O,C,flat,F,Bygg,matt,lys,glass} from './former.js';
 import {spesial,lagPowerups,lagFeste,tegnElement} from './element.js';
 import {lagKjoretoy} from './kjoretoy.js';
@@ -114,6 +114,7 @@ export class Bilde{
    const b=new Bygg();for(const x of[o.x0,o.x1])b.form(F.boks,x,Y(x,.55),-1.95,.12,1.1,.12,'#35f0ff');const e=new Mesh(b.ferdig(),lys);e.userData.egen=1;G.add(e)}
   // Skilt for etapper og rekord
   for(let n=1;etappe(n)<x0+CHUNK;n++)if(etappe(n)>=x0)this.settSkilt(G,etappe(n),`Etappe ${n}`,etappe(n)+' m');
+  for(const o of T.loop)for(const d of[90,45])if(o.x-d>=x0&&o.x-d<x0+CHUNK)this.settSkilt(G,o.x-d,'Loop',Math.ceil(loopFart(o.R,this.tur.b.g)*3.6/5)*5+' km/t');
   if(this.rekord>30&&this.rekord>=x0&&this.rekord<x0+CHUNK)this.settSkilt(G,this.rekord,'Rekord',Math.floor(this.rekord)+' m',1);
   this.sc.add(G);this.chunk.set(i,G)}
  settSkilt(G,x,a,b,rek){const key=a+b;let t=this.skilt.get(key);if(!t){const c=document.createElement('canvas');c.width=320;c.height=176;const g=c.getContext('2d');g.fillStyle=rek?'#d3222f':'#ffcf1a';g.beginPath();g.roundRect(4,4,312,168,22);g.fill();g.strokeStyle=rek?'#fff':'#14161a';g.lineWidth=7;g.beginPath();g.roundRect(14,14,292,148,14);g.stroke();g.fillStyle=rek?'#fff':'#14161a';g.textAlign='center';g.font='800 54px Overpass,sans-serif';g.fillText(a,160,80);g.font='700 46px Overpass,sans-serif';g.fillText(b,160,136);t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=4;if(this.skilt.size>40)this.skilt.clear();this.skilt.set(key,t)}
@@ -182,6 +183,7 @@ export class Bilde{
   if(e.t==='sprut')for(let i=0;i<5;i++)this.puff(p.x+(r()-.5)*2.4,p.y-this.tur.K.H+.2,(r()-.5)*1.6,(r()-.5)*4,3+r()*5,.14+r()*.12,.7,['#ffb03a','#ffe07a','#ff7a1e'][i%3],12);
   if(e.t==='skjold'){this.rist=Math.min(.8,.25+(e.v||0)*.03);for(let i=0;i<34;i++)this.puff(p.x,p.y+.5,0,(r()-.5)*16,(r()-.3)*11,.14,.9,i%3?'#7fe9ff':'#ffffff',5)}
   if(e.t==='kraft')for(let i=0;i<18;i++)this.puff(e.o.x,e.o.y,0,(r()-.5)*9+4,(r()-.4)*8,.13,.7,{magnet:'#ff5a4a',ballong:'#ff7ac0',skjold:'#7fe9ff',dobbel:'#ffcf1a'}[e.type],4);
+  if(e.t==='loopned')for(let i=0;i<10;i++)this.puff(p.x,p.y,0,(r()-.5)*6,(r()-.5)*5,.16,.7,i%2?'#ffc53a':'#7a1f10',6);
   if(e.t==='loopinn'){this.kikk=1}
   if(e.t==='boost'){this.rist=Math.max(this.rist,.35);this.kikk=1;for(let i=0;i<14;i++)this.puff(p.x-1+r()*2,p.y-.3,(r()-.5)*2,(r()-.5)*6-2,r()*4,.13,.55,i%2?'#35f0ff':'#ffffff',5)}
   if(e.t==='krasj'){this.rist=.7;for(let i=0;i<26;i++)this.puff(p.x+(r()-.5)*2,p.y,(r()-.5)*1.5,(r()-.5)*9,r()*7,.1+r()*.22,1.1,['#13a89a','#fff1d2','#20242a','#ffcf1a'][i%4],9)}
@@ -194,7 +196,7 @@ export class Bilde{
   // Kamera
   const asp=this.w/this.h,tan=Math.tan(36*Math.PI/360);let d,lx,ly,ox,oy;
   if(modus==='garasje'){const s=Math.sin(this.fase*.22)*.5;d=(asp<1?9.5/(2*tan*asp)*.72:13.5)*(t.K.id==='monster'?1.16:t.K.hjulto?.84:1);lx=cx;ly=cy-t.K.H+(t.K.id==='monster'?1.5:t.K.hjulto?.95:1.05);ox=Math.sin(.55+s*.5)*d*.72;oy=d*.2;d*=.94;if(fri)k.setViewOffset(this.w,this.h,this.w/2-fri[0],this.h/2-fri[1],this.w,this.h)}
-  else{k.clearViewOffset();const fa=Math.hypot(v.x,v.y),f=Math.min(1,Math.max(0,fa-5)/17)+Math.min(1,Math.max(0,fa-22)/20)*.5,hoyde=Math.min(1,Math.max(0,cy-T.h(cx)-1.5)/7);this.zoom=(this.zoom??0)+((f*.2+hoyde*.36+(t.lop?.55:0))-(this.zoom??0))*Math.min(1,dt*1.6);d=(asp<1?Math.max(17,11.5/(2*tan*asp)):15)*(1+this.zoom)*(t.K.id==='monster'?1.05:t.K.hjulto?.8:.95);const bredde=2*tan*d*asp;lx=cx+bredde*.2;ly=cy*.75+T.h(cx+4)*.25+(asp<1?d*.06:d*.085);if(t.lop){const L=t.lop;lx=lx*.35+(L.x+bredde*.16)*.65;ly=ly*.35+(L.y+LOOP_R*.95)*.65}ox=-d*.2;oy=d*.17}
+  else{k.clearViewOffset();const fa=Math.hypot(v.x,v.y),f=Math.min(1,Math.max(0,fa-5)/17)+Math.min(1,Math.max(0,fa-22)/20)*.5,hoyde=Math.min(1,Math.max(0,cy-T.h(cx)-1.5)/7);this.zoom=(this.zoom??0)+((f*.2+hoyde*.36+(t.lop?.55+(t.lop.R-6.5)*.12:T.loop.some(o=>!o.tatt&&o.x>cx-4&&o.x<cx+70)?.5:0)+Math.min(1,Math.max(0,fa-28)/30)*.45)-(this.zoom??0))*Math.min(1,dt*1.6);d=(asp<1?Math.max(17,11.5/(2*tan*asp)):15)*(1+this.zoom)*(t.K.id==='monster'?1.05:t.K.hjulto?.8:.95);const bredde=2*tan*d*asp;lx=cx+bredde*.2+v.x*.07+Math.min(1,Math.max(0,fa-24)/24)*bredde*.07;ly=cy*.75+T.h(cx+4)*.25+(asp<1?d*.06:d*.085);if(t.lop){const L=t.lop;lx=lx*.35+(L.x+bredde*.16)*.65;ly=ly*.35+(L.y+L.R*.95)*.65}ox=-d*.2;oy=d*.17}
   // Synsfeltet åpner seg i høy fart og ved boost
   this.kikk=Math.max(0,(this.kikk||0)-dt*1.3);const fv=Math.min(1,Math.max(0,Math.hypot(v.x,v.y)-13)/22),mal=modus==='garasje'||this.rolig?36:36+fv*13+this.kikk*7;this.fov=(this.fov??36)+(mal-(this.fov??36))*(modus==='garasje'?1:Math.min(1,dt*4));if(Math.abs(k.fov-this.fov)>.02){k.fov=this.fov;k.updateProjectionMatrix()}
   this.pilM.forEach((m,i)=>m.color.set(Math.floor(this.fase*9)%3===i?'#ffffff':'#19b8d8'));

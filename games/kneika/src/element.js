@@ -1,6 +1,5 @@
 // Kneika: hengebruer, trampoliner, samlebånd, smelte, loop og powerups
 import {Group,Mesh,Shape,ExtrudeGeometry,TorusGeometry,SphereGeometry,PlaneGeometry,CylinderGeometry,InstancedMesh,MeshBasicMaterial,MeshLambertMaterial,CanvasTexture,SRGBColorSpace,DoubleSide,DynamicDrawUsage,Color,Matrix4} from 'three';
-import {LOOP_R} from './sim.js';
 import {F,O,C,Bygg,matt,lys} from './former.js';
 const lem=(b,x1,y1,x2,y2,z,t,f,tz=t)=>b.form(F.boks,(x1+x2)/2,(y1+y2)/2,z,Math.hypot(x2-x1,y2-y1)+t*.5,t,tz,f,Math.atan2(y2-y1,x2-x1));
 const nett=(b,m=matt)=>{const x=new Mesh(b.ferdig(),m);x.castShadow=m===matt;x.receiveShadow=m===matt;x.userData.egen=1;return x};
@@ -33,12 +32,12 @@ export function spesial(V,G,s,T){
   for(const px of[x-.05,x+L+.05])for(let i=0;i<8;i++)b.form(F.boks,px,y-.06,-3.1+i*.88,.42,.2,.88,i%2?'#1d1f24':'#ffcf1a');
   b.form(F.boks,x+.1,y+1.6,-2.9,.12,3.2,.12,'#8b9399');G.add(varsel(V,x+.1,y+3.3))
  }else if(s.slag==='loop'){
-  const o=T.loop.find(o=>o.s===s),R=LOOP_R,gl=new Bygg();
-  for(const z of[-1.85,1.85]){const t=new TorusGeometry(R+.06,.17,6,48);gl.geo(t,I.makeTranslation(o.x,y+R,z),'#ffd24a');const u=new TorusGeometry(R+.42,.12,5,48);gl.geo(u,I.makeTranslation(o.x,y+R,z*1.1),'#ff6a12')}
-  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;b.form(F.boks,o.x+Math.sin(a)*(R+.1),y+R-Math.cos(a)*(R+.1),0,.42,.09,3.7,i%2?'#7a1f10':'#a83412',a)}
+  const o=T.loop.find(o=>o.s===s),R=o.R,gl=new Bygg();
+  for(const z of[-1.85,1.85]){const t=new TorusGeometry(R+.06,.17,6,64);gl.geo(t,I.makeTranslation(o.x,y+R,z),'#ffd24a');const u=new TorusGeometry(R+.42,.12,5,64);gl.geo(u,I.makeTranslation(o.x,y+R,z*1.1),'#ff6a12')}
+  const N=Math.round(R*6.2);for(let i=0;i<N;i++){const a=i/N*Math.PI*2;b.form(F.boks,o.x+Math.sin(a)*(R+.1),y+R-Math.cos(a)*(R+.1),0,.42,.09,3.7,i%2?'#7a1f10':'#a83412',a)}
   G.add(nett(gl,lys));
   // Solstormen: flammetunger som virvler rundt ringen
-  const st=new Group();for(let q=0;q<3;q++){const f=new Bygg();for(let i=0;i<13;i++){const a=i/13*Math.PI*2+q*.16,r=R+1.1+q*.75+Math.sin(i*2.4)*.35;f.form(F.kjegle,Math.cos(a)*r,Math.sin(a)*r,(q-1)*1.3-.6,.75-q*.12,2.7-q*.3,.5,['#ff7a12','#ffc53a','#ff4a0c'][q],a+.35)}const m=nett(f,lys);m.userData.virvel=(q%2?-1:1)*(1.1+q*.5);st.add(m)}st.position.set(o.x,y+R,0);G.add(st)}
+  const st=new Group();for(let q=0;q<3;q++){const f=new Bygg();const M=Math.round(R*2);for(let i=0;i<M;i++){const a=i/M*Math.PI*2+q*.16,r=R+1.1+q*.75+Math.sin(i*2.4)*.35;f.form(F.kjegle,Math.cos(a)*r,Math.sin(a)*r,(q-1)*1.3-.6,.75-q*.12,2.7-q*.3,.5,['#ff7a12','#ffc53a','#ff4a0c'][q],a+.35)}const m=nett(f,lys);m.userData.virvel=(q%2?-1:1)*(1.1+q*.5);st.add(m)}st.position.set(o.x,y+R,0);G.add(st)}
  if(b.p.length)G.add(nett(b))}
 let varselT;function varsel(V,x,y){if(!varselT){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.strokeStyle='#d3222f';g.lineWidth=13;g.lineJoin='round';g.beginPath();g.moveTo(64,14);g.lineTo(118,110);g.lineTo(10,110);g.closePath();g.fill();g.stroke();g.fillStyle='#14161a';g.beginPath();g.moveTo(64,40);g.quadraticCurveTo(88,72,78,90);g.quadraticCurveTo(64,102,50,90);g.quadraticCurveTo(40,72,64,40);g.fill();varselT=new CanvasTexture(c);varselT.colorSpace=SRGBColorSpace}
  const m=new Mesh(new PlaneGeometry(1.5,1.5),new MeshBasicMaterial({map:varselT,transparent:true}));m.position.set(x,y,-2.8);m.userData.egen=1;return m}
