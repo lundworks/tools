@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Universets historie</title>
+<meta name="claude:search" content="Interaktiv tidslinje på norsk over universets historie, fra den ukjente starten til fremtiden. Dra i tidslinjen eller hopp mellom 13 epoker, og se en animert tegning, tid, temperatur, størrelse, hva vi vet og hva forskere er uenige om. Egen del forklarer Black Hole Stars og de små røde prikkene. Siden skifter farge med epoken. Også kalt kosmisk tidslinje eller Big Bang-forklaring.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hopp frem og tilbake i universets historie, fra den ukjente starten til fremtiden. Med Black Hole Stars, hva vi vet og hva forskerne er uenige om.">
+<style>
+@font-face{font-family:"Schibsted Grotesk";font-weight:400 900;font-display:swap;src:url(fonts/schibsted-grotesk.woff2) format("woff2")}
+/* Idé: siden har samme farge som himmelen hadde i hver epoke. Én palett i begge temaer. */
+:root{color-scheme:dark;--bg:#17171a;--ink:#f1efe9;--soft:rgba(241,239,233,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h2{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;font-weight:700}
+p,li{max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:18px max(4vw,16px) 10px}
+.top .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}
+.crumb{width:100%;font-size:14px;text-decoration:none;padding:4px 0}.crumb:hover{text-decoration:underline}
+h1{font-size:16px;font-weight:500;width:100%}
+#navn,#tid{width:100%}#tid{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#tid sup{font-size:.62em}
+#stage{display:block;width:100%;height:clamp(300px,50vh,560px)}
+.ctl{padding:8px max(4vw,16px) 0}
+.row{display:flex;gap:10px;align-items:center}
+.row button{flex:none;height:46px;min-width:46px;padding:0 16px;border:0;border-radius:23px;background:var(--ink);color:var(--bg);font-weight:700}
+#u{flex:1;appearance:none;-webkit-appearance:none;height:44px;background:none;margin:0;cursor:pointer}
+#u::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--soft) 0 calc(100%/13 - 2px),transparent 0 calc(100%/13))}
+#u::-moz-range-track{height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--soft) 0 calc(100%/13 - 2px),transparent 0 calc(100%/13))}
+#u::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+#u::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--ink)}
+#tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 0 8px}
+#tabs button{flex:none;height:44px;padding:0 13px;border:0;border-radius:22px;background:none;font-size:15px}
+#tabs [aria-current=true]{background:var(--soft);font-weight:700}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--soft);padding:14px 0 0}
+.read dt{font-size:14px}.read dd{font-size:clamp(17px,2.2vw,23px);font-weight:700;line-height:1.2}
+.ekte{position:relative;height:8px;border-radius:4px;background:var(--soft);margin:8px 0 6px}
+.ekte i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+small{font-size:14px;display:block;max-width:80ch}
+</style>
+<header class="top"><div class="in">
+<a class="crumb" href="../">← Verktøy</a>
+<h1>Universets historie, slik vi forstår den i dag</h1>
+<h2 id="navn">Ukjent start</h2><div id="tid" aria-live="off">Tid null</div>
+</div></header>
+<canvas id="stage" role="img" aria-label="Tegning av epoken"></canvas>
+<div class="ctl"><div class="in">
+<div class="row"><button id="prev" aria-label="Forrige epoke">←</button><button id="play">Spill av</button>
+<input id="u" type="range" min="0" max="12.99" step="0.01" value="0.5" aria-label="Tid"><button id="next" aria-label="Neste epoke">→</button></div>
+<nav id="tabs" aria-label="Epoker"></nav>
+<dl class="read"><div><dt>Temperatur</dt><dd id="temp"></dd></div><div><dt>Størrelse på dagens synlige univers</dt><dd id="str"></dd></div><div><dt>På ekte tidsskala</dt><dd><div class="ekte"><i id="ekte"></i></div></dd></div></dl>
+</div></div>
+
+<style>
+#info{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px clamp(28px,5vw,80px)}
+#lead{font-size:clamp(18px,2vw,21px);line-height:1.45}
+#lead+section{margin-top:26px}#info ul{padding-left:1.1em;margin-top:10px}#info li{margin:5px 0}
+#info section+section{margin-top:26px}
+.sikker{display:flex;gap:10px;align-items:center;margin-top:8px}
+.sikker span{display:flex;gap:4px}.sikker i{width:30px;height:10px;border-radius:5px;background:var(--soft)}.sikker i.on{background:var(--ink)}
+#syn{display:grid;gap:14px;margin-top:12px}
+#syn div{background:var(--soft);border-radius:14px;padding:14px 16px}
+#syn b{display:block}
+#spor{margin-top:28px;border-top:2px solid var(--ink);padding-top:14px}
+@media(max-width:680px){#info{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="in" id="info">
+<div><p id="lead"></p>
+<section><h3>Kjennetegn</h3><ul id="kj"></ul></section>
+<section><h3>Hvor sikre er vi?</h3><div class="sikker"><span id="sb"></span><b id="sl"></b></div><p id="st" style="margin-top:6px"></p></section></div>
+<div><section><h3>Dette er åpent eller omstridt</h3><div id="syn"></div></section>
+<section id="spor"><h3>Betydning for sorte hull og galakser</h3><p id="sp" style="margin-top:6px"></p></section></div>
+</div></main>
+
+<style>
+#anatomi{background:#2a0705;color:#ffe6dc;--ink:#ffe6dc;--bg:#2a0705;--soft:rgba(255,190,165,.17)}
+.an{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(24px,4vw,60px);align-items:start;margin-top:20px}
+#bh{display:block;width:100%;height:clamp(330px,46vw,520px)}
+.an p+p{margin-top:14px}
+.big{font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.12;max-width:20ch}
+.steg{list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:18px}
+.steg li{background:var(--c);color:var(--t,#fff);padding:16px 14px 20px;font-size:15px;line-height:1.42}
+.steg b{display:block;font-size:17px;line-height:1.2;margin-bottom:6px}.steg em{display:block;font-style:normal;font-weight:700;margin-top:8px}
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 40px;margin-top:18px}
+.fork p{margin-top:6px}
+.sub{margin-top:clamp(36px,5vw,60px);font-size:26px;line-height:1.15;font-weight:800}
+@media(max-width:900px){.steg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.an{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="anatomi"><div class="in">
+<h2>Black Hole Star: et sort hull pakket inn i gass</h2>
+<div class="an"><canvas id="bh" role="img" aria-label="Snitt gjennom en Black Hole Star: et lite sort hull i midten, en skive av varm gass rundt, og et tykt gasskall som lyser utad"></canvas>
+<div><p class="big">Den ser ut som en stjerne, men lyser fordi et sort hull spiser.</p>
+<p style="margin-top:14px">En vanlig stjerne lyser av kjernefusjon. Her faller gass mot et sort hull og blir ekstremt varm. Et tett gasskall fanger strålingen og sender den ut igjen fra en overflate på omtrent 4000 til 4600 grader. Solens overflate har rundt 5500 grader.</p>
+<p>Skallet er enormt. Med målt lysstyrke og temperatur for objektet The Cliff blir radien rundt 3900 ganger avstanden mellom jorden og solen. Er skallet 100 meter, er det sorte hullet under én centimeter. (Egen utregning ut fra publiserte tall.)</p>
+<p>Webb-teleskopet har funnet hundrevis av «små røde prikker». Black Hole Star er en av de mest brukte forklaringene på dem, men den er ikke bevist.</p></div></div>
+
+<h3 class="sub">Slik kan den passe inn i historien</h3>
+<ol class="steg">
+<li style="--c:#5a1a12"><b>Nesten ren gass</b>En tett sky av hydrogen og helium. Sterkt lys fra en nabogalakse hindrer den i å dele seg opp i små stjerner.<em>Før 300 mill. år</em></li>
+<li style="--c:#87281a"><b>Supermassiv stjerne</b>Skyen blir én kjempestjerne på flere hundre tusen solmasser. Den lever kort.<em>Rundt 300 mill. år</em></li>
+<li style="--c:#b63a22"><b>Tungt frø</b>Stjernen kollapser til et sort hull på 100 000 til 1 million solmasser.<em>300 til 330 mill. år</em></li>
+<li style="--c:#ff8a5c;--t:#2a0705"><b>Black Hole Star</b>Hullet sitter inne i tett gass og vokser svært raskt. Utenfra ser vi en rød prikk.<em>Flest sett ved 0,6 til 1,6 mrd. år</em></li>
+<li style="--c:#cfe0ff;--t:#0b1a44"><b>Kvasar</b>Skallet tynnes ut. Lyset slipper fri, og objektet blir blått og svært sterkt.<em>Fra ca. 0,7 mrd. år</em></li>
+<li style="--c:#101218"><b>Rolig kjempe</b>Gassen tar slutt. Det sorte hullet blir liggende i sentrum av en galakse.<em>I dag</em></li>
+</ol>
+<p style="margin-top:16px">Rekkefølgen er støttet av en simulering i Nature fra september 2026. Kjeden er likevel ikke observert fra start til slutt. I simuleringen varer den innpakkede fasen under én million år. Hvorfor vi ser så mange røde prikker så lenge etterpå, er derfor et åpent spørsmål. De kan være hull som blir pakket inn på nytt.</p>
+
+<h3 class="sub">Fem forklaringer på de små røde prikkene</h3>
+<div class="fork">
+<div><h3>Black Hole Star</h3><p><b>For:</b> Forklarer det bratte hoppet i lyset, de skarpe gasslinjene og hvorfor vi nesten ikke ser røntgenstråling.</p><p><b>Mot:</b> Flere modeller passer like godt med noen av dataene. Skallet er ikke sett direkte.</p></div>
+<div><h3>Supermassiv stjerne uten sort hull</h3><p><b>For:</b> Modeller av stjerner på rundt én million solmasser gir et lignende lys.</p><p><b>Mot:</b> Slike stjerner lever så kort at vi burde se svært få av dem.</p></div>
+<div><h3>Vanlig aktivt sort hull, sett fra en annen vinkel</h3><p><b>For:</b> Krever ingen ny type objekt.</p><p><b>Mot:</b> De røde prikkene mangler røntgen og varierer lite i lysstyrke. Kjente aktive sorte hull gjør det motsatte.</p></div>
+<div><h3>Tett stjernehop eller sammentrykt galakse</h3><p><b>For:</b> Galakser som kolliderer, kan presse gass og stjerner inn på et svært lite område. Noen modeller har også et innpakket hull i midten.</p><p><b>Mot:</b> Stjerner alene forklarer dårlig de mest ekstreme objektene.</p></div>
+<div><h3>Sorte hull fra Big Bang</h3><p><b>For:</b> Gir store hull svært tidlig, uten stjerner først.</p><p><b>Mot:</b> Slike hull er aldri påvist, og bakgrunnsstrålingen setter strenge grenser for hvor mange det kan være.</p></div>
+<div><h3>Hvor tunge er de egentlig?</h3><p>Massene er omstridt. Hvis gasskallet sprer lyset, kan hullene være opptil 100 ganger lettere enn først anslått. Da er de også mye lettere å forklare. En direkte måling av ett objekt, QSO1, støtter likevel det høye anslaget.</p></div>
+</div></div></section>
+
+<style>
+#sim{background:#f4f7ff;color:#0b1230;--ink:#0b1230}
+.sims{margin-top:22px}.sims div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,5fr);gap:6px 32px;padding:18px 0;border-top:2px solid #0b1230}
+#sim ul{padding-left:1.1em;columns:2 300px;column-gap:40px;margin-top:12px;font-size:15px}#sim li{margin-bottom:7px;break-inside:avoid}
+@media(max-width:680px){.sims div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="sim"><div class="in">
+<h2>Simuleringene bak historien</h2>
+<div class="sims">
+<div><h3>Den tidlige gløden<br>CLASS og CAMB</h3><p><b>Viser:</b> Hvordan små ujevnheter vokste frem til lyset slapp fri. Resultatet stemmer svært godt med Planck-satellittens kart.</p><p><b>Begrensning:</b> Virker bare så lenge ujevnhetene er små.</p></div>
+<div><h3>Inflasjon med full relativitetsteori<br>Launay m.fl., 2025</h3><p><b>Viser:</b> At realistiske ujevnheter under inflasjonen kan beregnes nøyaktig.</p><p><b>Begrensning:</b> Forutsetter en bestemt inflasjonsmodell. Sier ikke hva som kom før.</p></div>
+<div><h3>Det kosmiske nettet<br>Frontier-E, 2024</h3><p><b>Viser:</b> Fire billioner partikler med mørk materie og gass, frem til i dag. Den største av sitt slag da den kom.</p><p><b>Begrensning:</b> Sorte hull og stjerner er for små til å vises. De legges inn som forenklede regler.</p></div>
+<div><h3>Tunge frø og røde prikker<br>Chon m.fl., Nature 2026</h3><p><b>Viser:</b> Et supermassivt frø som oppstår av seg selv, vokser til rundt 30 millioner solmasser og ligner en rød prikk underveis.</p><p><b>Begrensning:</b> Følger i hovedsak ett område. Jetstråler er utelatt, så veksten er et øvre anslag.</p></div>
+<div><h3>Melkeveien og Andromeda<br>Sawala m.fl., 2025</h3><p><b>Viser:</b> Omtrent 50 prosent sjanse for sammenslåing i løpet av 10 milliarder år.</p><p><b>Begrensning:</b> Små målefeil i dag gir stort utslag senere.</p></div>
+</div>
+<h3 class="sub">Om tegningene</h3>
+<p style="margin-top:8px">Tegningene er forenklet og ikke i riktig skala. Tråd-nettet regnes ut på siden med en enkel metode (Zeldovitsj-tilnærmingen), med forsterket klumping. Det er ikke hentet fra simuleringene over. Hver epoke får like stor plass på tidslinjen, selv om noen varte et øyeblikk og andre milliarder av år. Tid, temperatur og størrelse er beregnet med standardmodellen og er omtrentlige.</p>
+<h3 class="sub">Kilder</h3>
+<ul>
+<li><a href="https://www.nature.com/articles/s41586-026-10985-8">Chon m.fl. 2026, Nature: tunge frø og små røde prikker</a></li>
+<li><a href="https://arxiv.org/html/2503.16596">Naidu m.fl.: A «Black Hole Star»</a></li>
+<li><a href="https://www.mpg.de/25316826/black-hole-stars">Max Planck: Black Hole Stars og The Cliff</a></li>
+<li><a href="https://www.aanda.org/articles/aa/full_html/2026/11/aa60857-26/aa60857-26.html">A&amp;A 2026: test av modellen på The Cliff</a></li>
+<li><a href="https://arxiv.org/pdf/2612.29499">Omgivelsene til små røde prikker, desember 2026</a></li>
+<li><a href="https://arxiv.org/pdf/2612.04417">Masser, gasskall og kolliderende galakser, desember 2026</a></li>
+<li><a href="https://arxiv.org/pdf/2606.30253">Hvor mange røde prikker finnes det over tid?</a></li>
+<li><a href="https://arxiv.org/abs/2611.12861">Sorte hull fra Big Bang som frø</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Little_Red_Dots">Wikipedia: Little Red Dots</a></li>
+<li><a href="https://www.unige.ch/sciences/astro/cosmicdawn/press-releases/MoMz14">MoM-z14, fjerneste bekreftede galakse</a></li>
+<li><a href="https://www.scientificamerican.com/article/baby-cosmic-fossil-galaxy-brings-jwst-closer-to-glimpsing-the-universes-first-stars/">LAP1-B og sporene etter de første stjernene</a></li>
+<li><a href="https://arxiv.org/html/2404.07250v2">Reionisering: for mange fotoner?</a></li>
+<li><a href="https://www.esa.int/Science_Exploration/Space_Science/Planck/The_cosmic_microwave_background_and_inflation">ESA: bakgrunnsstrålingen og inflasjon</a></li>
+<li><a href="https://arxiv.org/html/2409.01939v1">Kosmologi med numerisk relativitetsteori</a></li>
+<li><a href="https://arxiv.org/pdf/2502.06783v3">Launay m.fl.: simulering av inflasjon</a></li>
+<li><a href="https://arxiv.org/html/2510.03557v1">Frontier-E</a></li>
+<li><a href="https://arxiv.org/html/2512.07281">Mørk energi og Hubble-spenningen</a></li>
+<li><a href="https://arxiv.org/abs/2408.00064">Sawala m.fl.: Melkeveien og Andromeda</a></li>
+</ul>
+<small style="margin-top:14px">Etablert lærebokstoff, som grunnstoffene og bakgrunnsstrålingen, har ikke egen kilde her. Kildene er hentet i desember 2026.</small>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),YR=3.156e7,M=1e6*YR,G=1e9*YR;
+// id, kort navn, navn, bakgrunn, tekstfarge, start, slutt (sekunder)
+const E=[
+{id:'start',k:'Start',n:'Ukjent start',bg:'#17171a',ink:'#f1efe9',s:1,sl:'Spekulativt',
+l:'Alt vi kan se i dag, var samlet i et ekstremt tett og varmt område. Hva som skjedde helt i starten, vet vi ikke.',
+kj:['Tyngdekraft og kvantefysikk virker samtidig. Vi mangler en teori som dekker begge.','«Singularitet» betyr at ligningene gir uendelige tall. Det er et tegn på at teorien svikter, ikke et bevis på et uendelig punkt.','Big Bang var ikke en eksplosjon i et tomt rom. Selve rommet utvidet seg overalt.'],
+st:'Vi kan regne trygt bakover til et tett og varmt univers, men ikke til selve null.',
+v:[['En ekte begynnelse','Tid og rom oppsto her. «Før» har da ingen mening.'],['Et sprett','Et tidligere univers trakk seg sammen og snudde. Noen teorier for kvantegravitasjon gir dette.'],['En avrundet start','Tiden blir gradvis borte bakover, uten noen skarp kant. Forslaget kommer fra Hawking og Hartle.'],['Evig inflasjon','Vårt univers er én boble av mange. Ideen er vanskelig å teste.']],
+sp:'Ingen kjente spor herfra. Eventuell inflasjon har visket ut det meste.'},
+{id:'inflasjon',k:'Inflasjon',n:'Inflasjon',bg:'#f4f7ff',ink:'#0b1230',a:1e-36,b:1e-32,s:2,sl:'Sterk teori, indirekte støtte',
+l:'Rommet vokste enormt på en brøkdel av et sekund. Bitte små kvantesvingninger ble strukket til kosmisk størrelse.',
+kj:['Avstander vokste med minst en faktor på rundt 10²⁶.','Forklarer hvorfor universet er så jevnt og flatt.','Svingningene ga noen steder litt mer materie enn andre.'],
+st:'Mønsteret i bakgrunnsstrålingen passer godt. Gravitasjonsbølgene som mange modeller spår, er ikke funnet.',
+v:[['Inflasjon','Den vanligste forklaringen. Vi vet ikke hva som drev den, og det finnes svært mange varianter.'],['Langsom sammentrekning før et sprett','Kan også gjøre universet jevnt. Støttes av egne simuleringer, men har færre tilhengere.'],['Hvor naturlig er inflasjon?','Forskere er uenige om den krever en spesiell start, eller om den nesten alltid oppstår.']],
+sp:'Her ble frøene lagt. Hver galakse startet som en slik svingning.'},
+{id:'partikler',k:'Partikkelsuppe',n:'Partikkelsuppen',bg:'#dde8ff',ink:'#0b1230',a:1e-32,b:1,s:3,sl:'Godt støttet i siste del',
+l:'Universet var en suppe av frie partikler. Da det kjølnet, gikk kvarker sammen tre og tre og ble til protoner og nøytroner.',
+kj:['Protoner og nøytroner ble dannet etter rundt 20 mikrosekunder.','Materie og antimaterie utslettet hverandre.','Omtrent én av en milliard materiepartikler ble til overs. Det er alt vi er laget av.'],
+st:'Partikkelakseleratorer har gjenskapt forholdene ned til rundt 10⁻¹² sekunder. Alt før det er teori.',
+v:[['Hvorfor ble det materie igjen?','Kjent fysikk gir altfor liten forskjell mellom materie og antimaterie. Flere forslag finnes, ingen er bekreftet.'],['Oppsto det sorte hull allerede her?','Svært tette områder kan ha kollapset direkte. Slike hull kunne vært frø til de supermassive, eller en del av den mørke materien. De er ikke påvist.'],['Hva er mørk materie?','Den ble trolig til her. Vi ser virkningen av tyngdekraften, men vet ikke hva den består av.']],
+sp:'Hypotesen om sorte hull fra Big Bang hører hjemme her. Den er fortsatt aktiv, men uten bevis.'},
+{id:'grunnstoffer',k:'Grunnstoffer',n:'De første grunnstoffene',bg:'#fff0c2',ink:'#2a1a00',a:1,b:1200,s:3,sl:'Godt målt',
+l:'I noen minutter var hele universet en kjernereaktor. Protoner og nøytroner smeltet sammen til helium.',
+kj:['Resultatet ble rundt 75 % hydrogen og 25 % helium, målt i masse.','Det ble bare spor av deuterium og litium.','Karbon, oksygen og jern fantes ikke. De kom senere, fra stjerner.'],
+st:'Beregnede mengder av helium og deuterium stemmer godt med det vi måler i gammel gass.',
+v:[['Litiumproblemet','Teorien gir omtrent tre ganger mer litium enn vi ser i gamle stjerner.'],['Stjernene har brukt det opp','Mange mener litiumet er brutt ned inne i stjernene. Da er teorien i orden.'],['Ukjent fysikk','Et mindretall mener avviket kan skyldes ukjente partikler tidlig i universet.']],
+sp:'Gassen ble ren og enkel. Slik gass avkjøles dårlig og kan danne svært store stjerner. Det er viktig for de tunge frøene.'},
+{id:'plasma',k:'Ugjennomsiktig',n:'Den ugjennomsiktige tiden',bg:'#ffc445',ink:'#2b1400',a:1200,b:3e5*YR,s:3,sl:'Godt målt',
+l:'Rommet var fylt med glødende plasma. Lyset kolliderte hele tiden med frie elektroner og kom ingen vei.',
+kj:['Vanlig materie kunne ikke klumpe seg. Trykket fra lyset holdt den igjen.','Mørk materie merket ikke lyset og begynte å samle seg.','Trykk og tyngdekraft laget lydbølger i plasmaet.'],
+st:'Vi ser ikke inn i denne tiden, men lydbølgene har satt et tydelig avtrykk i bakgrunnsstrålingen.',
+v:[['Kald mørk materie','Trege, tunge partikler. Passer best med det store bildet.'],['Andre typer','Svært lette eller litt varme partikler kan passe like godt i stor skala, men gir færre små galakser.'],['Ekstra energi tidlig','En kort periode med ekstra mørk energi kan forklare dagens uenighet om utvidelsesfarten. Ikke bekreftet.']],
+sp:'Mørk materie fikk et forsprang og laget tyngdegropene som galaksene senere falt ned i.'},
+{id:'lyset',k:'Lyset slipper fri',n:'Lyset slipper fri',bg:'#ee6a26',ink:'#1f0800',a:3e5*YR,b:4.5e5*YR,s:4,sl:'Sett direkte',
+l:'Universet ble kaldt nok til at elektroner festet seg til atomkjerner. Tåken lettet, og lyset har reist siden.',
+kj:['Hele himmelen glødet oransje, omtrent som en glødepære.','Vi ser lyset i dag som mikrobølger. Det er det eldste lyset som finnes.','Forskjellene var bare rundt én del av 100 000.'],
+st:'Satellittene COBE, WMAP og Planck har kartlagt dette lyset i detalj.',
+v:[['Hubble-spenningen','Ut fra dette lyset bør universet utvide seg med rundt 67 km/s per megaparsec. Målinger i nærheten gir omtrent 73.'],['Målefeil','Avstandsmålingene kan ha en feil vi ikke har funnet.'],['Ny fysikk','Standardmodellen kan mangle noe. Per desember 2026 er dette ikke avgjort.']],
+sp:'Flekkene på kartet er forløpere til galaksehoper. Nå kunne vanlig gass falle ned i den mørke materien.'},
+{id:'morket',k:'Mørketiden',n:'Den mørke tiden',bg:'#160706',ink:'#f5ddd3',a:4.5e5*YR,b:100*M,s:2,sl:'Sterk teori, nesten ingen data',
+l:'Gløden bleknet, og det fantes ingen stjerner. I mørket samlet tyngdekraften materien i tråder og knuter.',
+kj:['Universet var fylt av kald, nøytral hydrogengass.','Mørk materie bygget et nett. Små klumper kom først og slo seg sammen til større.','Der trådene møttes, samlet det seg mest gass.'],
+st:'Simuleringene er enige om hovedtrekkene. Perioden er nesten ikke observert.',
+v:[['Signalet fra EDGES','I 2018 meldte et forsøk om uventet kald gass på slutten av perioden.'],['Trolig en målefeil','Forsøket SARAS 3 fant ikke det samme i 2022. Radioteleskoper på Månens bakside kan gi svar.']],
+sp:'Knutene i nettet ble stedene der de første stjernene, galaksene og sorte hullene dukket opp.'},
+{id:'stjerner',k:'Første stjerner',n:'De første stjernene',bg:'#0a1226',ink:'#e6eeff',a:100*M,b:280*M,s:2,sl:'Sterk teori, lovende spor',
+l:'Gassen i knutene ble tett nok til å tenne. De første stjernene var trolig store, varme og kortlivede.',
+kj:['De besto nesten bare av hydrogen og helium.','Mange veide trolig ti til flere hundre ganger mer enn solen.','Da de eksploderte, spredte de de første tyngre grunnstoffene.'],
+st:'Ingen slik stjerne er sett direkte. Galaksen LAP1-B har gass som ser ut til å være forurenset av dem.',
+v:[['Lette frø','De første stjernene etterlot sorte hull på rundt 100 til 1000 solmasser. Da må de vokse svært raskt for å rekke det vi ser.'],['Tunge frø','Noen gasskyer ble supermassive stjerner som kollapset til hull på 100 000 solmasser eller mer.'],['Mellomting','I tette stjernehoper kolliderte stjerner og hull og bygget seg opp.']],
+sp:'Her starter trolig de supermassive sorte hullene. Simuleringen fra 2026 danner sine tunge frø rundt 300 millioner år etter Big Bang.'},
+{id:'galakser',k:'Første galakser',n:'De første galaksene',bg:'#0c2d38',ink:'#e0f4f5',a:280*M,b:600*M,s:3,sl:'Sett direkte, men få objekter',
+l:'Stjerner samlet seg i små, tette galakser. Strålingen deres brente gjennomsiktige bobler i hydrogengassen rundt.',
+kj:['Den fjerneste bekreftede galaksen, MoM-z14, er fra 280 millioner år etter Big Bang.','Boblene vokste og smeltet sammen. Prosessen heter reionisering.','Den var ferdig omtrent én milliard år etter Big Bang.'],
+st:'Webb-teleskopet ser disse galaksene. Detaljene og antallet er fortsatt under arbeid.',
+v:[['Hvorfor er de så lyssterke?','Webb fant flere klare galakser enn ventet. De kan ha laget stjerner i korte utbrudd, hatt lite støv eller hatt mange tunge stjerner.'],['Er standardmodellen feil?','De fleste mener nå at galaksemodellene må justeres, ikke hele kosmologien.'],['Hvem ryddet tåken?','Mange svake galakser, få sterke, eller aktive sorte hull? Noen beregninger gir til og med for mye stråling.']],
+sp:'De tunge frøene får gass fra unge galakser. Noen hull ser ut til å ha vokst raskere enn galaksen rundt.'},
+{id:'blackholestar',k:'Black Hole Stars',n:'Black Hole Stars',bg:'#2a0705',ink:'#ffe6dc',a:600*M,b:1600*M,s:2,sl:'Objektene er sett, tolkningen er omstridt',
+l:'Webb ser hundrevis av små røde prikker fra denne tiden. Mange kan være sorte hull pakket inn i tett gass.',
+kj:['Ser ut som en gigantisk, kjølig stjerne, men drives av et sort hull.','Er svært små. Ofte under 500 lysår i radius, og selve kilden er langt mindre.','Er sjeldne i dagens univers.'],
+st:'Prikkene er ekte og godt målt. At de er Black Hole Stars, er en ledende hypotese.',
+v:[['Et tidlig stadium','Gasskallet er en kort fase der hullet vokser svært raskt. Senere blir det en kvasar.'],['Ikke et sort hull ennå','Noen kan være supermassive stjerner rett før kollaps.'],['Når forsvant de?','Mange studier finner at de blir sjeldne etter 1,5 milliarder år. En studie fra 2026 finner ingen klar nedgang blant de sterkeste.'],['Hvor oppstår de?','Simuleringen legger dem i svært tette områder. Noen målinger finner dem i områder med få naboer.']],
+sp:'Kan være den manglende lenken mellom et tungt frø og en kvasar. Se snittet og de fem forklaringene lenger ned.'},
+{id:'kvasarer',k:'Kvasarer',n:'Kvasarer og kosmisk høysesong',bg:'#17276b',ink:'#eef1ff',a:1600*M,b:6*G,s:4,sl:'Sett direkte',
+l:'Galakser kolliderte og vokste. Både stjernedannelsen og veksten til de sorte hullene var på sitt høyeste.',
+kj:['Toppen kom rundt 3,5 milliarder år etter Big Bang.','Stjerner ble dannet omtrent ti ganger raskere enn i dag.','Kvasarer kunne lyse sterkere enn hele galaksen rundt.'],
+st:'Tusenvis av galakser og kvasarer er målt fra denne tiden.',
+v:[['Hva kom først?','I dag følger hullets masse galaksens masse. Vokste de sammen, eller kom hullet først? De tidlige funnene peker mot hullet i en del tilfeller.'],['Bremser sorte hull galaksene?','Simuleringer trenger energi fra hullet for å stoppe stjernedannelsen. Hvordan energien overføres, er uklart.']],
+sp:'Mesteparten av massen i dagens supermassive hull ble spist i denne perioden.'},
+{id:'naa',k:'Mot i dag',n:'Mot dagens univers',bg:'#0b0e14',ink:'#eceff5',a:6*G,b:13.8*G,s:4,sl:'Sett direkte',
+l:'Utvidelsen begynte å gå raskere. Galaksene roet seg, og solen ble født for 4,6 milliarder år siden.',
+kj:['Mørk energi utgjør rundt 69 %, mørk materie 26 % og vanlig materie 5 %.','Melkeveien har et sort hull på rundt 4 millioner solmasser.','Galakser vokser fortsatt, men mye langsommere.'],
+st:'Vi er her og måler. Hva mørk energi og mørk materie er, vet vi likevel ikke.',
+v:[['Mørk energi er konstant','Standardmodellen. Enklest, og passer med mye av dataene.'],['Mørk energi svekkes','DESI-målingene heller mot dette, med 2,8 til 4,2 sigma avhengig av supernovadata. Kravet for et funn er 5.'],['Feil i dataene','Noen mener supernovamålingene skaper avviket.']],
+sp:'Store galakser har nesten alltid et supermassivt hull i midten. De fleste er rolige, også vårt.'},
+{id:'fremtid',k:'Fremtiden',n:'Fremtiden',bg:'#070607',ink:'#d9d3cf',a:13.8*G,b:100*G,s:2,sl:'Beregnet, men avhenger av mørk energi',
+l:'Hvis mørk energi er konstant, forsvinner fjerne galakser ut av syne. Vår egen lokale gruppe blir igjen alene.',
+kj:['Solen dør om rundt 5 milliarder år.','Det er omtrent 50 % sjanse for at Melkeveien og Andromeda slår seg sammen innen 10 milliarder år.','Stjernedannelsen stopper gradvis opp.'],
+st:'Den nære fremtiden er godt beregnet. Den fjerne avhenger av noe vi ikke forstår.',
+v:[['Kald og mørk slutt','Utvidelsen fortsetter. Til slutt er bare sorte hull igjen, og også de fordamper ekstremt langsomt.'],['Utvidelsen snur','Hvis mørk energi svekkes nok, kan alt falle sammen igjen.'],['Alt rives i stykker','Hvis mørk energi blir sterkere, rives til slutt også galaksene opp. Få regner dette som sannsynlig.']],
+sp:'De supermassive hullene blir de siste store objektene.'}];
+// tid(s), temperatur(K), størrelse på dagens synlige univers (lysår)
+const T=[[1e-32,5.6e25,1.5e-15],[1e-12,5.6e15,1.5e-5],[2e-5,1.7e12,.09],[1,1e10,18],[180,1e9,256],[1200,3.8e8,670],[5e4*YR,9370,2.7e7],[3.8e5*YR,2930,8.64e7],[100*M,83.7,3.03e9],[280*M,42.3,5.99e9],[600*M,25.5,9.94e9],[G,18.1,1.4e10],[1.6*G,13.2,1.91e10],[3.3*G,8.12,3.12e10],[6*G,5.35,4.74e10],[13.8*G,2.725,9.31e10],[30*G,1.02,2.49e11],[60*G,.183,1.39e12],[100*G,.0187,1.36e13]];
+const look=(t,c)=>{let i=0;while(i<T.length-2&&t>T[i+1][0])i++;const a=T[i],b=T[i+1],f=Math.log(t/a[0])/Math.log(b[0]/a[0]);return a[c]*Math.pow(b[c]/a[c],f)};
+const sig=(x,n=2)=>Number(x.toPrecision(n)).toLocaleString('nb-NO',{maximumFractionDigits:3});
+const pot=x=>{const e=Math.floor(Math.log10(x)+1e-9);return '10<sup>'+String(e).replace('-','−')+'</sup>'};
+const ord=(x,u)=>x>=1e15?null:x>=1e12?sig(x/1e12)+' billioner '+u:x>=1e9?sig(x/1e9)+' milliarder '+u:x>=1e6?sig(x/1e6)+' millioner '+u:sig(x)+' '+u;
+const fT=t=>t<1e-6?pot(t)+' sekunder':t<1e-3?sig(t*1e6)+' mikrosekunder':t<1?sig(t*1e3)+' millisekunder':t<120?sig(t)+' sekunder':t<7200?sig(t/60)+' minutter':t<172800?sig(t/3600)+' timer':t<2*YR?sig(t/86400)+' dager':ord(t/YR,'år');
+const fK=k=>k>1e5?(ord(k,'°C')||pot(k)+' °C'):sig(Math.round(k-273.15),3).replace('-','−')+' °C';
+const fL=l=>{const m=l*9.461e15;return m<1e3?sig(m,1)+' m':m<1e9?ord(m/1e3,'km'):l<.01?sig(m/1.496e11)+' × jord–sol':ord(l,'lysår')};
+
+// ---------- hjelpere ----------
+const TAU=Math.PI*2,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,f)=>a+(b-a)*f;
+let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mh=(a,b,f)=>{a=rgb(a);b=rgb(b);return 'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],f)))+')'};
+const al=(c,a)=>{const v=c[0]=='#'?rgb(c):c.match(/\d+/g).slice(0,3);return `rgba(${v},${a})`};
+const glow=c=>{const g=document.createElement('canvas');g.width=g.height=96;const x=g.getContext('2d'),r=x.createRadialGradient(48,48,0,48,48,48);r.addColorStop(0,'#fff');r.addColorStop(.12,al(c,.95));r.addColorStop(.4,al(c,.28));r.addColorStop(1,al(c,0));x.fillStyle=r;x.fillRect(0,0,96,96);return g};
+const GB=glow('#9ec4ff'),GW=glow('#ffe9c8'),GR=glow('#ff5a34'),GT=glow('#9ff0e6');
+const spr=(c,g,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(g,x-r,y-r,2*r,2*r);c.globalAlpha=1};
+// tilfeldig felt i boks 2 x 1: samme ujevnheter brukes fra inflasjon til galakser
+const md=[];for(let i=0;i<110;i++){const nx=Math.round(rnd()*22-11),ny=Math.round(rnd()*11-5.5);if(!nx&&!ny)continue;const kx=Math.PI*nx,ky=TAU*ny,k=Math.hypot(kx,ky);md.push([kx,ky,k,(rnd()+rnd()+rnd()-1.5)*Math.pow(k,-.35)*Math.exp(-((k/34)**2)),rnd()*TAU])}
+const nrm=Math.sqrt(2/md.reduce((s,m)=>s+m[3]*m[3],0));md.forEach(m=>m[3]*=nrm);
+const del=(x,y)=>{let s=0;for(const m of md)s+=m[3]*Math.cos(m[0]*x+m[1]*y+m[4]);return s};
+const psi=(x,y)=>{let a=0,b=0;for(const m of md){const q=-m[3]*Math.sin(m[0]*x+m[1]*y+m[4])/(m[2]*m[2]);a+=q*m[0];b+=q*m[1]}return[a,b]};
+const P=[];for(let j=0;j<62;j++)for(let i=0;i<124;i++){const x=(i+.5+(rnd()-.5)*.7)/62,y=(j+.5+(rnd()-.5)*.7)/62,p=psi(x,y);P.push([x,y,p[0],p[1]])}
+const FW=192,FH=96,F=[];for(let j=0;j<FH;j++)for(let i=0;i<FW;i++)F.push(del(i/FH,j/FH));
+let N=[];for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const v=F[j*FW+i];let ok=v>.7;for(let b=-3;b<4&&ok;b++)for(let a=-3;a<4;a++)if((a||b)&&F[((j+b+FH)%FH)*FW+(i+a+FW)%FW]>v){ok=false;break}if(ok){const x=i/FH,y=j/FH,p=psi(x,y);N.push([x,y,p[0],p[1],v])}}
+N.sort((a,b)=>b[4]-a[4]);N=N.slice(0,34);
+const tex=st=>{const c=document.createElement('canvas');c.width=FW;c.height=FH;const x=c.getContext('2d'),d=x.createImageData(FW,FH),q=st.map(rgb);F.forEach((v,i)=>{const f=cl(v/4.4+.5)*(q.length-1),a=Math.min(q.length-2,f|0);for(let k=0;k<3;k++)d.data[i*4+k]=mix(q[a][k],q[a+1][k],f-a);d.data[i*4+3]=255});x.putImageData(d,0,0);return c};
+const TI=tex(['#2342d8','#7ea0ff','#f4f7ff','#ffd0c2','#e8431f']),TC=tex(['#8e2408','#d9501a','#f58a3a','#ffc27a','#fff0cf']);
+const R=[];for(let i=0;i<900;i++)R.push([rnd(),rnd(),rnd(),rnd(),rnd()]);
+const SP=[];for(let i=0;i<1900;i++){const r=.06+.94*Math.pow(rnd(),.75),arm=i%2*Math.PI+(i%5?0:Math.PI/2);SP.push([r,arm+3.1*Math.log(r+.12)+(rnd()+rnd()-1)*.75,(rnd()+rnd()-1)*.09,rnd()])}
+let c,W,H,S0,ox,oy,INK,BG;
+const pt=(q,D)=>[ox+(((q[0]+D*q[2])%2+2)%2)*S0,oy+(((q[1]+D*q[3])%1+1)%1)*S0];
+const cover=()=>{S0=Math.max(W/2,H);ox=(W-2*S0)/2;oy=(H-S0)/2};
+const lab=(t,x,y,a='center')=>{c.font='600 14px "Schibsted Grotesk",system-ui,sans-serif';const w=c.measureText(t).width;x=a=='center'?cl(x,w/2+14,W-w/2-14):a=='left'?cl(x,12,Math.max(12,W-w-14)):Math.max(x,w+14);y=cl(y,20,H-16);const l=a=='center'?x-w/2:a=='left'?x:x-w;c.fillStyle=al(BG,.8);c.beginPath();c.roundRect(l-7,y-15,w+14,22,7);c.fill();c.fillStyle=INK;c.textAlign='left';c.fillText(t,l,y)};
+const line=(...a)=>{c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.stroke()};
+const dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+const web=(D,col,a,z=1.7)=>{c.fillStyle=al(col,a);for(const q of P){const o=pt(q,D);c.fillRect(o[0],o[1],z,z)}};
+const gal=(x,y,r,til,rot,mess,cols,a=1)=>{for(let i=0;i<SP.length;i++){const s=SP[i],w=R[i%900],th=s[1]+rot/(0.35+s[0]),rr=s[0]*r*(1+mess*(w[0]-.3)),X=Math.cos(th)*rr,Y=Math.sin(th)*rr*mix(til,.8,mess*w[1])+s[2]*r;c.globalAlpha=a*(.45+.55*s[3]);c.fillStyle=cols[s[0]<.28?0:i%7==0?2:1];const z=s[3]>.93?2.6:1.5;c.fillRect(x+X,y+Y,z,z)}c.globalAlpha=1};
+
+function star(p,t,cx,cy,Q){
+ const env=1-ss(.72,.95,p),hole=ss(.24,.32,p),pre=1-ss(.2,.34,p),rr=Q*mix(.94,1.15,1-env);
+ if(env<1){spr(c,GB,cx,cy,Q*1.7*(1-env),.95)}
+ // utkastet gass
+ if(env<1&&env>0||p>.94)for(let i=0;i<90;i++){const w=R[i],th=w[0]*TAU,d=Q*(.75+(1-env)*(.4+w[1]*.9));spr(c,GR,cx+Math.cos(th)*d,cy+Math.sin(th)*d,Q*(.1+w[2]*.12),.45)}
+ if(env>0){
+  c.globalAlpha=env;let g=c.createRadialGradient(cx,cy,rr*.1,cx,cy,rr);
+  g.addColorStop(0,mh('#ffb27d','#fff3d8',pre));g.addColorStop(.6,mh('#f0633a','#ffc777',pre));g.addColorStop(.93,mh('#b72d1a','#ef8a3c',pre));g.addColorStop(1,mh('#7d160d','#c95a24',pre));
+  spr(c,GR,cx,cy,rr*1.24,env*.6);c.globalAlpha=env;c.fillStyle=g;dot(cx,cy,rr);
+  c.save();c.beginPath();c.arc(cx,cy,rr,0,TAU);c.clip();
+  for(let i=0;i<150;i++){const w=R[i+100],th=w[0]*TAU+t*.02*(w[3]-.5),d=Math.sqrt(w[1])*rr*.98,z=rr*(.05+w[2]*.09),pu=.5+.5*Math.sin(t*.6+w[4]*20);c.globalAlpha=env*(.05+.1*pu);c.fillStyle=i%2?'#ffd9a8':'#8a1a0e';c.beginPath();c.ellipse(cx+Math.cos(th)*d,cy+Math.sin(th)*d,z,z*.7,th,0,TAU);c.fill()}
+  c.restore();
+  // snitt
+  c.globalAlpha=env;const a0=-.95,a1=.5;g=c.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'#fff6e4');g.addColorStop(.16,'#ffd089');g.addColorStop(.42,'#d4491f');g.addColorStop(.8,'#5d1109');g.addColorStop(1,'#3a0905');
+  c.fillStyle=g;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,rr,a0,a1);c.closePath();c.fill();
+  c.strokeStyle='#ffc9a0';c.lineWidth=1.5;line(cx+Math.cos(a0)*rr,cy+Math.sin(a0)*rr,cx,cy,cx+Math.cos(a1)*rr,cy+Math.sin(a1)*rr);
+  c.lineWidth=1;for(let i=0;i<7;i++){const th=mix(a0,a1,(i+.5)/7),f=(t*.13+R[i][0])%1,d=mix(.92,.3,f)*rr;c.globalAlpha=env*.75;c.strokeStyle='#ffd9b8';const X=cx+Math.cos(th)*d,Y=cy+Math.sin(th)*d;line(X,Y,X-Math.cos(th)*rr*.09,Y-Math.sin(th)*rr*.09)}
+  c.globalAlpha=1}
+ if(hole>0){const h=rr*.085*hole;c.globalAlpha=hole;for(const[k,co]of[[3.1,'#ff9a4d'],[2.5,'#ffd08a'],[1.8,'#fff4dc']]){c.fillStyle=co;c.beginPath();c.ellipse(cx,cy,h*k,h*k*.34,-.25,0,TAU);c.fill()}c.fillStyle='#fff4dc';dot(cx,cy,h*1.14);c.fillStyle='#000';dot(cx,cy,h);c.fillStyle='#ffd08a';c.beginPath();c.ellipse(cx,cy+h*.12,h*2.7,h*.6,-.25,.15,Math.PI-.15);c.ellipse(cx,cy+h*.02,h*2.2,h*.42,-.25,Math.PI-.15,.15,true);c.fill();c.globalAlpha=1}
+ return rr}
+
+const scenes=[
+(p,t)=>{ // tre mulige starter
+ const f=[y=>.95*Math.pow(y,1.05),y=>.12+.95*Math.pow(Math.abs(y-.42)/.58,1.25),y=>y<.3?.62*Math.sqrt(1-(1-y/.3)**2):.62+.33*((y-.3)/.7)**1.4],nm=['En spiss start','Et sprett','En avrundet start'],top=H*.1,bot=H*.86;
+ for(let k=0;k<3;k++){const cx=W*(k+.5)/3,rw=Math.min(W*.135,H*.34),h=bot-top;
+  c.lineWidth=1.2;for(let i=0;i<=22;i++){const y=i/22,r=f[k](y)*rw;c.strokeStyle=al(mh('#ff9d5c','#a9c3ff',y),.35+.5*y);c.beginPath();c.ellipse(cx,bot-y*h,Math.max(r,.5),Math.max(r*.24,.3),0,0,TAU);c.stroke()}
+  for(let m=0;m<12;m++){const th=m/12*TAU+t*.12;c.strokeStyle=al('#f1efe9',.12+.2*(Math.sin(th)>0));c.beginPath();for(let i=0;i<=40;i++){const y=i/40,r=f[k](y)*rw;c.lineTo(cx+Math.cos(th)*r,bot-y*h+Math.sin(th)*r*.24)}c.stroke()}
+  spr(c,GW,cx,k==1?bot-.42*h:bot,rw*(.36+.05*Math.sin(t*1.5+k)),.9);lab(nm[k],cx,H-14)}
+ lab('Tiden går oppover',W/2,22)},
+(p,t)=>{const m=Math.hypot(W,H)/2,r=6*Math.pow(m*1.1/6,ss(0,.8,p)),z=mix(1.6,5,1-ss(0,.8,p));
+ c.save();c.beginPath();c.arc(W/2,H/2,r,0,TAU);c.clip();const s=Math.max(r*2/FW*1.15,r*2/FH*1.02);c.imageSmoothingEnabled=true;c.drawImage(TI,W/2-FW*s/2,H/2-FH*s/2,FW*s,FH*s);
+ c.strokeStyle='rgba(11,18,48,.28)';c.lineWidth=1;const g=r/5;for(let i=-6;i<7;i++){line(W/2+i*g,0,W/2+i*g,H);line(0,H/2+i*g,W,H/2+i*g)}c.restore();
+ c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(W/2,H/2,r,0,TAU);c.stroke();
+ if(p<.6)lab('Et område mindre enn en atomkjerne',W/2,H-18);else{lab('Rødt: litt tettere',W*.27,H-18);lab('Blått: litt tynnere',W*.73,H-18)}},
+(p,t)=>{const b=ss(.8,.88,p),an=ss(.88,.95,p),n=Math.min(110,Math.round(W*H/3600)),col=['#d3123c','#0f8a4a','#2447e8'],sp=mix(1,.25,p);
+ for(let i=0;i<n;i++){const w=R[i],cx=((w[0]+.03*Math.sin(t*.5*sp+w[2]*9))*1.04-.02)*W,cy=((w[1]+.04*Math.cos(t*.45*sp+w[3]*9))*1.04-.02)*H,anti=i%2,keep=!anti&&i%8==0;
+  if(!keep&&an>0){if(an<1)spr(c,GW,cx,cy,46*Math.sin(an*Math.PI),1);if(an>.5)continue}
+  if(b>.6){c.fillStyle=al(anti?'#ffffff':'#0b1230',.16*b);dot(cx,cy,19);c.strokeStyle=al('#0b1230',.5*b);c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,19,0,TAU);c.stroke()}
+  for(let k=0;k<3;k++){const v=R[(i*3+k)%900],th=k/3*TAU+t*(1+w[4]),x=mix(((v[0]+.06*Math.sin(t*(1.2+v[2])*sp+v[3]*9)+1)%1)*W,cx+Math.cos(th)*9,b),y=mix(((v[1]+.08*Math.cos(t*(1.1+v[3])*sp+v[2]*9)+1)%1)*H,cy+Math.sin(th)*9,b);c.fillStyle=c.strokeStyle=col[k];if(anti){c.lineWidth=2;c.beginPath();c.arc(x,y,4.5,0,TAU);c.stroke()}else dot(x,y,5.5)}}
+ if(p<.8){lab('Fylt: materie',W*.25,H-18);lab('Hul: antimaterie',W*.75,H-18)}else lab(an<.6?'Kvarker går sammen tre og tre':'Litt materie blir igjen',W/2,H-18)},
+(p,t)=>{const b=ss(.55,.85,p),cs=Math.max(170,Math.sqrt(W*H/7)),nx=Math.max(2,Math.round(W/cs)),ny=Math.max(1,Math.round(H/cs));
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x0=W*(i+.5)/nx,y0=H*(j+.45)/ny,w2=W/nx,h2=H/ny;if(b>.7)spr(c,GR,x0,y0,46*(b-.7)/.3,.6);
+  for(let k=0;k<16;k++){const v=R[(j*7+i)*16+k],ne=k<2,he=k<4;let x=x0+(v[0]-.5)*w2*.92+Math.sin(t*(.6+v[2])+v[3]*9)*9,y=y0+(v[1]-.5)*h2*.86+Math.cos(t*(.5+v[3])+v[2]*9)*9;if(he){const th=k/4*TAU+.6+t*.3;x=mix(x,x0+Math.cos(th)*9,b);y=mix(y,y0+Math.sin(th)*9,b)}else{const dx=x-x0,dy=y-y0,d=Math.hypot(dx,dy)||1,q=Math.max(d,34*b);x=x0+dx/d*q;y=y0+dy/d*q}
+   c.fillStyle=ne?'#3a4a63':'#c22a00';dot(x,y,8.5);c.fillStyle='rgba(255,255,255,.35)';dot(x-2.5,y-2.5,2.6)}}
+ lab('Rødt: proton',W*.2,H-16);lab('Grått: nøytron',W*.8,H-16);if(b>.8)lab('Helium: to av hver',W/2,H*.45/ny+44)},
+(p,t)=>{web(mix(.12,.42,p),'#5a1c00',.55,2);const n=Math.min(260,W*H/1100);for(let i=0;i<n;i++){const w=R[i],x=((w[0]+.012*Math.sin(t*2+w[2]*9)))*W,y=((w[1]+.018*Math.cos(t*2.2+w[3]*9)))*H;spr(c,GW,x,y,24,.55);c.fillStyle='#b8300a';dot(x,y,2.2)}
+ c.strokeStyle='#fffdf2';c.lineWidth=2.5;c.lineJoin='round';for(let k=0;k<9;k++){let x=W*(k%5+.6)/5.2,y=H*(k<5?.3:.68);c.beginPath();c.moveTo(x,y);const s0=Math.floor(t*1.5);for(let j=0;j<9;j++){const v=R[(k*31+j+s0)%900];x+=(v[0]-.5)*W*.09+4;y+=(v[1]-.5)*H*.2;c.lineTo(x,y)}c.stroke();c.fillStyle='#fff';dot(x,y,5)}
+ lab('Lyset kastes hit og dit',W*.3,28);lab('Mørk materie klumper seg i bakgrunnen',W*.65,H-18)},
+(p,t)=>{const s=Math.max(W/FW,H/FH);c.imageSmoothingEnabled=true;c.globalAlpha=ss(.05,.5,p);c.drawImage(TC,(W-FW*s)/2,(H-FH*s)/2,FW*s,FH*s);c.globalAlpha=1;
+ const f=1-ss(.05,.45,p);if(f>0){for(let i=0;i<200;i++){const w=R[i];spr(c,GW,w[0]*W,w[1]*H,30,.6*f)}}
+ c.lineWidth=2.5;for(let k=0;k<12;k++){const w=R[k+40],x=((w[0]+t*.05)%1.2-.1)*W,y=w[1]*H;c.strokeStyle='rgba(255,255,255,.9)';line(x-60,y+16,x,y);c.fillStyle='#fff';dot(x,y,3.5)}
+ lab('Flekkene er ujevnhetene fra inflasjonen',W/2,H-18);lab('Lyset går rett frem',W/2,28)},
+(p,t)=>{web(mix(.45,.85,p),'#e08a6a',mix(.3,.62,p));lab('Mørk materie samler seg i tråder',W/2,H-18)},
+(p,t)=>{const D=mix(.85,.95,p);web(D,'#7f93c9',.5);N.forEach((n,i)=>{const a=ss(i/36,i/36+.12,p*1.05);if(a>0){const o=pt(n,D);spr(c,GB,o[0],o[1],(20+n[4]*8)*(1+.08*Math.sin(t*3+i)),a)}});
+ const r=Math.min(H*.3,W*.17),x=W*.73,y=H*.47;spr(c,GB,x,y,r*2.1,.95);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.75,'#cfe0ff');g.addColorStop(1,'#7fabff');c.fillStyle=g;dot(x,y,r);
+ c.fillStyle='#ffd34d';dot(x-r*1.75,y+r*.8,r/5);lab('Solen',x-r*1.75,y+r*.8+r/5+22);lab('Tidlig stjerne, 100 solmasser',x,Math.min(H-18,y+r+28))},
+(p,t)=>{const D=mix(.92,1,p);c.fillStyle='#3f7f86';c.fillRect(0,0,W,H);c.fillStyle='#0c2d38';for(const[k,co]of[[1.08,'#1d525c'],[1,'#0c2d38']]){c.fillStyle=co;N.forEach((n,i)=>{const o=pt(n,D);dot(o[0],o[1],Math.max(0,S0*k*(.02+.115*ss(i/70,1,p)*(.6+n[4]*.22))))})}
+ web(D,'#bfe6e4',.42);N.forEach((n,i)=>{const o=pt(n,D);spr(c,GT,o[0],o[1],22+n[4]*5,.9);c.save();c.translate(o[0],o[1]);c.rotate(R[i][0]*3);c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,7,2.6,0,0,TAU);c.fill();c.restore()});
+ lab('Lys farge: tåke av nøytralt hydrogen',W/2,H-18);lab('Mørke bobler: ryddet av galaksene',W/2,28)},
+(p,t)=>{const Q=Math.min(H*.4,W*.36),cx=W/2,cy=H*.47;star(p,t,cx,cy,Q);lab(p<.24?'1. Supermassiv stjerne før kollaps':p<.74?'2. Black Hole Star: hullet vokser inne i skallet':'3. Skallet blåses bort, og kvasaren slipper frem',W/2,H-16);if(W>620){lab('Livsløpet til ett objekt',16,26,'left')}},
+(p,t)=>{const m=ss(0,.5,p),d=(1-m)*W*.27+2,th=m*2.6,r=Math.min(H*.48,W*.27),cx=W/2,cy=H*.48,co=['#fff0cf','#bccfff','#ff9ec0'],me=ss(.3,.75,p);gal(cx-Math.cos(th)*d,cy-Math.sin(th)*d*.4,r,.42,t*.05+p*2,me,co);gal(cx+Math.cos(th)*d,cy+Math.sin(th)*d*.4,r*.85,.6,-t*.05-p*2,me,['#ffe2b0','#dfe6ff','#8fd0ff']);
+ const q=ss(.4,.6,p)*(1-ss(.88,1,p)*.8);if(q>0){for(const s of[-1,1]){const L=H*.46*q,g=c.createLinearGradient(cx,cy,cx+s*L*.35,cy-s*L);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(160,200,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(cx-3,cy);c.lineTo(cx+s*L*.35-8,cy-s*L);c.lineTo(cx+s*L*.35+8,cy-s*L);c.lineTo(cx+3,cy);c.fill()}spr(c,GB,cx,cy,H*.26*q);lab('Kvasar: sort hull som spiser gass',W/2,H-18)}else lab('To galakser på vei mot hverandre',W/2,H-18)},
+(p,t)=>{const r=Math.min(H*.62,W*.44),cx=W/2,cy=H*.47;gal(cx,cy,r,.46,t*.03,.05,['#ffe3a8','#c4d3ff','#ff9db4']);spr(c,GW,cx,cy,r*.34,.95);const x=cx+r*.42,y=cy+r*.2;c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,TAU);c.stroke();line(x+5,y+5,x+26,y+34);lab('Vi er her',x+34,y+50);line(cx-4,cy-6,cx-34,cy-r*.32);lab('Sagittarius A*',cx-40,cy-r*.32-8);lab('Melkeveien',W/2,H-16)},
+(p,t)=>{const D=1,s=Math.exp(p*2.6),f=1-ss(.1,.95,p);N.forEach((n,i)=>{const o=pt(n,D),x=W/2+(o[0]-W/2)*s,y=H/2+(o[1]-H/2)*s;if(Math.hypot(o[0]-W/2,o[1]-H/2)<30)return;spr(c,p<.35?GW:GR,x,y,26+n[4]*6,.12+.85*f)});const r=Math.min(H,W)*.24;gal(W/2,H*.47,r,.7,t*.02,mix(.2,1,ss(0,.4,p)),[mh('#ffe3b0','#ff8a5a',p),mh('#d8e0ff','#c9654a',p),'#ffb59a'],mix(1,.6,p));spr(c,GW,W/2,H*.47,r*.5,mix(.9,.4,p));lab('Vår lokale gruppe',W/2,H*.47+r+22);lab('Andre galakser forsvinner ut av syne',W/2,H-16)}
+];
+
+// ---------- visning ----------
+const st=$('stage'),sc=st.getContext('2d'),bh=$('bh'),bc=bh.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let u=.5,cur=-1,tw=null,playing=false,last=0,seen=true,seenB=false;
+const fit=(cv,x)=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!=Math.round(w*d)||cv.height!=Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}x.setTransform(d,0,0,d,0,0);c=x;W=w;H=h;cover()};
+const HV={plasma:.75,grunnstoffer:.88,kvasarer:.6,naa:.996,fremtid:.22},rest=i=>i+(HV[E[i].id]||.5);
+const tabs=$('tabs');tabs.innerHTML=E.map((e,i)=>`<button data-i="${i}">${e.k}</button>`).join('');
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+function panel(i){const e=E[i];$('navn').textContent=e.n;$('lead').textContent=e.l;$('kj').innerHTML=li(e.kj);$('sb').innerHTML=[1,2,3,4].map(k=>`<i class="${k<=e.s?'on':''}"></i>`).join('');$('sl').textContent=e.sl;$('st').textContent=e.st;$('syn').innerHTML=e.v.map(v=>`<div><b>${v[0]}</b>${v[1]}</div>`).join('');$('sp').textContent=e.sp;st.setAttribute('aria-label','Tegning: '+e.n+'. '+e.l);
+ [...tabs.children].forEach((b,k)=>b.setAttribute('aria-current',k==i));const b=tabs.children[i];tabs.scrollTo({left:b.offsetLeft-tabs.offsetLeft-tabs.clientWidth/2+b.offsetWidth/2,behavior:still?'auto':'smooth'})}
+function state(){const i=Math.min(12,Math.floor(u)),p=u-i,e=E[i];if(i!=cur){cur=i;panel(i)}
+ const nx=E[Math.min(12,i+1)],f=ss(.9,1,p);BG=mh(e.bg,nx.bg,f);INK=f<.5?e.ink:nx.ink;const r=document.documentElement.style;r.setProperty('--bg',BG);r.setProperty('--ink',INK);r.setProperty('--soft',al(INK,.15));
+ const t=e.a?e.a*Math.pow(e.b/e.a,p):0;$('tid').innerHTML=!t?'Tidspunkt ukjent':i==12?'om '+ord((t-13.8*G)/YR,'år'):i==11&&p>.975?'13,8 milliarder år etter Big Bang, altså nå':fT(t)+' etter Big Bang';
+ $('temp').innerHTML=t<1e-32?'Ukjent':fK(look(t,1));$('str').textContent=!t?'Ukjent':i==1?'Fra mindre enn en atomkjerne til noen meter':(t<1e-12?'Anslag: ':'')+fL(look(t,2));$('ekte').style.left=cl(t/(13.8*G))*100+'%';
+ $('u').value=u;$('u').setAttribute('aria-valuetext',e.n+', '+$('tid').textContent);return[i,p]}
+function draw(now){const[i,p]=state();fit(st,sc);c.fillStyle=BG;c.fillRect(0,0,W,H);scenes[i](p,still?3:now/1000);const f=Math.max(1-ss(0,.05,p),ss(.95,1,p));if(f>0&&!(i==0&&p<.5)&&!(i==11&&p>.5)&&!(i==12&&p>.5)){c.fillStyle=al(BG,f);c.fillRect(0,0,W,H)}}
+function drawB(now){const i=INK,b=BG;fit(bh,bc);INK='#ffe6dc';BG='#2a0705';c.clearRect(0,0,W,H);const Q=Math.min(H*.4,W*.4),cx=W/2,cy=H*.5,r=star(.5,still?3:now/1000,cx,cy,Q);c.strokeStyle='#ffe6dc';c.lineWidth=1.5;
+ const L=(tx,ty,x,y,s)=>{line(x,y,tx,ty);c.fillStyle='#ffe6dc';dot(x,y,3);lab(s,tx,ty+(ty<cy?-6:18))};
+ L(cx+r*.2,cy-r*1.06,cx,cy-r*.05,'Sort hull');L(cx+r*.78,cy+r*.8,cx+r*.2,cy-r*.03,'Skive av varm gass');L(cx-r*.78,cy-r*.98,cx-r*.42,cy-r*.45,'Tett gasskall');L(cx-r*.72,cy+r*.98,cx-r*.6,cy+r*.76,'Lysende overflate');INK=i;BG=b}
+let dirty=true;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(tw){const f=cl((now-tw.t)/tw.d);u=mix(tw.a,tw.b,f*f*(3-2*f));dirty=true;if(f>=1)tw=null}
+ else if(playing){u+=dt/6;dirty=true;if(u>=12.98){u=12.98;stop()}}
+ if(seen&&(!still||dirty)||dirty)draw(now);if(seenB&&(!still||dirty))drawB(now);dirty=false;requestAnimationFrame(loop)}
+const hash=()=>{try{history.replaceState(null,'','#'+E[Math.min(12,Math.floor(u))].id)}catch(e){}};
+function stop(){playing=false;$('play').textContent='Spill av';hash()}
+function go(i){i=cl(i,0,12);playing&&stop();if(still){u=rest(i);dirty=true}else tw={a:u,b:rest(i),t:performance.now(),d:Math.min(1600,700+Math.abs(rest(i)-u)*120)};try{history.replaceState(null,'','#'+E[i].id)}catch(e){}}
+const at=()=>Math.floor(tw?tw.b:u);
+$('prev').onclick=()=>go(at()-1);$('next').onclick=()=>go(at()+1);
+$('play').onclick=()=>{if(playing)return stop();tw=null;if(u>12.9)u=0;playing=true;$('play').textContent='Pause'};
+$('u').oninput=e=>{tw=null;if(playing)stop();u=+e.target.value;dirty=true};$('u').onchange=hash;
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+addEventListener('keydown',e=>{if(e.target.id=='u'||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key=='ArrowRight')go(at()+1);if(e.key=='ArrowLeft')go(at()-1)});
+const fromHash=()=>{const i=E.findIndex(e=>'#'+e.id==location.hash);if(i>=0){tw=null;u=rest(i);dirty=true}};addEventListener('hashchange',fromHash);fromHash();
+const io=new IntersectionObserver(a=>a.forEach(x=>{if(x.target==st)seen=x.isIntersecting;else{seenB=x.isIntersecting;dirty=true}}));io.observe(st);io.observe(bh);
+addEventListener('resize',()=>dirty=true);document.fonts?.ready.then(()=>dirty=true);
+requestAnimationFrame(loop);
+}
+</script></body></html>
