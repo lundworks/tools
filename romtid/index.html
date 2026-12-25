@@ -35,11 +35,11 @@ button:hover{border-color:var(--vec)}
 header{padding:36px 0 18px}
 header h1{font-size:clamp(30px,4.6vw,52px);max-width:20ch}
 header p{color:var(--mute);max-width:62ch;margin:.8em 0 0;font-size:17px}
-.crumb{display:inline-block;margin:20px 0 14px;color:var(--mute);text-decoration:none;font-size:14px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;margin:9px 0 3px;color:var(--mute);text-decoration:none;font-size:15px}
 .crumb:hover{color:var(--ink);text-decoration:underline}
 </style>
 <header class="wrap">
-  <a class="crumb" href="../">← Verktøy</a>
+  <a class="crumb" href="../#rom-og-tid">← Verktøy</a>
   <h1>Du farer alltid gjennom romtiden med lysets hastighet</h1>
   <p>Dra pilen langs buen. Fart du gir til rommet, tas fra tiden, og summen er alltid nøyaktig c. Prisen for fart i rommet er at klokka di går saktere, og at verden presses sammen i fartsretningen.</p>
 </header>
@@ -295,7 +295,7 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
     </div>
   </div>
 </section>
-<footer class="wrap">c = 299 792,458 km/s. Forhåndsvalgene er omtrentlige typiske farter.</footer>
+<footer class="wrap">c = 299 792,458 km/s. Forhåndsvalgene er omtrentlige typiske farter.<br><a class="crumb" href="../#rom-og-tid">← Verktøy</a></footer>
 
 <script>
 {

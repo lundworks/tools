@@ -16,9 +16,10 @@ h1,h2,p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{
 :focus-visible{outline:3px solid #2374d6;outline-offset:2px}[hidden]{display:none!important}
 header{background:var(--topp);padding:max(14px,env(safe-area-inset-top)) var(--r) 0 var(--l)}
 .inn{max-width:1180px;margin:0 auto}
-.tl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tl{display:flex;align-items:center;gap:14px}
 h1{font-size:32px;font-weight:850;letter-spacing:-.035em;line-height:1.1}
-.tl a{font-weight:600;font-size:15px;padding:10px 0;text-underline-offset:3px}
+.tl a,footer a{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}.tl a:hover,footer a:hover{text-decoration:underline;text-underline-offset:3px}.tl a{margin:-4px 0}
+#fast .inn>div:first-child{display:flex;gap:6px}.sok{flex:1;min-width:0}#tilb{flex:none;width:44px;height:52px;margin-left:-8px;display:grid;place-items:center}#tilb svg{width:24px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #fast{position:sticky;top:0;z-index:3;background:var(--topp);padding:8px var(--r) 0 var(--l)}
 .sok{position:relative}
 #q{width:100%;height:52px;border:2px solid var(--ink);border-radius:8px;background:var(--flate);padding:0 48px 0 14px;font-size:18px;font-weight:550;appearance:none}#q::placeholder{color:var(--dus);font-weight:450;opacity:1}#q::-webkit-search-cancel-button{display:none}
@@ -64,15 +65,15 @@ main{padding:14px var(--r) 60px var(--l)}
 footer{max-width:1180px;margin:0 auto;padding:0 var(--r) 40px var(--l);color:var(--dus);font-size:15px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style></head><body>
-<header><div class="inn tl"><h1>Gitargrep</h1><a href="../">Alle verktøy</a></div></header>
-<div id="fast"><div class="inn"><div class="sok"><label class="sr" for="q">Søk etter grep</label><input id="q" type="search" placeholder="Søk: Am7, F#m eller G Em C D" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="tom" aria-label="Tøm søket" hidden><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div><div id="toner" role="group" aria-label="Grunntone"></div></div></div>
+<header><div class="inn tl"><a href="../">← Verktøy</a><h1>Gitargrep</h1></div></header>
+<div id="fast"><div class="inn"><div><a id="tilb" href="../" aria-label="Verktøy" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div class="sok"><label class="sr" for="q">Søk etter grep</label><input id="q" type="search" placeholder="Søk: Am7, F#m eller G Em C D" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="tom" aria-label="Tøm søket" hidden><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div></div><div id="toner" role="group" aria-label="Grunntone"></div></div></div>
 <main><div class="inn kol"><div><p id="svar" aria-live="polite"></p><nav id="typer" aria-label="Akkordtyper"></nav><div id="liste"></div></div>
 <aside id="ark" hidden aria-label="Valgt grep"><div class="arkt"><div><h2 id="aN"></h2><p id="aB"></p></div><button id="lukk" aria-label="Lukk"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
 <div class="stor"><button id="forr" aria-label="Forrige plass på halsen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="aD"></div><button id="nest" aria-label="Neste plass på halsen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><p id="hvor" aria-live="polite"></p>
 <div class="spill"><button id="slaa"><svg viewBox="0 0 24 24"><path d="M12 3v16M6 14l6 6 6-6"/></svg>Slå an</button><button id="plukk"><svg viewBox="0 0 24 24"><path d="M4 18h3v-3h4v-4h4V7h5"/></svg>Én og én</button></div>
 <svg id="hals" viewBox="0 0 640 158" role="img" aria-label="Plass på halsen"></svg><ul id="toneliste"></ul></aside></div></main>
 <div id="slor" hidden></div>
-<footer>Røde prikker er grunntonen. Tallene er fingrene: 1 peke, 2 lang, 3 ring, 4 lille. Kryss betyr at strengen ikke spilles, ring at den er løs. Alt er i standard stemming, EADGBE. Tonen H heter B her, slik den gjør i de fleste besifringer.</footer>
+<footer>Røde prikker er grunntonen. Tallene er fingrene: 1 peke, 2 lang, 3 ring, 4 lille. Kryss betyr at strengen ikke spilles, ring at den er løs. Alt er i standard stemming, EADGBE. Tonen H heter B her, slik den gjør i de fleste besifringer.<br><a href="../">← Verktøy</a></footer>
 <script src="data.js?v=1"></script>
 <script>
 const $=i=>document.getElementById(i),ST=[40,45,50,55,59,64];
@@ -163,4 +164,6 @@ const bla=d=>{if(valgt){const n=valgt.a.g.length;velg(valgt.a,(valgt.i+d+n)%n)}}
 addEventListener('keydown',e=>{if(e.target===$('q'))return;if(e.key==='Escape'&&$('lukk').offsetParent)lukk();if(!$('ark').hidden){if(e.key==='ArrowLeft')bla(-1);if(e.key==='ArrowRight')bla(1)}if(e.key==='/'){e.preventDefault();$('q').focus()}});
 let sx=0,sy=0;$('aD').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});$('aD').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.changedTouches[0].clientY-sy)*1.5)bla(d<0?1:-1)});
 function fraAdresse(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(h[0]==='='&&tolk(h.slice(1))){rot=tolk(h.slice(1)).rot;h=''}$('q').value=h;sok(h)}addEventListener('hashchange',fraAdresse);fraAdresse();
+// Lenken tilbake blir med i søkelinja når toppen er rullet bort
+new IntersectionObserver(e=>{document.getElementById('tilb').hidden=e[0].isIntersecting}).observe(document.querySelector('header'));
 </script></body></html>

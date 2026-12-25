@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{padding:18px max(4vw,16px) 10px}
 .top .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;justify-content:space-between}
-.crumb{width:100%;font-size:14px;text-decoration:none;padding:4px 0}.crumb:hover{text-decoration:underline}
+.crumb{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;margin:-10px 0 -6px;font-size:15px;text-decoration:none}.crumb:hover{text-decoration:underline}
 h1{font-size:16px;font-weight:500;width:100%}
 #navn,#tid{width:100%}#tid{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 #tid sup{font-size:.62em}
@@ -47,7 +47,7 @@ h1{font-size:16px;font-weight:500;width:100%}
 small{font-size:14px;display:block;max-width:80ch}
 </style>
 <header class="top"><div class="in">
-<a class="crumb" href="../">← Verktøy</a>
+<a class="crumb" href="../#rom-og-tid">← Verktøy</a>
 <h1>Universets historie, slik vi forstår den i dag</h1>
 <h2 id="navn">Ukjent start</h2><div id="tid" aria-live="off">Tid null</div>
 </div></header>
@@ -163,6 +163,7 @@ small{font-size:14px;display:block;max-width:80ch}
 <li><a href="https://arxiv.org/abs/2408.00064">Sawala m.fl.: Melkeveien og Andromeda</a></li>
 </ul>
 <small style="margin-top:14px">Etablert lærebokstoff, som grunnstoffene og bakgrunnsstrålingen, har ikke egen kilde her. Kildene er hentet i desember 2026.</small>
+<a class="crumb" style="margin:14px 0 0" href="../#rom-og-tid">← Verktøy</a>
 </div></section>
 
 <script>
