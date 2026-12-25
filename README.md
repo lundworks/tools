@@ -26,7 +26,7 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 
 - `index.html`: forsiden.
 - `poker/`: pokerklokka. Ren HTML/JS. Lagrer i nettleseren og virker uten server.
-- `romtid/`: interaktivt Epstein-diagram om spesiell relativitet. Én HTML-fil, ingen server.
+- `romtid/`: interaktivt Epstein-diagram om spesiell relativitet. Én HTML-fil og egne skrifter, ingen server.
 - `printfeil/`: animerte 3D-printfeil med Cura-innstillinger. Én HTML-fil, ingen server.
 - `stjernedod/`: animasjon av en stjernes siste faser, fra heliumfusjon til hvit dverg, nøytronstjerne eller roterende sort hull, pluss teorier om universer født i sorte hull. Én HTML-fil og egne skrifter, ingen server.
 - `universet/`: tidslinje med 13 epoker, fra den ukjente starten til fremtiden, med animert tegning, beregnet tid, temperatur og størrelse, åpne spørsmål og en egen del om Black Hole Stars. Én HTML-fil og egen skrift, ingen server.
