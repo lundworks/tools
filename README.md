@@ -16,7 +16,7 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 | Stjernens siste tid (stjernedød, sorte hull og romtid) | [/tools/stjernedod/](https://lundworks.github.io/tools/stjernedod/) | `stjernedod/` |
 | Fart gjennom romtiden (relativitet) | [/tools/romtid/](https://lundworks.github.io/tools/romtid/) | `romtid/` |
 
-| Games | Adresse | Kilde |
+| Spill | Adresse | Kilde |
 |---|---|---|
 | Kneika (bilspill med fysikk og oppgraderinger) | [/tools/games/kneika/](https://lundworks.github.io/tools/games/kneika/) | `games/kneika/` |
 | Stabbur (fallende klosser) | [/tools/games/stabbur/](https://lundworks.github.io/tools/games/stabbur/) | `games/stabbur/` |
@@ -24,7 +24,8 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 
 ## Oppbygning
 
-- `index.html`: forsiden.
+- `index.html`: forsiden. Spill først, så verktøy, og «Rom og tid» lukket nederst. `#rom-og-tid` i adressen åpner den delen. Japanskreisen står ikke på forsiden.
+- `forside/`: bilder fra verktøyene og skriftene til navnene på forsiden.
 - `poker/`: pokerklokka. Ren HTML/JS. Lagrer i nettleseren og virker uten server.
 - `romtid/`: interaktivt Epstein-diagram om spesiell relativitet. Én HTML-fil og egne skrifter, ingen server.
 - `printfeil/`: animerte 3D-printfeil med Cura-innstillinger. Én HTML-fil, ingen server.
@@ -39,4 +40,4 @@ Små nettverktøy samlet på én side: https://lundworks.github.io/tools/
 - `games/floken/`: pilpuslespill med 20 baner. Én HTML-fil og egen skrift, ingen server. Lagrer fremgangen i nettleseren.
 - `server/poker/`: valgfri synk-server for å styre fra telefon og vise på flere skjermer samtidig. Kjøres på egen maskin, for eksempel Synology. Se `server/poker/README.md`.
 
-Alt under rota publiseres med GitHub Pages fra `main`. Nytt verktøy: lag en mappe med en `index.html`, og legg til et kort på forsiden. Nytt spill: samme oppskrift, men mappen ligger under `games/` og kortet under «Games». Sider om fysikk og kosmos har kortet under «Rom og tid».
+Alt under rota publiseres med GitHub Pages fra `main`. Nytt verktøy: lag en mappe med en `index.html`, og legg til en flate på forsiden, med bilde i `forside/`. Nytt spill: samme oppskrift, men mappen ligger under `games/` og flaten under «Spill». Sider om fysikk og kosmos har flaten under «Rom og tid».
