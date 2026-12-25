@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Verktøy</title>
-<meta name="description" content="Små, gratis nettverktøy. Ingen konto, ingen sporing.">
+<title>Spill og verktøy</title>
+<meta name="description" content="Små, gratis spill og nettverktøy. Ingen konto, ingen sporing.">
 <meta name="theme-color" content="#16120f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316120f'/%3E%3Cpath d='M9 22V10h3.2v9.4H18V22zM20 22V10h3v12z' fill='%23f2bf45'/%3E%3C/svg%3E">
 <style>
@@ -18,7 +18,6 @@
 @font-face{font-family:"F overpass";font-display:swap;src:url(forside/overpass.woff2) format("woff2")}
 @font-face{font-family:"F baloo";font-display:swap;src:url(forside/baloo.woff2) format("woff2")}
 @font-face{font-family:"F sora";font-display:swap;src:url(forside/sora.woff2) format("woff2")}
-@font-face{font-family:"F figtree";font-display:swap;src:url(forside/figtree.woff2) format("woff2")}
 
 :root{color-scheme:dark;--bg:#16120f;--ink:#f4ece0;--muted:#b9aa9c;--kant:max(18px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box}
@@ -28,90 +27,116 @@ h1,h2,h3,p{margin:0}
 a{color:inherit}
 .topp{padding:28px var(--kant) 20px}
 h1,.del{font:800 44px/.9 "Sofia Sans XC","Arial Narrow",sans-serif;text-transform:uppercase}
-h1{font-size:64px}
+h1{font-size:54px}
 .lead{color:var(--muted);max-width:34em;margin-top:10px}
 .del{padding:34px var(--kant) 14px;scroll-margin-top:0}
 
-/* Mobil: lave rader i verktøyets egen farge, med et utsnitt til høyre */
-.t{display:grid;grid-template-columns:minmax(0,1fr) 33%;min-height:104px;background:var(--b);color:var(--f);text-decoration:none;-webkit-tap-highlight-color:transparent}
+/* Mobil: lave rader i en mørk utgave av verktøyets egen farge, med et utsnitt til høyre */
+.t{display:grid;grid-template-columns:minmax(0,1fr) 33%;min-height:104px;background:var(--b);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .t div{align-self:center;padding:12px 12px 12px var(--kant)}
-.t h2,.t h3{font:var(--n);font-synthesis:none;text-wrap:balance}
-.t p{margin-top:4px;line-height:1.3;text-wrap:pretty}
+.t h3{color:var(--h,#f3f1ec);font:var(--n);font-synthesis:none;text-wrap:balance}
+.t p{margin-top:4px;color:#d9d0c6;line-height:1.3;text-wrap:pretty}
 .t span{display:none}
 .t img{width:100%;height:100%;object-fit:cover;object-position:var(--p,50% 50%);display:block;min-height:0;contain:size}
 .t:active{filter:brightness(1.08)}
 .t:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #000}
 
-.poker{--b:#24101a;--f:#f4ece0;--n:800 31px/.95 "Sofia Sans XC","Arial Narrow",sans-serif;--p:0 50%}
-.poker img{object-fit:contain;padding-right:12px;object-position:50% 50%}
-.printfeil{--b:#dcdfdb;--f:#15191c;--n:400 28px/.95 "F archivo-smal","Arial Narrow",sans-serif;--p:22% 50%}
-.bordkart{--b:#fdfdf8;--f:#17633f;--n:400 30px/.95 "F archivo-smal","Arial Narrow",sans-serif;--p:4% 0}
-.bordkart h2{text-transform:uppercase}.bordkart p,.bordkart span{color:#1c2a24}
-.japansk{--b:#1d2b52;--f:#fff;--n:400 24px/1.05 "F figtree",sans-serif;--p:46% 50%}
-.gitargrep{--b:#8ccbb3;--f:#12251d;--n:400 25px/1.05 "F schibsted",sans-serif}
-.gitargrep img{object-fit:contain;padding:10px;background:#e8f3ee}
-.universet{--b:#17171a;--f:#f3f1ec;--n:400 22px/1.08 "F schibsted",sans-serif}
-.stjernedod{--b:#0a0d1e;--f:#f1f3ff;--n:400 22px/1.08 "F archivo",sans-serif}
-.romtid{--b:#1b1d3d;--f:#ece9ff;--n:400 19px/1.12 "F sora",sans-serif;--p:62% 40%}
-.kneika{--b:#0b6e63;--f:#fff;--n:400 27px/1 "F overpass",sans-serif;--p:40% 50%}
-.stabbur{--b:#ffcf1a;--f:#14161a;--n:400 27px/1 "F overpass",sans-serif;--p:20% 100%}
-.floken{--b:#3b1259;--f:#ffd23f;--n:400 28px/1 "F baloo",sans-serif}
+.kneika{--b:#0c302e;--n:400 27px/1 "F overpass",sans-serif;--h:#5fdccb;--p:40% 50%}
+.stabbur{--b:#2b2018;--n:400 27px/1 "F overpass",sans-serif;--h:#ffcf1a;--p:50% 100%}
+.floken{--b:#2a0d42;--n:400 28px/1 "F baloo",sans-serif;--h:#ffd23f}
+.poker{--b:#24101a;--n:800 31px/.95 "Sofia Sans XC","Arial Narrow",sans-serif;--h:#f4ece0;--p:50% 50%}
+.printfeil{--b:#22282c;--n:400 28px/.95 "F archivo-smal","Arial Narrow",sans-serif;--h:#ff9a5c;--p:22% 50%}
+.bordkart{--b:#14241c;--n:400 30px/.95 "F archivo-smal","Arial Narrow",sans-serif;--h:#7ee2b0;--p:4% 0}
+.bordkart h3{text-transform:uppercase}
+.gitargrep{--b:#0f2a22;--n:400 25px/1.05 "F schibsted",sans-serif;--h:#a5dcc6}
+.gitargrep img{object-fit:contain;padding:10px}
+.universet{--b:#17171a;--n:400 22px/1.08 "F schibsted",sans-serif}
+.sorthull{--b:#0d0f26;--n:400 22px/1.08 "F archivo",sans-serif;--h:#ff9d85;--p:50% 60%}
+.stjernedod{--b:#0a0d1e;--n:400 22px/1.08 "F archivo",sans-serif}
+.romtid{--b:#1b1d3d;--n:400 19px/1.12 "F sora",sans-serif;--h:#c9bfff;--p:62% 40%}
+
+/* Rom og tid er lukket til noen vil se det */
+summary{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;cursor:pointer;list-style:none;padding:34px var(--kant) 18px;scroll-margin-top:0}
+summary::-webkit-details-marker{display:none}
+summary .del{padding:0}
+summary svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+[open]>summary svg{transform:rotate(180deg)}
+summary p{width:100%;color:var(--muted)}
+summary:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){summary svg{transition:none}}
 
 footer{padding:26px var(--kant) calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 
-/* Bredt: fliser. To store og tre små i første del, tre i de andre */
+/* Bredt: fliser, tre i bredden for spill og fire (eller to og to) for resten */
 @media (min-width:700px){
   .side{max-width:1200px;margin:0 auto;padding:0 24px;--kant:0px}
-  .topp{padding:56px 0 30px}h1{font-size:104px}.lead{font-size:18px}
-  .del{font-size:60px;padding:56px 0 18px}
-  .rutenett{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-  .t{grid-column:span 2;grid-template:auto 1fr/minmax(0,1fr)}
+  .topp{padding:48px 0 0}h1{font-size:88px}.lead{font-size:18px}
+  .del{font-size:52px;padding:44px 0 16px}summary{padding:44px 0 20px}summary svg{width:32px;height:32px}
+  .rutenett{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fire{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t{grid-template:auto 1fr/minmax(0,1fr)}
   .t img{grid-row:1;height:auto;aspect-ratio:4/3;contain:none}
   .t div{padding:16px 18px 18px;align-self:stretch;display:flex;flex-direction:column}
   .t p{font-size:17px;margin:6px 0 14px}
   .t span{display:block;margin-top:auto;font-weight:600;font-size:17px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
   .t:hover span{text-decoration-thickness:3px}
-  .stor{grid-column:span 3}.stor img{aspect-ratio:16/9}
-  .stor h2{font-size:42px}
-  .poker img{object-fit:cover;padding:0;object-position:0 0}
+  .t span{color:var(--h,#f3f1ec)}
 }
+@media (min-width:1000px){.fire{grid-template-columns:repeat(4,minmax(0,1fr))}.fire .romtid{--n:400 18px/1.12 "F sora",sans-serif}}
 </style>
 </head>
 <body>
 <div class="side">
 <header class="topp">
-  <h1>Verktøy</h1>
+  <h1>Spill og verktøy</h1>
   <p class="lead">Virker rett i nettleseren. Ingen konto og ingen sporing. Det du legger inn, lagres bare på enheten din.</p>
 </header>
 <main>
+  <h2 class="del" id="games">Spill</h2>
   <div class="rutenett">
-    <a class="t poker stor" href="poker/">
-      <div><h2>Pokerturnering</h2><p>Klokke, blinds, spillere og premiepott. Virker uten nett.</p><span>Åpne klokka</span></div>
+    <a class="t kneika" href="games/kneika/">
+      <div><h3>Kneika</h3><p>Kjør over bakker, is og måne, og bygg bedre bil.</p><span>Kjør</span></div>
+      <img src="forside/kneika.webp" alt="">
+    </a>
+    <a class="t stabbur" href="games/stabbur/">
+      <div><h3>Stabbur</h3><p>Stable klosser fra Lista til Jupiter.</p><span>Stable</span></div>
+      <img src="forside/stabbur.webp" alt="">
+    </a>
+    <a class="t floken" href="games/floken/">
+      <div><h3>Floken</h3><p>Skyt ut pilene i riktig rekkefølge. 20 baner.</p><span>Spill</span></div>
+      <img src="forside/floken.webp" alt="">
+    </a>
+  </div>
+  <h2 class="del" id="verktoy">Verktøy</h2>
+  <div class="rutenett fire">
+    <a class="t poker" href="poker/">
+      <div><h3>Pokerturnering</h3><p>Klokke, blinds, spillere og premiepott. Virker uten nett.</p><span>Åpne klokka</span></div>
       <img src="forside/poker.webp" alt="">
     </a>
-    <a class="t printfeil stor" href="printfeil/">
-      <div><h2>Printfeil i 3D-print</h2><p>28 vanlige feil, og hva du endrer i Cura.</p><span>Finn feilen</span></div>
+    <a class="t printfeil" href="printfeil/">
+      <div><h3>Printfeil i 3D-print</h3><p>28 vanlige feil, og hva du endrer i Cura.</p><span>Finn feilen</span></div>
       <img src="forside/printfeil.webp" alt="">
     </a>
     <a class="t bordkart" href="bordkart/">
-      <div><h2>Bordkart</h2><p>Tegn rommet, plasser gjestene og skriv ut.</p><span>Lag bordkart</span></div>
+      <div><h3>Bordkart</h3><p>Tegn rommet, plasser gjestene og skriv ut.</p><span>Lag bordkart</span></div>
       <img src="forside/bordkart.webp" alt="">
     </a>
-    <a class="t japansk" href="japansk/">
-      <div><h2>Japanskreisen</h2><p>Fra hiragana til JLPT N3, litt hver dag.</p><span>Start reisen</span></div>
-      <img src="forside/japansk.webp" alt="">
-    </a>
     <a class="t gitargrep" href="gitargrep/">
-      <div><h2>Gitargrep</h2><p>Søk opp et grep, og se og hør hvor det spilles.</p><span>Finn grepet</span></div>
-      <img src="forside/gitargrep.webp" alt="">
+      <div><h3>Gitargrep</h3><p>Søk opp et grep, og se og hør hvor det spilles.</p><span>Finn grepet</span></div>
+      <img src="forside/gitargrep.webp" alt="" loading="lazy">
     </a>
   </div>
-  <h2 class="del" id="rom-og-tid">Rom og tid</h2>
-  <div class="rutenett">
+  <details id="rom-og-tid">
+  <summary><h2 class="del">Rom og tid</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg><p>Fire animasjoner om universet, stjerner og relativitet</p></summary>
+  <div class="rutenett fire">
     <a class="t universet" href="universet/">
       <div><h3>Universets historie</h3><p>13 epoker, fra den ukjente starten til fremtiden.</p><span>Reis i tid</span></div>
       <img src="forside/universet.webp" alt="" loading="lazy">
+    </a>
+    <a class="t sorthull" href="stjernedod/#univers">
+      <div><h3>Univers fra sort hull</h3><p>Tre teorier om at universet startet i et sort hull.</p><span>Se starten</span></div>
+      <img src="forside/sorthull.webp" alt="" loading="lazy">
     </a>
     <a class="t stjernedod" href="stjernedod/">
       <div><h3>Stjernens siste tid</h3><p>Velg masse og se hva stjerna ender som.</p><span>Åpne animasjonen</span></div>
@@ -122,26 +147,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <img src="forside/romtid.webp" alt="" loading="lazy">
     </a>
   </div>
-  <h2 class="del" id="games">Spill</h2>
-  <div class="rutenett">
-    <a class="t kneika" href="games/kneika/">
-      <div><h3>Kneika</h3><p>Kjør over bakker, is og måne, og bygg bedre bil.</p><span>Kjør</span></div>
-      <img src="forside/kneika.webp" alt="" loading="lazy">
-    </a>
-    <a class="t stabbur" href="games/stabbur/">
-      <div><h3>Stabbur</h3><p>Stable klosser fra Lista til Jupiter.</p><span>Stable</span></div>
-      <img src="forside/stabbur.webp" alt="" loading="lazy">
-    </a>
-    <a class="t floken" href="games/floken/">
-      <div><h3>Floken</h3><p>Skyt ut pilene i riktig rekkefølge. 20 baner.</p><span>Spill</span></div>
-      <img src="forside/floken.webp" alt="" loading="lazy">
-    </a>
-  </div>
+  </details>
 </main>
 <footer>
   <span>lundworks</span>
   <a href="https://github.com/lundworks/tools">Kildekode på GitHub</a>
 </footer>
 </div>
+<script>
+// Lenken tilbake fra «Rom og tid» skal komme til en åpen del
+const rt=document.getElementById('rom-og-tid'),aapne=()=>{if(location.hash==='#rom-og-tid'){rt.open=true;rt.scrollIntoView()}};
+aapne();addEventListener('hashchange',aapne);
+</script>
 </body>
 </html>
